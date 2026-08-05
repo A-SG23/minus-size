@@ -1,0 +1,261 @@
+import type { BraBrand, BraMatch, BraResult, BraSize, Measurements, ProportionProfile } from './types'
+
+/** US cup letters by index. Index = round(bust − band). */
+export const CUP_LETTERS = ['AA', 'A', 'B', 'C', 'D', 'DD', 'DDD', 'G', 'H', 'I', 'J', 'K']
+
+export function cupLetter(index: number): string {
+  if (index < 0) return 'AA−'
+  return CUP_LETTERS[Math.min(index, CUP_LETTERS.length - 1)]
+}
+
+function makeSize(band: number, cupIndex: number): BraSize {
+  const clamped = Math.max(0, cupIndex)
+  return { band, cupIndex: clamped, cup: cupLetter(clamped), label: `${band}${cupLetter(clamped)}` }
+}
+
+const roundToEven = (n: number) => Math.round(n / 2) * 2
+
+/**
+ * Modern method: band comes from the rib cage measurement rounded to the nearest
+ * even number, cup from the bust−band difference at one inch per letter.
+ */
+export function computeBraSize(m: Measurements): BraSize {
+  const band = roundToEven(m.underbustIn)
+  return makeSize(band, Math.round(m.bustIn - band))
+}
+
+/**
+ * The "+4" method most department stores and brand fit quizzes still use. It
+ * comes from an era of non-stretch band fabric and reliably reads a small rib
+ * cage as a size or two too large, which is precisely why small-band wearers get
+ * sent home in a loose 34B.
+ */
+export function computeLegacyBraSize(m: Measurements): BraSize {
+  const band = roundToEven(m.underbustIn + 4)
+  return makeSize(band, Math.round(m.bustIn - band))
+}
+
+/** Same cup volume at a different band. Band ±2 trades one cup letter. */
+export function sisterSizes(size: BraSize): BraSize[] {
+  return [
+    makeSize(size.band - 2, size.cupIndex + 1),
+    makeSize(size.band + 2, size.cupIndex - 1),
+  ].filter((s) => s.band >= 26 && s.cupIndex >= 0)
+}
+
+function correctForBrand(size: BraSize, brand: BraBrand): BraSize {
+  // A band that runs loose means going down a band and up a cup to hold volume.
+  const bandSteps = Math.round(brand.bandRunsIn / 2)
+  const band = size.band - bandSteps * 2
+  const cupIndex = size.cupIndex + bandSteps - Math.round(brand.cupRunsSteps)
+  return makeSize(band, cupIndex)
+}
+
+/**
+ * Pick the coverage tier to ask for.
+ *
+ * Two jobs at once. The tier extends the brand's effective range past its
+ * printed cup, so it decides whether the brand carries the wearer's volume at
+ * all; and it is the footprint control, so a stated footprint should win when
+ * both are satisfiable.
+ */
+function chooseTier(profile: ProportionProfile, brand: BraBrand, wanted: BraSize) {
+  const tiers = brand.volumeTiers
+  if (!tiers?.length) return { tier: undefined, printedCup: wanted.cupIndex }
+
+  const [lo, hi] = brand.cupRange
+  const feasible = tiers
+    .map((tier) => ({ tier, printedCup: wanted.cupIndex - tier.cupOffset }))
+    .filter((x) => x.printedCup >= lo && x.printedCup <= hi)
+
+  if (!feasible.length) return { tier: undefined, printedCup: wanted.cupIndex }
+
+  const footprint = profile.measurements.breastFootprint
+  const byFootprint = footprint && feasible.find((x) => x.tier.footprint === footprint)
+  return byFootprint ?? feasible.reduce((a, b) => (Math.abs(a.tier.cupOffset) <= Math.abs(b.tier.cupOffset) ? a : b))
+}
+
+function scoreBrand(profile: ProportionProfile, size: BraSize, brand: BraBrand, trusted: boolean): BraMatch {
+  const reasons: string[] = []
+  const cautions: string[] = []
+  const wanted = correctForBrand(size, brand)
+  const { tier, printedCup } = chooseTier(profile, brand, wanted)
+  const corrected = tier ? makeSize(wanted.band, printedCup) : wanted
+
+  const bandOk = corrected.band >= brand.bandRange[0] && corrected.band <= brand.bandRange[1]
+  const cupOk = corrected.cupIndex >= brand.cupRange[0] && corrected.cupIndex <= brand.cupRange[1]
+  const available = bandOk && cupOk
+
+  if (!available) {
+    if (!bandOk) {
+      cautions.push(
+        `${corrected.band} band is outside their ${brand.bandRange[0]}–${brand.bandRange[1]} range`,
+      )
+    }
+    if (!cupOk) {
+      cautions.push(
+        `${corrected.cup} cup is outside their ${cupLetter(brand.cupRange[0])}–${cupLetter(brand.cupRange[1])} range`,
+      )
+    }
+    return {
+      brand,
+      size: corrected,
+      tier,
+      trusted,
+      score: 0,
+      note: `Does not carry ${corrected.label}`,
+      reasons,
+      cautions,
+      available: false,
+    }
+  }
+
+  let score = 55
+
+  // Sitting mid-range in a brand's grade is where its pattern is truest.
+  const bandSpan = brand.bandRange[1] - brand.bandRange[0]
+  const bandPosition = bandSpan === 0 ? 0.5 : (corrected.band - brand.bandRange[0]) / bandSpan
+  if (bandPosition <= 0.25) {
+    score += 12
+    reasons.push(`Your band sits at the small end of their range, where the pattern is actually graded rather than scaled down`)
+  } else if (bandPosition >= 0.9) {
+    score -= 8
+    cautions.push('Your band is at the very top of their range — the fit is usually least refined there')
+  }
+
+  const shape = profile.measurements.breastShape
+  if (shape && brand.suitsShapes.includes(shape)) {
+    score += 16
+    reasons.push(`Cut suits ${shape.replace(/-/g, ' ')} shape`)
+  } else if (shape) {
+    score -= 6
+    cautions.push(`Cut is aimed at ${brand.suitsShapes.map((s) => s.replace(/-/g, ' ')).join(' / ')} shape`)
+  }
+
+  const root = profile.measurements.rootWidth
+  if (root) {
+    if (brand.wireWidth === root) {
+      score += 14
+      reasons.push(`${root[0].toUpperCase()}${root.slice(1)} wires match your root width`)
+    } else if (
+      (root === 'narrow' && brand.wireWidth === 'wide') ||
+      (root === 'wide' && brand.wireWidth === 'narrow')
+    ) {
+      score -= 14
+      cautions.push(`${brand.wireWidth} wires against a ${root} root — expect the wire to sit on tissue or gape at the side`)
+    }
+  }
+
+  // A small band on a short torso wants a low gore; a tall gore hits the sternum.
+  if (profile.vertical === 'long-leg-short-torso' && brand.goreHeight === 'high') {
+    score -= 10
+    cautions.push('High centre gore on a short torso tends to press into the sternum')
+  } else if (profile.vertical === 'long-leg-short-torso' && brand.goreHeight === 'low') {
+    score += 8
+    reasons.push('Low centre gore clears a short torso')
+  }
+
+  if (profile.bustSpanIn <= 2.5 && brand.cupRange[0] <= 1) {
+    score += 10
+    reasons.push('Grades genuinely small cups rather than stopping at A')
+  }
+
+  // Footprint is the axis band-and-cup cannot express. A shallow projection on
+  // a large footprint computes to an AA or A by volume, then fails in the
+  // fitting room because the cup does not cover the breast's area. Almost no
+  // brand grades it, so the ones that do are worth a large weight.
+  const footprint = profile.measurements.breastFootprint
+  const shallowAndWide = profile.bustSpanIn <= 2.5 && (footprint === 'medium' || footprint === 'large')
+  if (brand.gradesFootprint) {
+    score += shallowAndWide ? 24 : 8
+    reasons.push(
+      shallowAndWide
+        ? 'Grades footprint separately from cup volume — the one axis that fixes a shallow projection on a wide footprint'
+        : 'Grades footprint separately from cup volume',
+    )
+  } else if (shallowAndWide) {
+    score -= 8
+    cautions.push(
+      'Sizes on band and cup only. Your volume computes small but your footprint does not, so the cup can be the right volume and still not cover you — look for a balconette or demi cut here rather than full coverage',
+    )
+  }
+
+  // Brands the wearer has said fit them are lifted, but not to the top
+  // regardless: a bonus keeps them ahead of equivalent options without letting
+  // a genuinely poor match outrank a good one.
+  if (trusted) {
+    score += 15
+    reasons.push('You marked this brand as one that fits you')
+  }
+
+  return {
+    brand,
+    size: corrected,
+    tier,
+    trusted,
+    score: Math.max(0, Math.min(100, Math.round(score))),
+    note: tier ? tier.note : shortBraNote(profile, brand, shallowAndWide),
+    reasons,
+    cautions,
+    available: true,
+  }
+}
+
+/**
+ * One short line for the card. Same idea as the bottoms note: lead with the
+ * thing that decides whether this brand is worth trying.
+ */
+function shortBraNote(profile: ProportionProfile, brand: BraBrand, shallowAndWide: boolean): string {
+  if (brand.gradesFootprint) return 'Sizes cup footprint separately from volume'
+  if (shallowAndWide) return 'Sizes on band and cup only, so try a balconette cut'
+  const root = profile.measurements.rootWidth
+  if (root && brand.wireWidth !== root && (root === 'narrow' || root === 'wide')) {
+    return `${cap(brand.wireWidth)} wires against a ${root} root`
+  }
+  if (brand.cupRange[0] <= 1 && profile.bustSpanIn <= 2.5) {
+    return `Grades cups down to ${cupLetter(brand.cupRange[0])}`
+  }
+  if (brand.goreHeight === 'low') return 'Low centre gore suits a short torso'
+  return `Carries bands ${brand.bandRange[0]} to ${brand.bandRange[1]}`
+}
+
+const cap = (s: string) => `${s[0].toUpperCase()}${s.slice(1)}`
+
+export function recommendBras(
+  profile: ProportionProfile,
+  brands: BraBrand[],
+  trustedIds: string[] = [],
+): BraResult {
+  const recommended = computeBraSize(profile.measurements)
+  const legacy = computeLegacyBraSize(profile.measurements)
+
+  const notes: string[] = []
+  if (legacy.label !== recommended.label) {
+    notes.push(
+      `A department-store fitting using the old "+4" method would put you in a ${legacy.label}. That is ${Math.abs(legacy.band - recommended.band)}" looser in the band, which is where most of the ride-up comes from.`,
+    )
+  }
+  if (profile.bustSpanIn < 1) {
+    notes.push(
+      'Your bust and rib cage are within an inch of each other, which is below where most brands start grading cups. Look at small-bust specialists rather than the A cup of a mainstream range.',
+    )
+  }
+
+  const footprint = profile.measurements.breastFootprint
+  if (profile.bustSpanIn <= 2.5 && (footprint === 'medium' || footprint === 'large')) {
+    const sister = sisterSizes(recommended).find((s) => s.band > recommended.band)
+    notes.push(
+      `Your bust−band difference is ${profile.bustSpanIn.toFixed(1)}", which computes to ${recommended.label} by volume — but you have reported a ${footprint} footprint, and band-and-cup sizing has no way to express area. That mismatch is why cups of the "right" size do not cover you.` +
+        (sister
+          ? ` Sizing up a band to ${sister.label} holds the same volume on a wider wire and a wider cup, which is the usual workaround and may be why a 32 band works for you where a 30 does not.`
+          : ''),
+    )
+  }
+
+  const trusted = new Set(trustedIds)
+  const matches = brands
+    .map((b) => scoreBrand(profile, recommended, b, trusted.has(b.id)))
+    .sort((a, b) => Number(b.available) - Number(a.available) || b.score - a.score)
+
+  return { recommended, legacy, sisterSizes: sisterSizes(recommended), matches, notes }
+}

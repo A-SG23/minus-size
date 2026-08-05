@@ -1,0 +1,14 @@
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Vercel CLI
+.vercel
+
+# Local env files
+.env
+.env.local
+.env.*.local
+
+.DS_Store
+*.log
