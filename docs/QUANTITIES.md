@@ -77,7 +77,7 @@ calculation. Measuring waist-to-floor removes it from the chain entirely.
 | Quantity | Formula | Source | Confidence |
 |---|---|---|---|
 | Band | underbust rounded to nearest even inch | ThirdLove, Aerie, Pepper all describe this method | verified |
-| Cup index | round(bust − band), 1" per letter, 0 = AA | same | verified |
+| Cup index | from **bust − underbust**: under 0.5" is below AA, 0.5–1" is AA, 1–2" is A, then one inch per letter | taken off the rib cage, not the rounded band, so the letter does not change with which way the band rounds | product definition |
 | Legacy "+4" band | round-to-even(underbust + 4) | the pre-stretch-fabric method still used in stores | sourced |
 | Sister size | band ± 2 ⇄ cup ∓ 1 | Pepper publishes this rule explicitly | verified |
 | **Footprint** | self-reported S/M/L, independent of volume | Cat & Jack grades it as a third axis; almost nothing else does | sourced |

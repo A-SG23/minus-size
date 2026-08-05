@@ -1,6 +1,6 @@
 import type { BraBrand, BraMatch, BraResult, BraSize, Measurements, ProportionProfile } from './types'
 
-/** US cup letters by index. Index = round(bust − band). */
+/** US cup letters by index. Index 0 = AA, and see cupIndexFromSpan for the steps. */
 export const CUP_LETTERS = ['AA', 'A', 'B', 'C', 'D', 'DD', 'DDD', 'G', 'H', 'I', 'J', 'K']
 
 export function cupLetter(index: number): string {
@@ -9,19 +9,38 @@ export function cupLetter(index: number): string {
 }
 
 function makeSize(band: number, cupIndex: number): BraSize {
-  const clamped = Math.max(0, cupIndex)
+  const clamped = Math.max(-1, cupIndex)
   return { band, cupIndex: clamped, cup: cupLetter(clamped), label: `${band}${cupLetter(clamped)}` }
 }
 
 const roundToEven = (n: number) => Math.round(n / 2) * 2
 
+/** Below this, the bust and rib cage are close enough that no cup is graded. */
+const AA_FLOOR_IN = 0.5
+
 /**
- * Modern method: band comes from the rib cage measurement rounded to the nearest
- * even number, cup from the bust−band difference at one inch per letter.
+ * Cup from the bust−underbust span.
+ *
+ *   under 0.5"   below AA
+ *   0.5" to 1"   AA
+ *   1" to 2"     A
+ *   2" to 3"     B, and one inch per letter from there
+ *
+ * Measured against the rib cage, not against the rounded band. Taking it from
+ * the band made the cup depend on which way the band rounded: at a 32" rib cage
+ * the band rounds to 32 and the bust had to reach the rib cage measurement
+ * before any cup registered, while at 29" the band rounds up to 30 and the same
+ * span produced a different letter. Cup size is a property of the body, so it
+ * is computed from the body.
  */
+export function cupIndexFromSpan(spanIn: number): number {
+  if (spanIn < AA_FLOOR_IN) return -1
+  if (spanIn < 1) return 0
+  return Math.floor(spanIn)
+}
+
 export function computeBraSize(m: Measurements): BraSize {
-  const band = roundToEven(m.underbustIn)
-  return makeSize(band, Math.round(m.bustIn - band))
+  return makeSize(roundToEven(m.underbustIn), cupIndexFromSpan(m.bustIn - m.underbustIn))
 }
 
 /**
