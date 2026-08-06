@@ -1,4 +1,12 @@
-import type { BraBrand, BraMatch, BraResult, BraSize, Measurements, ProportionProfile } from './types'
+import type {
+  BraBrand,
+  BraMatch,
+  BraResult,
+  BraSize,
+  Measurements,
+  ProportionProfile,
+  VolumeTier,
+} from './types'
 
 /** US cup letters by index. Index 0 = AA, and see cupIndexFromSpan for the steps. */
 export const CUP_LETTERS = ['AA', 'A', 'B', 'C', 'D', 'DD', 'DDD', 'G', 'H', 'I', 'J', 'K']
@@ -40,7 +48,41 @@ export function cupIndexFromSpan(spanIn: number): number {
 }
 
 export function computeBraSize(m: Measurements): BraSize {
-  return makeSize(roundToEven(m.underbustIn), cupIndexFromSpan(m.bustIn - m.underbustIn))
+  let cupIndex = cupIndexFromSpan(m.bustIn - m.underbustIn)
+
+  // A large footprint needs a cup letter more than the span alone implies. The
+  // span measures projection: the tape crosses the fullest point and says
+  // nothing about how much chest wall the breast covers. Two people with the
+  // same span but different footprints need different volumes, and the one with
+  // the wider footprint is the one who reports that a cup of the "right" size
+  // does not cover her.
+  if (m.breastFootprint === 'large') cupIndex += 1
+
+  return makeSize(roundToEven(m.underbustIn), cupIndex)
+}
+
+/** Lowest and highest band any of the brands carried here grade to. */
+const BAND_MIN = 28
+const BAND_MAX = 44
+
+/**
+ * Every band and cup pairing that holds the same cup volume.
+ *
+ * Band size is not the rib cage measurement. Bands stretch and hook down, so a
+ * 30 band covers roughly a 28" to 32" rib cage depending on how tight the
+ * wearer likes it — which means the "right" size is a family of equivalent
+ * pairings, not one answer. Walking the family is band ± 2 against cup ∓ 1,
+ * which is the diagonal of any published sister-size chart.
+ */
+export function sisterFamily(size: BraSize): BraSize[] {
+  const out: BraSize[] = []
+  for (let step = -4; step <= 4; step++) {
+    const band = size.band + step * 2
+    const cupIndex = size.cupIndex - step
+    if (band < BAND_MIN || band > BAND_MAX || cupIndex < 0) continue
+    out.push(makeSize(band, cupIndex))
+  }
+  return out
 }
 
 /**
@@ -70,52 +112,61 @@ function correctForBrand(size: BraSize, brand: BraBrand): BraSize {
   return makeSize(band, cupIndex)
 }
 
+interface Candidate {
+  size: BraSize
+  tier?: VolumeTier
+}
+
 /**
- * Pick the coverage tier to ask for.
+ * Every pairing this brand actually sells that holds the wearer's volume.
  *
- * Two jobs at once. The tier extends the brand's effective range past its
- * printed cup, so it decides whether the brand carries the wearer's volume at
- * all; and it is the footprint control, so a stated footprint should win when
- * both are satisfiable.
+ * Searching the whole sister family rather than one computed size is what makes
+ * band stretch usable: a brand whose range starts at a 32 band still fits a 28"
+ * rib cage, it just sells that volume under a different letter. Checking one
+ * size would wrongly rule the brand out.
+ *
+ * Where a brand grades coverage tiers, each tier is its own candidate, because
+ * the tier shifts which printed cup carries a given volume.
  */
-function chooseTier(profile: ProportionProfile, brand: BraBrand, wanted: BraSize) {
-  const tiers = brand.volumeTiers
-  if (!tiers?.length) return { tier: undefined, printedCup: wanted.cupIndex }
+function candidatesFor(brand: BraBrand, family: BraSize[]): Candidate[] {
+  const [cupLo, cupHi] = brand.cupRange
+  const out: Candidate[] = []
 
-  const [lo, hi] = brand.cupRange
-  const feasible = tiers
-    .map((tier) => ({ tier, printedCup: wanted.cupIndex - tier.cupOffset }))
-    .filter((x) => x.printedCup >= lo && x.printedCup <= hi)
+  for (const s of family) {
+    if (s.band < brand.bandRange[0] || s.band > brand.bandRange[1]) continue
 
-  if (!feasible.length) return { tier: undefined, printedCup: wanted.cupIndex }
-
-  const footprint = profile.measurements.breastFootprint
-  const byFootprint = footprint && feasible.find((x) => x.tier.footprint === footprint)
-  return byFootprint ?? feasible.reduce((a, b) => (Math.abs(a.tier.cupOffset) <= Math.abs(b.tier.cupOffset) ? a : b))
+    if (brand.volumeTiers?.length) {
+      for (const tier of brand.volumeTiers) {
+        const printed = s.cupIndex - tier.cupOffset
+        if (printed >= cupLo && printed <= cupHi) out.push({ size: makeSize(s.band, printed), tier })
+      }
+    } else if (s.cupIndex >= cupLo && s.cupIndex <= cupHi) {
+      out.push({ size: s })
+    }
+  }
+  return out
 }
 
 function scoreBrand(profile: ProportionProfile, size: BraSize, brand: BraBrand, trusted: boolean): BraMatch {
   const reasons: string[] = []
   const cautions: string[] = []
-  const wanted = correctForBrand(size, brand)
-  const { tier, printedCup } = chooseTier(profile, brand, wanted)
-  const corrected = tier ? makeSize(wanted.band, printedCup) : wanted
 
-  const bandOk = corrected.band >= brand.bandRange[0] && corrected.band <= brand.bandRange[1]
-  const cupOk = corrected.cupIndex >= brand.cupRange[0] && corrected.cupIndex <= brand.cupRange[1]
-  const available = bandOk && cupOk
+  // The brand's own band bias decides which member of the family to aim at.
+  const target = correctForBrand(size, brand)
+  const candidates = candidatesFor(brand, sisterFamily(size))
+  const best = candidates.reduce<Candidate | null>(
+    (a, b) => (a === null || Math.abs(b.size.band - target.band) < Math.abs(a.size.band - target.band) ? b : a),
+    null,
+  )
+
+  const corrected = best?.size ?? target
+  const tier = best?.tier
+  const available = best !== null
 
   if (!available) {
-    if (!bandOk) {
-      cautions.push(
-        `${corrected.band} band is outside their ${brand.bandRange[0]}–${brand.bandRange[1]} range`,
-      )
-    }
-    if (!cupOk) {
-      cautions.push(
-        `${corrected.cup} cup is outside their ${cupLetter(brand.cupRange[0])}–${cupLetter(brand.cupRange[1])} range`,
-      )
-    }
+    cautions.push(
+      `Nothing in their ${brand.bandRange[0]}–${brand.bandRange[1]} band, ${cupLetter(brand.cupRange[0])}–${cupLetter(brand.cupRange[1])} cup range holds your volume`,
+    )
     return {
       brand,
       size: corrected,
@@ -184,7 +235,7 @@ function scoreBrand(profile: ProportionProfile, size: BraSize, brand: BraBrand, 
   // fitting room because the cup does not cover the breast's area. Almost no
   // brand grades it, so the ones that do are worth a large weight.
   const footprint = profile.measurements.breastFootprint
-  const shallowAndWide = profile.bustSpanIn <= 2.5 && (footprint === 'medium' || footprint === 'large')
+  const shallowAndWide = profile.bustSpanIn <= 2.5 && footprint === 'large'
   if (brand.gradesFootprint) {
     score += shallowAndWide ? 24 : 8
     reasons.push(
@@ -276,5 +327,5 @@ export function recommendBras(
     .map((b) => scoreBrand(profile, recommended, b, trusted.has(b.id)))
     .sort((a, b) => Number(b.available) - Number(a.available) || b.score - a.score)
 
-  return { recommended, legacy, sisterSizes: sisterSizes(recommended), matches, notes }
+  return { recommended, legacy, sisterSizes: sisterFamily(recommended), matches, notes }
 }

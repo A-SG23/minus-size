@@ -854,6 +854,16 @@ figcaption {
   font-size: 14px;
 }
 
+.hero-body p strong {
+  color: var(--ink);
+}
+
+.hero-sub {
+  font-size: 12.5px !important;
+  color: var(--ink-muted) !important;
+  max-width: 62ch;
+}
+
 .match-list {
   display: grid;
   gap: 12px;

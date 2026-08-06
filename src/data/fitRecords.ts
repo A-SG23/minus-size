@@ -6,7 +6,7 @@
  * prediction and a record disagree, the record wins and the model is wrong.
  *
  * Source: one wearer, 20F, 5'4.5", waist 22", hip 28", inseam 31", underbust
- * 29", bust 31", armscye 11–12", upper arm 10". Self-reported, first-hand.
+ * 28", bust 30", armscye 11–12", upper arm 10". Self-reported, first-hand.
  *
  * One wearer is not a dataset — every conclusion drawn from these records is a
  * sample of one and generalises to nobody until more are collected. What it is
@@ -126,5 +126,14 @@ export const FIT_RECORDS: FitRecord[] = [
     size: '32A / 32AA',
     verdict: 'too-small',
     note: 'Volume is right, footprint is not — the cup does not cover the breast\'s surface area even though projection is slight.',
+  },
+  {
+    id: 'band-family',
+    category: 'bra',
+    brand: 'General ranges',
+    product: 'Band and cup pairings tried',
+    size: '30A / 28B',
+    verdict: 'too-small',
+    note: 'Neither fits, and neither is in the same volume family as the 32A that does. The family is 28C, 30B, 32A, 34AA — a 34AA is expected to work despite the 28" rib cage, because a band is not the rib cage measurement.',
   },
 ]

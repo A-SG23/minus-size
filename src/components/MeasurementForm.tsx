@@ -8,8 +8,8 @@ export const PRESETS: { id: string; label: string; blurb: string; m: Measurement
       'Real measurements from the wearer behind the fit records: 22" waist, 28" hip, 29" underbust, 31" bust, 31" inseam. Meets all four frame criteria at ordinary height — petite horizontally, not vertically. Wears Aeropostale 000 exclusively.',
     m: {
       heightIn: 64.5,
-      underbustIn: 29,
-      bustIn: 31,
+      underbustIn: 28,
+      bustIn: 30,
       waistIn: 22,
       hipIn: 28,
       inseamIn: 31,
@@ -17,9 +17,11 @@ export const PRESETS: { id: string; label: string; blurb: string; m: Measurement
       upperArmIn: 10,
       breastShape: 'shallow',
       rootWidth: 'wide',
-      // Medium, not large: the verified fit record is a Cat & Jack 32A Medium,
-      // and Medium is that range's standard A coverage.
-      breastFootprint: 'medium',
+      // Large on this scale, which is not the same scale as Cat & Jack's tier
+      // names. Their Medium is that range's standard A coverage; the reading
+      // here is against a normal cup of the same volume, and standard 32A and
+      // 32AA cups are reported as not covering.
+      breastFootprint: 'large',
       risePreference: 'low',
     },
   },
@@ -92,6 +94,9 @@ const FOOTPRINTS: { value: NonNullable<Measurements['breastFootprint']>; label: 
   { value: 'medium', label: 'Medium' },
   { value: 'large', label: 'Large — cups of the right volume still do not cover' },
 ]
+
+const FOOTPRINT_HINT =
+  'How much chest-wall area the breast covers, separate from how far it projects. Choosing Large adds a cup letter, because the tape measures projection and says nothing about area.'
 
 const RISES: { value: NonNullable<Measurements['risePreference']>; label: string }[] = [
   { value: 'any', label: 'No preference — judge each style on its own terms' },
@@ -286,10 +291,7 @@ export default function MeasurementForm({ value, unit, onUnitChange, onChange }:
               </option>
             ))}
           </select>
-          <p className="hint">
-            How much chest-wall area the breast covers, separate from how far it projects. Band-and-cup sizing cannot
-            express this; Cat &amp; Jack grades it as S/M/L.
-          </p>
+          <p className="hint">{FOOTPRINT_HINT}</p>
         </div>
       </fieldset>
     </form>

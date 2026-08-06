@@ -14,7 +14,13 @@ export default function BraPanel({ result }: { result: BraResult }) {
           <span className="hero-label">Starting size</span>
         </div>
         <div className="hero-body">
-          <p>Same cup volume at a different band: {result.sisterSizes.map((s) => s.label).join(', ')}.</p>
+          <p>
+            <strong>All of these hold the same volume:</strong> {result.sisterSizes.map((s) => s.label).join(' · ')}
+          </p>
+          <p className="hero-sub">
+            A band is not your rib cage measurement. Bands stretch and hook down, so pick along this row by how tight
+            you like the band and what a brand actually stocks.
+          </p>
         </div>
       </div>
 
