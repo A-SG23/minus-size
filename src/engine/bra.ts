@@ -3,11 +3,9 @@ import type {
   BraMatch,
   BraResult,
   BraSize,
-  CupStep,
+  BraSizeTableRow,
   Measurements,
-  OwnSizingSystem,
   ProportionProfile,
-  RootWidth,
   VolumeTier,
 } from './types'
 
@@ -135,37 +133,35 @@ interface Candidate {
   tier?: VolumeTier
 }
 
+export interface TableMatch {
+  row: BraSizeTableRow
+  /** Yours minus theirs. Negative means their size is bigger than you. */
+  underbustDeltaIn: number
+  overbustDeltaIn: number
+}
+
 /**
- * Size a brand that runs its own system, straight from the measurements.
+ * Nearest row in a brand's own measurement table.
  *
- * Two things differ from the standard path. The band comes from the brand's own
- * ease rule rather than the wearer's tension preference, because the brand's
- * cup scale is calibrated against that band. And the cup comes from the brand's
- * own span thresholds, which is the whole point: a scale that resolves the
- * sub-B region in half-inch steps distinguishes bodies the one-inch index
- * cannot.
+ * The over-bust is weighted above the rib cage because a band stretches and a
+ * cup does not: being an inch off at the rib cage is a tension preference,
+ * being an inch off at the bust is the wrong cup.
  *
- * The footprint bump is deliberately not applied here. It exists to compensate
- * for a scale too coarse to describe a shallow, wide breast; a brand that
- * grades that region finely does not need the correction, and applying both
- * would count it twice.
+ * Returning the deltas alongside the row is the point. A formula always
+ * produces a size, so it can never say a brand does not go small enough; a
+ * table can, and for a body at the edge of a brand's range that is the useful
+ * answer.
  */
-function sizeOwnSystem(m: Measurements, system: OwnSizingSystem, rootWidth?: RootWidth): BraSize {
-  const span = m.bustIn - m.underbustIn
-  const band = Math.round((m.underbustIn + system.bandEaseIn) / 2) * 2
-
-  const step = system.cupSteps
-    .filter((s) => span >= s.minSpanIn)
-    .reduce<CupStep | null>((a, b) => (a === null || b.minSpanIn > a.minSpanIn ? b : a), null)
-
-  if (!step) return makeSize(band, -2)
-
-  // Their own guidance for a wide-set root: up a band, down a cup. Closes the
-  // centre gap rather than pushing the breasts together.
-  if (system.wideSetSisterUp && rootWidth === 'wide') {
-    return makeSize(band + 2, step.standardIndex - 1)
+export function matchSizeTable(m: Measurements, table: BraSizeTableRow[]): TableMatch | null {
+  if (!table.length) return null
+  const cost = (r: BraSizeTableRow) =>
+    Math.abs(m.underbustIn - r.underbustIn) * 0.8 + Math.abs(m.bustIn - r.overbustIn) * 1.5
+  const row = table.reduce((a, b) => (cost(b) < cost(a) ? b : a))
+  return {
+    row,
+    underbustDeltaIn: m.underbustIn - row.underbustIn,
+    overbustDeltaIn: m.bustIn - row.overbustIn,
   }
-  return { band, cupIndex: step.standardIndex, cup: step.cup, label: `${band}${step.cup}` }
 }
 
 /**
@@ -209,8 +205,9 @@ function scoreBrand(profile: ProportionProfile, size: BraSize, brand: BraBrand, 
 
   // The brand's own band bias decides which member of the family to aim at.
   const target = correctForBrand(size, brand)
-  const candidates = brand.ownSizing
-    ? [{ size: sizeOwnSystem(profile.measurements, brand.ownSizing, profile.measurements.rootWidth) }]
+  const table = brand.sizeTable ? matchSizeTable(profile.measurements, brand.sizeTable) : null
+  const candidates = table
+    ? [{ size: { band: table.row.band, cupIndex: 0, cup: '', label: table.row.label } }]
     : candidatesFor(brand, sisterFamily(size))
 
   // Every candidate holds the same volume, so ranking is about which one is
@@ -254,6 +251,41 @@ function scoreBrand(profile: ProportionProfile, size: BraSize, brand: BraBrand, 
   }
 
   let score = 55
+  let tableNote: string | null = null
+
+  // A published table beats every derived rule, and unlike a formula it can
+  // report that the brand simply does not reach this body.
+  if (table) {
+    const over = table.overbustDeltaIn
+    const under = table.underbustDeltaIn
+    if (Math.abs(over) <= 0.6) {
+      score += 22
+      tableNote = `Their own chart puts you in ${table.row.label}`
+      reasons.push(`Their own chart puts you in ${table.row.label} on both measurements`)
+    } else if (over < 0) {
+      tableNote = `Their smallest cup here runs ${Math.abs(over).toFixed(1)}" fuller than your bust`
+    } else {
+      tableNote = `Their closest size runs ${over.toFixed(1)}" smaller than your bust`
+    }
+    if (Math.abs(over) > 0.6) {
+      score -= Math.min(30, Math.abs(over) * (over < 0 ? 12 : 10))
+      cautions.push(
+        over < 0
+          ? `Their closest size is drafted for a ${table.row.overbustIn}" bust, ${Math.abs(over).toFixed(1)}" fuller than yours`
+          : `Their closest size is drafted for a ${table.row.overbustIn}" bust, ${over.toFixed(1)}" smaller than yours`,
+      )
+    }
+    if (Math.abs(under) > 1.2) {
+      score -= 6
+      cautions.push(
+        `Their ${table.row.band} band is drafted for a ${table.row.underbustIn}" rib cage against your ${profile.measurements.underbustIn}"`,
+      )
+    }
+    if (brand.wideSetSisterUp && profile.measurements.rootWidth === 'wide') {
+      score += 8
+      reasons.push('They advise wide-set wearers to size up a band and down a cup, which closes the centre gap')
+    }
+  }
 
   // Sitting mid-range in a brand's grade is where its pattern is truest.
   const bandSpan = brand.bandRange[1] - brand.bandRange[0]
@@ -303,12 +335,6 @@ function scoreBrand(profile: ProportionProfile, size: BraSize, brand: BraBrand, 
     reasons.push('Grades genuinely small cups rather than stopping at A')
   }
 
-  // A scale that steps every half inch below B resolves small spans that the
-  // one-inch index cannot separate at all.
-  if (brand.ownSizing && profile.bustSpanIn <= 2.5) {
-    score += 18
-    reasons.push('Half-inch cup steps below B, so a small span gets its own size rather than the nearest letter')
-  }
 
   // Footprint is the axis band-and-cup cannot express. A shallow projection on
   // a large footprint computes to an AA or A by volume, then fails in the
@@ -344,7 +370,7 @@ function scoreBrand(profile: ProportionProfile, size: BraSize, brand: BraBrand, 
     tier,
     trusted,
     score: Math.max(0, Math.min(100, Math.round(score))),
-    note: tier ? tier.note : shortBraNote(profile, brand, shallowAndWide),
+    note: tableNote ?? (tier ? tier.note : shortBraNote(profile, brand, shallowAndWide)),
     reasons,
     cautions,
     available: true,
@@ -356,11 +382,6 @@ function scoreBrand(profile: ProportionProfile, size: BraSize, brand: BraBrand, 
  * thing that decides whether this brand is worth trying.
  */
 function shortBraNote(profile: ProportionProfile, brand: BraBrand, shallowAndWide: boolean): string {
-  if (brand.ownSizing) {
-    return profile.measurements.rootWidth === 'wide'
-      ? 'Sister size up in band, down in cup, for a wide-set root'
-      : 'Grades down to AAA in half-inch steps below B'
-  }
   if (brand.gradesFootprint) return 'Sizes cup footprint separately from volume'
   if (shallowAndWide) return 'Sizes on band and cup only, so try a balconette cut'
   const root = profile.measurements.rootWidth

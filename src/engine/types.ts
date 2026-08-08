@@ -149,26 +149,21 @@ export interface VolumeTier {
   note: string
 }
 
-export interface CupStep {
-  /** Smallest bust − underbust span, in inches, that earns this cup. */
-  minSpanIn: number
-  cup: string
-  /** Nearest equivalent on the standard index, so the rest of the engine can reason about it. */
-  standardIndex: number
-}
-
-export interface OwnSizingSystem {
-  /** Inches added to the rib cage before rounding to an even band. */
-  bandEaseIn: number
-  /** Span thresholds, ascending. The highest one at or below the span wins. */
-  cupSteps: CupStep[]
-  /**
-   * The brand advises wide-set wearers to take the sister size up in band and
-   * down in cup, which closes the centre gap instead of pushing the breasts
-   * together.
-   */
-  wideSetSisterUp?: boolean
+/**
+ * One row of a brand's published measurement-to-size table.
+ *
+ * The most accurate form of brand data there is: rather than inferring a size
+ * from a formula, the brand states which body measurements each size is for.
+ * Where one exists it overrides every derived rule, and it can also show that a
+ * brand does not go small or large enough for a given body — which a formula
+ * can never do, because a formula always returns an answer.
+ */
+export interface BraSizeTableRow {
   label: string
+  band: number
+  underbustIn: number
+  /** The brand's own over-bust figure for this size. */
+  overbustIn: number
 }
 
 export interface BraBrand {
@@ -190,15 +185,16 @@ export interface BraBrand {
   /** The coverage tiers offered at each printed band and cup, if any. */
   volumeTiers?: VolumeTier[]
   /**
-   * Brands that size on their own system rather than the standard index.
-   *
-   * Halobliss is the reference case: it derives the band by adding four inches
-   * to the rib cage, and grades the sub-B region in half-inch steps down to a
-   * AAA. Mapping that onto a one-inch-per-letter index would throw away exactly
-   * the resolution that makes it useful, so brands like this compute their own
-   * size from the measurements directly.
+   * The brand's published measurement-to-size table, where it has one. Matched
+   * against directly instead of running any derived sizing rule.
    */
-  ownSizing?: OwnSizingSystem
+  sizeTable?: BraSizeTableRow[]
+  /**
+   * The brand advises wide-set wearers to take the sister size up in band and
+   * down in cup, closing the centre gap rather than pushing the breasts
+   * together. Surfaced as advice, never used to override the table.
+   */
+  wideSetSisterUp?: boolean
   /**
    * True when only part of the range carries tiers, so plain band-and-cup
    * pairings are sold alongside them. Hanes grades coverage on its teen t-shirt
