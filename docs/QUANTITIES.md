@@ -80,7 +80,8 @@ calculation. Measuring waist-to-floor removes it from the chain entirely.
 | Cup index | from **bust − underbust**: under 0.5" is below AA, 0.5–1" is AA, 1–2" is A, then one inch per letter | taken off the rib cage, not the rounded band, so the letter does not change with which way the band rounds | product definition |
 | Legacy "+4" band | round-to-even(underbust + 4) | the pre-stretch-fabric method still used in stores | sourced |
 | Sister size | band ± 2 ⇄ cup ∓ 1 | Pepper publishes this rule explicitly | verified |
-| **Footprint** | self-reported S/M/L, independent of volume | Cat & Jack grades it as a third axis; almost nothing else does | sourced |
+| **Footprint** | self-reported S/M/L, independent of volume. Selecting Large **adds a cup letter**, since the tape measures projection and says nothing about area | art class and the Hanes teen t-shirt bra grade it as a third axis; almost nothing else does | sourced |
+| Band ease | snug +0", standard +2", relaxed +4" above the rib cage, then walked along the sister family | a band is not the rib cage measurement — bands stretch, so a 30 covers roughly a 28"–32" rib cage | product definition |
 | Brand band correction | band − 2 × round(bandRunsIn ÷ 2), cup + that step | CUUP: "runs slim in the band, size up one" | sourced |
 
 **Brand ranges used for the carry/exclude decision**
@@ -91,7 +92,7 @@ calculation. Measuring waist-to-floor removes it from the chain entirely.
 | Aerie | 30–40 | A–DDD | sourced | [bra FAQ](https://www.ae.com/aerie-real-life/2020/02/13/bra-questions-answers-how-to-measure-size-fit/) |
 | ThirdLove | 32–48 | AA–I (+ half cups) | sourced | [size chart](https://www.thirdlove.com/pages/bra-size-chart) — their plus-size page says 32–44/AA–H; ranges disagree |
 | CUUP | 30–38 | A–G | sourced (fit only) | runs slim in band, size up one |
-| Cat & Jack (Target) | — | — + **S/M/L footprint** | sourced (three-axis sizing only) | verified fit record: 32A Medium, perfect |
+| art class (Target) | — | — + **S/M/L footprint** | sourced (three-axis sizing only) | verified fit record: 32A Medium, perfect |
 | Hanes balconette | — | — | sourced (fit only) | verified fit record: 32A, perfect |
 | Little Women, Negative, Panache/Cleo, Natori, Wacoal, SKIMS | — | — | **estimated** | ranges not confirmed |
 
@@ -174,7 +175,7 @@ is catching places the engine is confidently wrong.
 | Aeropostale super low-rise regular (6" rise, 31" inseam, 27" waistband) | 000 | perfect | Rise is now judged against the class a garment belongs to. Previously scored 4.5" "too short" |
 | Aeropostale 000 hip | — | — | Chart extrapolates 32.5"; wearer measures 28". Sizes outside the published chart are now flagged and their gap penalty damped |
 | Brandy Melville "one size" | 26 / US 2 | too big | ~26" waist against 22" |
-| Cat & Jack | 32A **Medium** | perfect | Introduced footprint as a third bra axis |
+| art class | 32A **Medium** | perfect | Introduced footprint as a third bra axis |
 | Hanes balconette | 32A | perfect | Cut, not size, resolves a wide shallow root |
 | Standard 32A / 32AA | — | too small | Volume right, footprint wrong |
 | H&M tops / dinner tops | XS / XXS | fits | no tops model yet |

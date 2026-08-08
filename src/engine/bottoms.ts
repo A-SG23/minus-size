@@ -128,13 +128,13 @@ function shortNote(x: {
   waistGapIn: number
   hemIn: number
   bestInseam: number
-  sizeExtrapolated: boolean
+  chartEstimated: boolean
   size: SizeRow
 }): string {
   if (x.hemIn > 2) return `Needs a ${x.hemIn.toFixed(1)}" hem`
   if (x.riseExcessIn > 0.5) return `Rise runs ${x.riseExcessIn.toFixed(1)}" high for you`
   if (x.riseExcessIn < -0.5) return `Rise runs ${Math.abs(x.riseExcessIn).toFixed(1)}" low for you`
-  if (x.sizeExtrapolated) return `Size ${x.size.label} sits outside their published chart`
+  if (x.chartEstimated) return `Waist and hip for ${x.size.label} are graded estimates`
   if (x.waistGapIn > 0.75) return `Waistband may gap ${x.waistGapIn.toFixed(1)}" at the back`
   if (x.waistGapIn < -0.75) return 'Hip is likely to bind before the waist closes'
   if (x.hemIn > 0.5) return `Short hem of ${x.hemIn.toFixed(1)}" needed`
@@ -177,37 +177,35 @@ function scoreBrand(
   // petite-proportioned body gets wrong most often and the only one that sizing
   // up or down cannot fix, because every size in a range shares nearly the same
   // rise.
-  // Sizes outside the brand's published labels come from extrapolating the
-  // grade rule, which real charts routinely break at the extremes.
-  const sizeExtrapolated = Boolean(brand.publishedLabels && !brand.publishedLabels.includes(size.label))
+  // The brand stocks this size; its chart just does not publish a waist and hip
+  // for it. That is a gap in our data, not a gap in their range, so it must not
+  // cost the brand anything on fit.
+  const chartEstimated = Boolean(brand.publishedLabels && !brand.publishedLabels.includes(size.label))
 
   let score = 100
   score -= Math.min(34, Math.abs(riseExcessIn) * (riseExcessIn > 0 ? 11 : 8))
   score -= Math.min(22, Math.max(0, hemIn - 0.5) * 4.5)
 
-  // The gap penalty is computed from the chart's hip. On an extrapolated size
-  // that hip is exactly the number we have just declared untrustworthy, so
-  // penalising it at full weight would be confident about unreliable data —
-  // and a verified fit record shows it being several inches out. Damped, with
-  // the flat extrapolation penalty carrying the uncertainty instead.
+  // The gap prediction is computed from the chart's hip. Where that hip is a
+  // graded estimate it is exactly the number we have least confidence in, and a
+  // verified fit record shows it running several inches out at the small end.
+  // Damped rather than dropped, and it carries no flat penalty of its own.
   const gapPenalty = Math.min(20, Math.max(0, Math.abs(waistGapIn) - 0.25) * 7)
-  score -= sizeExtrapolated ? gapPenalty * 0.35 : gapPenalty
+  score -= chartEstimated ? gapPenalty * 0.35 : gapPenalty
 
-  if (sizeExtrapolated) {
-    score -= 10
+  if (chartEstimated) {
     cautions.push(
-      `Size ${size.label} sits outside their published chart — its waist and hip here are extrapolated off the grade rule, so the gap figure above is a weak estimate rather than a prediction`,
+      `They stock ${size.label} but publish no waist or hip for it, so the gap figure above is a graded estimate rather than a prediction`,
     )
   }
 
-  // Landing on the smallest or largest size in a range means no room to adjust,
-  // and grades are least reliable at the ends of a chart.
+  // Nothing smaller or larger exists to fall back on if the fit runs off.
   const sizeIndex = brand.sizeLabels.indexOf(size.label)
   const atRangeEdge = sizeIndex === 0 || sizeIndex === brand.sizeLabels.length - 1
   if (atRangeEdge) {
-    score -= 7
+    score -= 4
     cautions.push(
-      `Your size lands on ${size.label}, the ${sizeIndex === 0 ? 'smallest' : 'largest'} they make — no room to adjust, and grades are least reliable at the ends of a chart`,
+      `${size.label} is the ${sizeIndex === 0 ? 'smallest' : 'largest'} they make, so there is nothing to fall back on if it runs off`,
     )
   }
 
@@ -276,8 +274,8 @@ function scoreBrand(
     size,
     style,
     trusted,
-    note: shortNote({ riseExcessIn, riseClass, waistGapIn, hemIn, bestInseam, sizeExtrapolated, size }),
-    sizeExtrapolated,
+    note: shortNote({ riseExcessIn, riseClass, waistGapIn, hemIn, bestInseam, chartEstimated, size }),
+    chartEstimated,
     score: Math.max(0, Math.min(100, Math.round(score))),
     waistGapIn,
     riseClass,

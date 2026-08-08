@@ -3,8 +3,11 @@ import type {
   BraMatch,
   BraResult,
   BraSize,
+  CupStep,
   Measurements,
+  OwnSizingSystem,
   ProportionProfile,
+  RootWidth,
   VolumeTier,
 } from './types'
 
@@ -12,7 +15,8 @@ import type {
 export const CUP_LETTERS = ['AA', 'A', 'B', 'C', 'D', 'DD', 'DDD', 'G', 'H', 'I', 'J', 'K']
 
 export function cupLetter(index: number): string {
-  if (index < 0) return 'AA−'
+  if (index <= -2) return 'below AAA'
+  if (index === -1) return 'AAA'
   return CUP_LETTERS[Math.min(index, CUP_LETTERS.length - 1)]
 }
 
@@ -47,6 +51,13 @@ export function cupIndexFromSpan(spanIn: number): number {
   return Math.floor(spanIn)
 }
 
+/** Inches of band ease at each tension preference. */
+const BAND_EASE: Record<NonNullable<Measurements['bandFit']>, number> = {
+  snug: 0,
+  standard: 2,
+  relaxed: 4,
+}
+
 export function computeBraSize(m: Measurements): BraSize {
   let cupIndex = cupIndexFromSpan(m.bustIn - m.underbustIn)
 
@@ -58,7 +69,14 @@ export function computeBraSize(m: Measurements): BraSize {
   // does not cover her.
   if (m.breastFootprint === 'large') cupIndex += 1
 
-  return makeSize(roundToEven(m.underbustIn), cupIndex)
+  // Volume is anchored at the rib cage measurement, then walked along the
+  // sister family to whichever band the wearer actually buys. Every band ± 2
+  // costs a cup letter, so the volume is unchanged and only the label moves.
+  const anchorBand = roundToEven(m.underbustIn)
+  const band = roundToEven(m.underbustIn + BAND_EASE[m.bandFit ?? 'standard'])
+  const steps = (band - anchorBand) / 2
+
+  return makeSize(band, Math.max(0, cupIndex - steps))
 }
 
 /** Lowest and highest band any of the brands carried here grade to. */
@@ -118,6 +136,39 @@ interface Candidate {
 }
 
 /**
+ * Size a brand that runs its own system, straight from the measurements.
+ *
+ * Two things differ from the standard path. The band comes from the brand's own
+ * ease rule rather than the wearer's tension preference, because the brand's
+ * cup scale is calibrated against that band. And the cup comes from the brand's
+ * own span thresholds, which is the whole point: a scale that resolves the
+ * sub-B region in half-inch steps distinguishes bodies the one-inch index
+ * cannot.
+ *
+ * The footprint bump is deliberately not applied here. It exists to compensate
+ * for a scale too coarse to describe a shallow, wide breast; a brand that
+ * grades that region finely does not need the correction, and applying both
+ * would count it twice.
+ */
+function sizeOwnSystem(m: Measurements, system: OwnSizingSystem, rootWidth?: RootWidth): BraSize {
+  const span = m.bustIn - m.underbustIn
+  const band = Math.round((m.underbustIn + system.bandEaseIn) / 2) * 2
+
+  const step = system.cupSteps
+    .filter((s) => span >= s.minSpanIn)
+    .reduce<CupStep | null>((a, b) => (a === null || b.minSpanIn > a.minSpanIn ? b : a), null)
+
+  if (!step) return makeSize(band, -2)
+
+  // Their own guidance for a wide-set root: up a band, down a cup. Closes the
+  // centre gap rather than pushing the breasts together.
+  if (system.wideSetSisterUp && rootWidth === 'wide') {
+    return makeSize(band + 2, step.standardIndex - 1)
+  }
+  return { band, cupIndex: step.standardIndex, cup: step.cup, label: `${band}${step.cup}` }
+}
+
+/**
  * Every pairing this brand actually sells that holds the wearer's volume.
  *
  * Searching the whole sister family rather than one computed size is what makes
@@ -135,12 +186,17 @@ function candidatesFor(brand: BraBrand, family: BraSize[]): Candidate[] {
   for (const s of family) {
     if (s.band < brand.bandRange[0] || s.band > brand.bandRange[1]) continue
 
+    const plainOk = s.cupIndex >= cupLo && s.cupIndex <= cupHi
+
     if (brand.volumeTiers?.length) {
       for (const tier of brand.volumeTiers) {
         const printed = s.cupIndex - tier.cupOffset
         if (printed >= cupLo && printed <= cupHi) out.push({ size: makeSize(s.band, printed), tier })
       }
-    } else if (s.cupIndex >= cupLo && s.cupIndex <= cupHi) {
+      // Where tiers cover only part of the range, the untiered pairing is a
+      // real product too and belongs in the candidate set.
+      if (brand.tiersOptional && plainOk) out.push({ size: s })
+    } else if (plainOk) {
       out.push({ size: s })
     }
   }
@@ -153,11 +209,28 @@ function scoreBrand(profile: ProportionProfile, size: BraSize, brand: BraBrand, 
 
   // The brand's own band bias decides which member of the family to aim at.
   const target = correctForBrand(size, brand)
-  const candidates = candidatesFor(brand, sisterFamily(size))
-  const best = candidates.reduce<Candidate | null>(
-    (a, b) => (a === null || Math.abs(b.size.band - target.band) < Math.abs(a.size.band - target.band) ? b : a),
-    null,
-  )
+  const candidates = brand.ownSizing
+    ? [{ size: sizeOwnSystem(profile.measurements, brand.ownSizing, profile.measurements.rootWidth) }]
+    : candidatesFor(brand, sisterFamily(size))
+
+  // Every candidate holds the same volume, so ranking is about which one is
+  // easiest to actually buy: nearest to the band you wear, then a plain
+  // band-and-cup pairing over a tiered one, then the tier nearest regular
+  // coverage. Without the last two, ties at the same band resolve arbitrarily
+  // and can surface an odd label like "32B Small" over a plain 32A.
+  const rank = (c: Candidate): [number, number, number] => [
+    Math.abs(c.size.band - target.band),
+    c.tier ? 1 : 0,
+    c.tier ? Math.abs(c.tier.cupOffset) : 0,
+  ]
+  const best = candidates.reduce<Candidate | null>((a, b) => {
+    if (a === null) return b
+    const [ra, rb] = [rank(a), rank(b)]
+    for (let i = 0; i < ra.length; i++) {
+      if (rb[i] !== ra[i]) return rb[i] < ra[i] ? b : a
+    }
+    return a
+  }, null)
 
   const corrected = best?.size ?? target
   const tier = best?.tier
@@ -230,6 +303,13 @@ function scoreBrand(profile: ProportionProfile, size: BraSize, brand: BraBrand, 
     reasons.push('Grades genuinely small cups rather than stopping at A')
   }
 
+  // A scale that steps every half inch below B resolves small spans that the
+  // one-inch index cannot separate at all.
+  if (brand.ownSizing && profile.bustSpanIn <= 2.5) {
+    score += 18
+    reasons.push('Half-inch cup steps below B, so a small span gets its own size rather than the nearest letter')
+  }
+
   // Footprint is the axis band-and-cup cannot express. A shallow projection on
   // a large footprint computes to an AA or A by volume, then fails in the
   // fitting room because the cup does not cover the breast's area. Almost no
@@ -276,6 +356,11 @@ function scoreBrand(profile: ProportionProfile, size: BraSize, brand: BraBrand, 
  * thing that decides whether this brand is worth trying.
  */
 function shortBraNote(profile: ProportionProfile, brand: BraBrand, shallowAndWide: boolean): string {
+  if (brand.ownSizing) {
+    return profile.measurements.rootWidth === 'wide'
+      ? 'Sister size up in band, down in cup, for a wide-set root'
+      : 'Grades down to AAA in half-inch steps below B'
+  }
   if (brand.gradesFootprint) return 'Sizes cup footprint separately from volume'
   if (shallowAndWide) return 'Sizes on band and cup only, so try a balconette cut'
   const root = profile.measurements.rootWidth

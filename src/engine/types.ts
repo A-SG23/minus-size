@@ -33,12 +33,19 @@ export interface Measurements {
   rootWidth?: RootWidth
   /**
    * Footprint: how much chest-wall area the breast covers, independent of how
-   * far it projects. Cat & Jack grades this explicitly as S/M/L alongside the
+   * far it projects. art class grades this explicitly as S/M/L alongside the
    * band and cup, which is the only mainstream range that does. A shallow
    * projection on a large footprint is the case that band-and-cup alone cannot
    * express — the volume says AA, the area says the cup is too small.
    */
   breastFootprint?: 'small' | 'medium' | 'large'
+  /**
+   * How tight you wear the band. Bands stretch and hook down, so a 30 covers
+   * roughly a 28" to 32" rib cage — which band you buy inside that range is a
+   * preference, not a correctness question. Shifts the starting size along the
+   * sister family without changing the volume.
+   */
+  bandFit?: BandFit
   /** Armpit/shoulder ring circumference. Drives armhole fit on tops. */
   armscyeIn?: number
   /** Upper arm circumference at the widest point. Drives sleeve fit. */
@@ -52,6 +59,7 @@ export interface Measurements {
 }
 
 export type RiseClass = 'low' | 'mid' | 'high' | 'any'
+export type BandFit = 'snug' | 'standard' | 'relaxed'
 
 export interface Stat {
   mean: number
@@ -126,7 +134,7 @@ export interface BraSize {
  * A third sizing axis some ranges carry alongside band and cup: how much chest
  * wall the cup covers, at the same printed band and cup.
  *
- * Cat & Jack is the reference case. It prints only up to an A, but its
+ * art class is the reference case. It prints only up to an A, but its
  * Small / Medium / Large tiers move the effective coverage a letter either way,
  * so a 32A Small wears like a 32AA and a 32A Large carries noticeably more area
  * than a standard 32A. That makes the printed cup a poor description of what
@@ -139,6 +147,28 @@ export interface VolumeTier {
   cupOffset: number
   footprint: 'small' | 'medium' | 'large'
   note: string
+}
+
+export interface CupStep {
+  /** Smallest bust − underbust span, in inches, that earns this cup. */
+  minSpanIn: number
+  cup: string
+  /** Nearest equivalent on the standard index, so the rest of the engine can reason about it. */
+  standardIndex: number
+}
+
+export interface OwnSizingSystem {
+  /** Inches added to the rib cage before rounding to an even band. */
+  bandEaseIn: number
+  /** Span thresholds, ascending. The highest one at or below the span wins. */
+  cupSteps: CupStep[]
+  /**
+   * The brand advises wide-set wearers to take the sister size up in band and
+   * down in cup, which closes the centre gap instead of pushing the breasts
+   * together.
+   */
+  wideSetSisterUp?: boolean
+  label: string
 }
 
 export interface BraBrand {
@@ -159,6 +189,22 @@ export interface BraBrand {
   gradesFootprint?: boolean
   /** The coverage tiers offered at each printed band and cup, if any. */
   volumeTiers?: VolumeTier[]
+  /**
+   * Brands that size on their own system rather than the standard index.
+   *
+   * Halobliss is the reference case: it derives the band by adding four inches
+   * to the rib cage, and grades the sub-B region in half-inch steps down to a
+   * AAA. Mapping that onto a one-inch-per-letter index would throw away exactly
+   * the resolution that makes it useful, so brands like this compute their own
+   * size from the measurements directly.
+   */
+  ownSizing?: OwnSizingSystem
+  /**
+   * True when only part of the range carries tiers, so plain band-and-cup
+   * pairings are sold alongside them. Hanes grades coverage on its teen t-shirt
+   * bra but not on its womenswear, so both kinds of pairing are real there.
+   */
+  tiersOptional?: boolean
   /** Free-text notes shown with the recommendation. */
   notes: string[]
   petiteRelevance: string
@@ -238,9 +284,16 @@ export interface BottomBrand {
   /** Inches of give in the waistband from stretch fabric. */
   stretchIn: number
   /**
-   * The labels the brand actually publishes. Sizes in `sizeLabels` but not here
-   * are extrapolated off the grade rule, which real charts routinely break at
-   * the extremes — flagged rather than trusted.
+   * The sizes the brand publishes **body measurements** for on its size chart.
+   *
+   * This is not the list of sizes it sells. Brands routinely stock sizes their
+   * chart never lists — Aeropostale sells a 000 on essentially every jean and
+   * PacSun sells a 22, while neither appears on the published chart. Treating a
+   * missing chart row as a missing size wrongly rules out sizes that are on the
+   * shelf.
+   *
+   * All of `sizeLabels` is stocked. Anything outside `publishedLabels` just has
+   * a graded estimate for its waist and hip rather than a published figure.
    */
   publishedLabels?: string[]
   fitNotes: string[]
@@ -261,8 +314,12 @@ export interface BottomMatch {
   size: SizeRow
   /** Which named style produced this score, when the brand has real style specs. */
   style?: GarmentStyle
-  /** True when the chosen size sits outside the brand's published label set. */
-  sizeExtrapolated: boolean
+  /**
+   * The brand stocks this size, but its chart publishes no waist and hip for
+   * it, so those two numbers are graded estimates. Says nothing about whether
+   * the size exists.
+   */
+  chartEstimated: boolean
   /** The wearer marked this brand as one that fits them. */
   trusted: boolean
   score: number

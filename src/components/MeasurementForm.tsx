@@ -17,11 +17,13 @@ export const PRESETS: { id: string; label: string; blurb: string; m: Measurement
       upperArmIn: 10,
       breastShape: 'shallow',
       rootWidth: 'wide',
-      // Large on this scale, which is not the same scale as Cat & Jack's tier
+      // Large on this scale, which is not the same scale as art class's tier
       // names. Their Medium is that range's standard A coverage; the reading
       // here is against a normal cup of the same volume, and standard 32A and
       // 32AA cups are reported as not covering.
       breastFootprint: 'large',
+      // Wears a 32 band on a 28" rib cage, which is the relaxed end.
+      bandFit: 'relaxed',
       risePreference: 'low',
     },
   },
@@ -97,6 +99,12 @@ const FOOTPRINTS: { value: NonNullable<Measurements['breastFootprint']>; label: 
 
 const FOOTPRINT_HINT =
   'How much chest-wall area the breast covers, separate from how far it projects. Choosing Large adds a cup letter, because the tape measures projection and says nothing about area.'
+
+const BAND_FITS: { value: NonNullable<Measurements['bandFit']>; label: string }[] = [
+  { value: 'snug', label: 'Snug — band at your rib cage measurement' },
+  { value: 'standard', label: 'Standard — about 2" above it' },
+  { value: 'relaxed', label: 'Relaxed — about 4" above it' },
+]
 
 const RISES: { value: NonNullable<Measurements['risePreference']>; label: string }[] = [
   { value: 'any', label: 'No preference — judge each style on its own terms' },
@@ -292,6 +300,24 @@ export default function MeasurementForm({ value, unit, onUnitChange, onChange }:
             ))}
           </select>
           <p className="hint">{FOOTPRINT_HINT}</p>
+        </div>
+        <div className="field">
+          <label htmlFor="bandFit">Band tightness</label>
+          <select
+            id="bandFit"
+            value={value.bandFit ?? 'standard'}
+            onChange={(e) => set('bandFit', e.target.value as Measurements['bandFit'])}
+          >
+            {BAND_FITS.map((b) => (
+              <option key={b.value} value={b.value}>
+                {b.label}
+              </option>
+            ))}
+          </select>
+          <p className="hint">
+            Bands stretch, so a 30 covers roughly a 28&quot; to 32&quot; rib cage. This moves your starting size along
+            the sister family without changing the volume.
+          </p>
         </div>
       </fieldset>
     </form>

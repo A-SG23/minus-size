@@ -99,10 +99,10 @@ export const FIT_RECORDS: FitRecord[] = [
     note: 'Hugs without squeezing — the closest thing to a full-body fit reading in this set.',
   },
   {
-    id: 'catandjack-32a-m',
+    id: 'artclass-32a-m',
     category: 'bra',
-    brand: 'Cat & Jack (Target)',
-    brandId: 'catandjack',
+    brand: 'art class (Target)',
+    brandId: 'artclass',
     product: 'Bra with separate footprint sizing',
     size: '32A, Medium',
     verdict: 'perfect',

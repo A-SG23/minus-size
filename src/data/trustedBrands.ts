@@ -35,7 +35,7 @@ export const BOTTOM_BRAND_OPTIONS: BrandOption[] = [
   { id: 'brandymelville', name: 'Brandy Melville' },
   { id: 'zara', name: 'Zara' },
   { id: 'hm', name: 'H&M' },
-  { id: 'pacsun', name: 'PacSun' },
+  { id: 'pacsun', name: 'PacSun', engineId: 'pacsun' },
 ]
 
 export const BRA_BRAND_OPTIONS: BrandOption[] = [
@@ -43,7 +43,7 @@ export const BRA_BRAND_OPTIONS: BrandOption[] = [
   { id: 'aerie', name: 'Aerie', engineId: 'aerie' },
   { id: 'thirdlove', name: 'ThirdLove', engineId: 'thirdlove' },
   { id: 'cuup', name: 'CUUP', engineId: 'cuup' },
-  { id: 'catandjack', name: 'Cat & Jack (Target)', engineId: 'catandjack' },
+  { id: 'artclass', name: 'art class (Target)', engineId: 'artclass' },
   { id: 'hanes', name: 'Hanes', engineId: 'hanes' },
   { id: 'skims', name: 'SKIMS', engineId: 'skims' },
   { id: 'lively', name: 'Lively' },

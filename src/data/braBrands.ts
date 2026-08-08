@@ -17,8 +17,47 @@ import type { BraBrand } from '../engine/types'
  */
 export const BRA_BRANDS: BraBrand[] = [
   {
-    id: 'catandjack',
-    name: 'Cat & Jack (Target)',
+    id: 'halobliss',
+    name: 'Halobliss',
+    url: 'https://www.amazon.com/s?k=halobliss+bra',
+    bandRange: [28, 42],
+    // AAA sits at -1 on the shared index, below AA.
+    cupRange: [-1, 5],
+    bandRunsIn: 0,
+    cupRunsSteps: 0,
+    wireWidth: 'average',
+    goreHeight: 'low',
+    ownSizing: {
+      label: '+4 band with half-inch cup steps below B',
+      bandEaseIn: 4,
+      cupSteps: [
+        { minSpanIn: 0.5, cup: 'AAA', standardIndex: -1 },
+        { minSpanIn: 1.0, cup: 'AA', standardIndex: 0 },
+        { minSpanIn: 1.5, cup: 'A', standardIndex: 1 },
+        { minSpanIn: 2.0, cup: 'B', standardIndex: 2 },
+        { minSpanIn: 3.0, cup: 'C', standardIndex: 3 },
+        { minSpanIn: 4.0, cup: 'D', standardIndex: 4 },
+        { minSpanIn: 5.0, cup: 'DD', standardIndex: 5 },
+      ],
+      wideSetSisterUp: true,
+    },
+    suitsShapes: ['shallow', 'average'],
+    notes: [
+      'Grades down to AAA, further than any other range here.',
+      'Band comes from the rib cage plus four inches, so a 28" rib cage buys a 32 band.',
+      'The sub-B region steps every half inch rather than every inch: 0.5" of bust−underbust is a AAA, 1" is a AA, 1.5" is an A. Standard sizing collapses all three into one letter.',
+      'For wide-set breasts they advise taking the sister size up in band and down in cup, which closes the centre gap instead of pushing the breasts together.',
+    ],
+    petiteRelevance:
+      'The most precise option here for a small span on a larger band. Where every other range has one letter between "nothing" and an A, this one has three.',
+    confidence: 'sourced',
+    sourceNote:
+      'The +4 band rule, the half-inch sub-B steps and the wide-set sister-size advice are a first-hand wearer report from their own size guide. The band and cup range limits are ESTIMATED. Sold through Amazon.',
+    source: 'https://www.amazon.com/s?k=halobliss+bra',
+  },
+  {
+    id: 'artclass',
+    name: 'art class (Target)',
     url: 'https://www.target.com',
     // Prints only an A. No AA is offered at all — the coverage tier does that
     // job instead, which is why the printed cup understates the range.
@@ -35,30 +74,30 @@ export const BRA_BRANDS: BraBrand[] = [
         label: 'Small',
         cupOffset: -1,
         footprint: 'small',
-        note: 'Wears like an AA at the same band',
+        note: 'Shortest cup, covering the least. Wears like an AA at the same band',
       },
       {
         id: 'medium',
         label: 'Medium',
         cupOffset: 0,
         footprint: 'medium',
-        note: 'A standard A cup at the same band',
+        note: 'Regular coverage. A standard A cup at the same band',
       },
       {
         id: 'large',
         label: 'Large',
         cupOffset: 1,
         footprint: 'large',
-        note: 'An A cup with extra area coverage across the breast',
+        note: 'Cup runs further up the breast, covering more area at the same volume',
       },
     ],
     suitsShapes: ['shallow', 'average'],
     notes: [
-      'Sizes on three axes: band, printed cup, and a Small/Medium/Large tier for how much chest-wall area the cup covers.',
-      'A junior and teen line rather than a womenswear range, which is also why it suits a slight adult build.',
+      'Sizes on three axes: band, printed cup, and a Small/Medium/Large tier for how far the cup runs up the breast.',
+      'A teen line rather than a womenswear range. Teen ranges grade coverage because developing bodies vary in coverage independently of volume, and that turns out to serve slight adult frames too.',
     ],
     petiteRelevance:
-      'Prints only an A, but the tier carries the range an AA-to-B would elsewhere. That is the one system found that separates coverage from volume, which is exactly the split a shallow projection on a wide footprint needs.',
+      'Prints only an A, but the tier carries the range an AA-to-B would elsewhere. The one system found that separates coverage from volume, which is exactly the split a shallow projection on a wide footprint needs.',
     confidence: 'sourced',
     sourceNote:
       'The A-only cup range and the Small/Medium/Large coverage tiers are a first-hand wearer report, backed by a verified fit record (32A Medium, perfect fit). The band range is ESTIMATED.',
@@ -74,16 +113,43 @@ export const BRA_BRANDS: BraBrand[] = [
     cupRunsSteps: 0,
     wireWidth: 'average',
     goreHeight: 'low',
+    gradesFootprint: true,
+    // Only the teen range carries tiers, so untiered pairings are sold too.
+    tiersOptional: true,
+    volumeTiers: [
+      {
+        id: 'small',
+        label: 'Small',
+        cupOffset: -1,
+        footprint: 'small',
+        note: 'Teen lightly lined invisible t-shirt bra, shortest cup',
+      },
+      {
+        id: 'medium',
+        label: 'Medium',
+        cupOffset: 0,
+        footprint: 'medium',
+        note: 'Teen lightly lined invisible t-shirt bra, regular coverage',
+      },
+      {
+        id: 'large',
+        label: 'Large',
+        cupOffset: 1,
+        footprint: 'large',
+        note: 'Teen lightly lined invisible t-shirt bra, cup runs further up the breast',
+      },
+    ],
     suitsShapes: ['shallow', 'average'],
     notes: [
-      'Balconette styles are wide and shallow by construction — a horizontally cut cup that covers area without demanding projection.',
-      'Cut, not size, is what makes these work: a full-coverage 32A and a balconette 32A hold the same volume in very different footprints.',
+      'Their teen lightly lined invisible t-shirt bra carries the same Small/Medium/Large coverage tier as art class. The womenswear range does not.',
+      'Balconette styles are wide and shallow by construction, a horizontally cut cup that covers area without demanding projection.',
+      'Cut, not size, is what makes those work: a full-coverage 32A and a balconette 32A hold the same volume in very different footprints.',
     ],
     petiteRelevance:
-      'A balconette is the standard workaround for a wide, shallow root when no brand near you grades footprint.',
+      'One of only two ranges found that grade coverage separately, and the tier sits on a mainstream t-shirt bra rather than a specialist product.',
     confidence: 'sourced',
     sourceNote:
-      'The balconette fit is confirmed by a verified fit record (32A, perfect). Band and cup ranges are ESTIMATED.',
+      'The balconette fit and the teen line\'s S/M/L tiers are both first-hand wearer reports, the balconette backed by a verified fit record (32A, perfect). Band and cup ranges are ESTIMATED.',
     source: 'https://www.hanes.com',
   },
   {

@@ -14,6 +14,11 @@ import type { BottomBrand } from '../engine/types'
  * garment spec that appears on product pages, not body charts.
  */
 
+// PacSun grades in one-inch waist steps rather than the usual 00/0/2 jumps,
+// which is why it reaches sizes most brands never print.
+const PACSUN_SIZES = ['22', '23', '24', '25', '26', '27', '28', '29', '30', '31', '32']
+const PACSUN_PUBLISHED = ['23', '24', '25', '26', '27', '28', '29', '30', '31', '32']
+
 const AERO_SIZES = ['000', '00', '0', '2', '4', '6', '8', '10', '12']
 /** What their chart actually publishes. 000 is stocked but not on the chart. */
 const AERO_PUBLISHED = ['00', '0', '2', '4', '6', '8', '10', '12']
@@ -21,6 +26,67 @@ const DENIM_SIZES = ['23', '24', '25', '26', '27', '28', '29', '30', '31', '32']
 const ALPHA_SIZES = ['00', '0', '2', '4', '6', '8', '10', '12', '14']
 
 export const BOTTOM_BRANDS: BottomBrand[] = [
+  {
+    id: 'pacsun',
+    name: 'PacSun',
+    url: 'https://www.pacsun.com/womens/jeans/',
+    sizeSystem: 'denim-numeric',
+    sizeLabels: PACSUN_SIZES,
+    publishedLabels: PACSUN_PUBLISHED,
+    // Published chart: size 23 = 24" waist / 34.5" hip, size 24 = 25" / 35.5".
+    // Waist runs one inch above the size label, a clean 1" grade to size 29.
+    anchor: { label: '24', waistIn: 25.0, hipIn: 35.5, frontRiseIn: 10.0 },
+    grade: { waistIn: 1.0, hipIn: 1.0, frontRiseIn: 0.125 },
+    inseamOptions: [31, 33, 35],
+    styles: [
+      {
+        name: 'Low rise, fitted',
+        frontRiseIn: 7.5,
+        inseamOptions: [31, 33, 35],
+        confidence: 'sourced',
+        note: 'Wearer reports 7–8" on fitted low-rise cuts. Resale listings categorise PacSun low rise as 6.5–8.5".',
+      },
+      {
+        name: 'Casey Low Rise Baggy',
+        frontRiseIn: 9.125,
+        inseamOptions: [31, 33, 35],
+        confidence: 'verified',
+        note: 'Published product spec: 9.125" rise measured at size 26, in 31" short, 33" regular and 35" long. Baggy cuts run a taller rise than fitted low-rise styles.',
+      },
+      {
+        name: 'Mid rise',
+        frontRiseIn: 10.0,
+        inseamOptions: [31, 33, 35],
+        confidence: 'sourced',
+        note: 'Wearer reports about 10". Resale listings categorise PacSun mid rise as 8.5–10.5".',
+      },
+      {
+        name: 'Light Mom Jean',
+        frontRiseIn: 11.0,
+        inseamOptions: [24.5, 26.5, 28.5],
+        confidence: 'verified',
+        note: 'Published product spec: 11" rise, relaxed and tapered, in 24.5" short, 26.5" regular and 28.5" long.',
+      },
+      {
+        name: 'Light High Waisted Straight Leg',
+        frontRiseIn: 12.0,
+        inseamOptions: [25, 27, 29],
+        confidence: 'verified',
+        note: 'Published product spec: 12" rise, in 25" short, 27" regular and 29" long.',
+      },
+    ],
+    petiteLine: false,
+    stretchIn: 1.25,
+    fitNotes: [
+      'Grades in one-inch waist steps rather than 00/0/2, and stocks a 22 on essentially every jean even though the chart starts at 23.',
+      'Inseam varies enormously by style: the Casey baggy runs 31/33/35 while the Mom jean runs 24.5/26.5/28.5. Check the style, not the brand.',
+      'Styles carry women\'s names and the rise varies far more by style than by size, so check the named style rather than the brand.',
+    ],
+    confidence: 'verified',
+    sourceNote:
+      'Waist and hip transcribed from PacSun\'s published chart (sizes 23 and up). The Casey rise and the three inseam lengths are REAL published product specs. The other three style rises are a first-hand wearer report. Size 22 is stocked but sits below the published chart.',
+    source: 'https://www.pacsun.com/sizechart-womens-jeans.html',
+  },
   {
     id: 'aeropostale',
     name: 'Aeropostale',
@@ -41,12 +107,19 @@ export const BOTTOM_BRANDS: BottomBrand[] = [
         confidence: 'verified',
         note: 'Measured off an owned pair in size 000: 6" front rise, 31" inseam, 27" waistband sitting just above the hip.',
       },
+      {
+        name: 'Super Low-Rise Baggy Wide Leg',
+        frontRiseIn: 9.75,
+        inseamOptions: [29.5],
+        confidence: 'verified',
+        note: 'Published product spec: 9.75" rise measured on a size 6, with a 29.5" regular inseam at size 000. Baggy wide-leg cuts run a much taller rise than the fitted super low-rise.',
+      },
     ],
     petiteLine: true,
     stretchIn: 1.5,
     fitNotes: [
       'Their published chart pairs a size 0 waist of 24.5" with a 34.5" hip — a 10" designed drop, which is the number to check your own hip drop against.',
-      'Stocks a 000 below the published chart. The waist and hip shown for it here are extrapolated and a verified fit record says the extrapolated hip is several inches too generous.',
+      'Stocks a 000 on essentially every jean. Their chart simply does not publish a waist and hip for it, and a verified fit record says the graded estimate for its hip runs several inches too generous.',
       'Also publishes a separate curvy-fit hip column, roughly an inch fuller at the same waist.',
     ],
     confidence: 'verified',
@@ -125,6 +198,15 @@ export const BOTTOM_BRANDS: BottomBrand[] = [
     anchor: { label: '26', waistIn: 27.0, hipIn: 38.0, frontRiseIn: 11.5 },
     grade: { waistIn: 1.0, hipIn: 1.0, frontRiseIn: 0.125 },
     inseamOptions: [23, 25, 27, 29, 31],
+    styles: [
+      {
+        name: 'Curve Love Ultra High Rise 90s Straight',
+        frontRiseIn: 11.5,
+        inseamOptions: [23, 25, 27, 29, 31],
+        confidence: 'verified',
+        note: 'Published product spec: 11.5" ultra high rise, fitted at the top and easing through the thigh into a straight leg.',
+      },
+    ],
     petiteLine: true,
     stretchIn: 1.5,
     fitNotes: [
@@ -193,12 +275,53 @@ export const BOTTOM_BRANDS: BottomBrand[] = [
     sizeLabels: DENIM_SIZES,
     anchor: { label: '26', waistIn: 27.5, hipIn: 37.5, frontRiseIn: 11.25 },
     grade: { waistIn: 1.0, hipIn: 1.0, frontRiseIn: 0.125 },
-    inseamOptions: [27, 29, 31],
+    inseamOptions: [26.5, 27.5, 29, 29.5, 31],
+    styles: [
+      {
+        name: 'The Low-Key Jean',
+        frontRiseIn: 9.625,
+        inseamOptions: [31],
+        confidence: 'verified',
+        note: 'Published product spec: 9.625" front rise, 31" inseam.',
+      },
+      {
+        name: 'The Mid-Way Jean',
+        frontRiseIn: 10.375,
+        inseamOptions: [31],
+        confidence: 'verified',
+        note: 'Published product spec: 10.375" front rise, wide full-length leg, 31" inseam.',
+      },
+      {
+        name: 'The Original Cheeky Jean',
+        frontRiseIn: 11.75,
+        inseamOptions: [26.5],
+        confidence: 'verified',
+        note: 'Published product spec: 11.75" rise, 26.5" ankle inseam.',
+      },
+      {
+        name: 'The Way-High Slim Jean',
+        frontRiseIn: 12.0,
+        inseamOptions: [29, 31],
+        confidence: 'verified',
+        note: 'Published product spec: 12" front rise, 29" ankle and 31" regular inseams.',
+      },
+      {
+        name: 'The Way-High Jean',
+        frontRiseIn: 12.5,
+        inseamOptions: [27.5, 29.5],
+        confidence: 'verified',
+        note: 'Published product spec: 12.5" rise, straight leg, 27.5" and 29.5" inseams.',
+      },
+    ],
     petiteLine: false,
     stretchIn: 0.75,
-    fitNotes: ['Publishes full garment measurements per style, which makes rise easy to verify per product.'],
-    confidence: 'estimated',
-    sourceNote: 'Not confirmed, but this brand is the cheapest to promote to verified because the specs are on every product page.',
+    fitNotes: [
+      'Publishes a front rise and inseam on every product page, which is why five styles here carry real specs.',
+      'Rise spans 9.625" to 12.5" across the range, so the style matters far more than the size.',
+    ],
+    confidence: 'sourced',
+    sourceNote:
+      'All five style rises and inseams are REAL published product specs. The waist/hip anchor and grade are still ESTIMATED.',
     source: 'https://www.everlane.com',
   },
   {

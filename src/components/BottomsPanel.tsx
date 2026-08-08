@@ -58,10 +58,21 @@ export default function BottomsPanel({ result }: { result: BottomsResult }) {
                 <div className="match-size">
                   <span className="size-value">
                     {m.size.label}
-                    {m.sizeExtrapolated && <span className="extrapolated" title="Below their published chart">*</span>}
+                    {m.chartEstimated && (
+                      <span className="extrapolated" title="Stocked, but their chart publishes no waist or hip for it">
+                        *
+                      </span>
+                    )}
                     <span className="size-sub"> / {m.bestInseam}&quot;</span>
                   </span>
-                  {m.style && <span className="style-name">{m.style.name}</span>}
+                  {m.style && (
+                    <span className="style-name">
+                      {m.style.name}
+                      {/* Signals that the brand has other rises without spending a sentence on it.
+                          Changing the rise preference in the sidebar switches which one wins. */}
+                      {m.brand.styles && m.brand.styles.length > 1 && ` · ${m.brand.styles.length} rises`}
+                    </span>
+                  )}
                   <FitScore score={m.score} />
                   {m.trusted && <span className="trusted-tag">Your pick</span>}
                 </div>
