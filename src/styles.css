@@ -39,12 +39,22 @@
   /* Crisp rather than rounded — a softer corner reads as software, not print. */
   --radius: 3px;
   /*
-   * One serif throughout, per the brief. Didot and Bodoni are the fashion-press
-   * faces and ship with macOS and Windows respectively; Hoefler Text and
-   * Georgia carry the rest. High-contrast faces get fragile at small sizes, so
-   * nothing here is set below 12.5px and dense figures keep tabular numerals.
+   * Two warm Caslon-family serifs that read as one voice.
+   *
+   * Big Caslon carries the display type. It ships with no lining-figure set at
+   * all — `lnum` is a no-op against it — and its old-style figures break this
+   * particular product: a size 000 renders as "ooo" and a 31" inseam gets a 1
+   * that reads as a lowercase L. Numbers are the content here, so it is kept to
+   * headings, where none appear.
+   *
+   * Hoefler Text carries everything else. Same soft bracketed serifs and
+   * moderate contrast, so the pairing is invisible, but it has proper lining
+   * figures. Iowan Old Style and Baskerville back it up; Georgia last.
+   *
+   * Small type holds a 13px floor and dense figures add tabular numerals.
    */
-  --font: 'Didot', 'Bodoni 72', 'Bodoni MT', 'Hoefler Text', 'Playfair Display', Garamond, Georgia,
+  --font-display: 'Big Caslon', 'Playfair Display', 'Hoefler Text', Georgia, serif;
+  --font: 'Hoefler Text', 'Iowan Old Style', 'Big Caslon', 'Playfair Display', Baskerville, Georgia,
     'Times New Roman', serif;
 }
 
@@ -110,6 +120,13 @@ body {
   font-size: 16px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  /*
+   * Big Caslon defaults to old-style figures, which hang below the baseline at
+   * varying heights. Lovely in running prose, wrong here: measurements and
+   * sizes are the content, and "32A" with a descending 3 reads as a typo.
+   * Lining figures everywhere; columns add tabular on top.
+   */
+  font-variant-numeric: lining-nums;
 }
 
 /* Inset frame, fixed so it holds its place as the page scrolls. */
@@ -170,7 +187,7 @@ h4 {
   background: none;
   padding: 0;
   cursor: pointer;
-  font-family: var(--font);
+  font-family: var(--font-display);
   font-size: clamp(28px, 3.2vw, 38px);
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -223,6 +240,7 @@ h4 {
 }
 
 .landing-copy h1 {
+  font-family: var(--font-display);
   font-size: clamp(44px, 6.4vw, 82px);
   font-weight: 700;
   line-height: 1.02;
@@ -264,6 +282,7 @@ h4 {
 /* ---------------------------------------------------------- Interior pages */
 
 .page-title {
+  font-family: var(--font-display);
   font-size: clamp(30px, 3.6vw, 44px);
   font-weight: 400;
   letter-spacing: -0.01em;
@@ -434,7 +453,7 @@ select {
   background: var(--page);
   color: var(--ink);
   font: inherit;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 select {
@@ -688,7 +707,7 @@ figcaption {
 .body-svg .ruler text {
   fill: var(--ink-muted);
   font-size: 1.35px;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .body-svg .ruler-highlight {
@@ -740,13 +759,13 @@ figcaption {
   font-size: 12.5px;
   font-weight: 600;
   fill: var(--ink);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .row-z {
   font-size: 11.5px;
   fill: var(--ink-muted);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .bar-below {
@@ -822,7 +841,7 @@ figcaption {
 .axis-label {
   font-size: 11px;
   fill: var(--ink-muted);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .axis-title {
@@ -867,9 +886,11 @@ figcaption {
 
 /* -------------------------------------------------------------------- Blocks */
 
-/* Section headings read as editorial standfirsts: larger, lighter, letterspaced. */
+/* Section headings read as editorial standfirsts: larger, lighter, letterspaced.
+   Display face is safe here because no section heading carries a figure. */
 .blocks h3,
 .panel section h3 {
+  font-family: var(--font-display);
   font-size: 20px;
   font-weight: 400;
   letter-spacing: 0.01em;
@@ -1115,7 +1136,7 @@ figcaption {
   margin: 2px 0 0;
   font-size: 13.5px;
   font-weight: 550;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .match-card footer {
@@ -1259,7 +1280,7 @@ figcaption {
   border-top: 1px solid var(--line);
   vertical-align: top;
   font-weight: 400;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .criteria tbody th {
@@ -1485,7 +1506,7 @@ button.large {
 .brand-count {
   font-size: 12px;
   color: var(--ink-muted);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .brand-actions button {
@@ -1612,7 +1633,7 @@ button.large {
   border-top: 1px solid var(--line);
   font-size: 12.5px;
   color: var(--ink-2);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .prediction-label {
@@ -1662,7 +1683,7 @@ button.large {
 
 .fit-num {
   color: var(--ink-muted);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .fit-good .fit-icon {
