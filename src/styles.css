@@ -33,8 +33,19 @@
   --serious: #c2632f;
   --critical: #b8342f;
 
-  --radius: 10px;
-  --font: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --frame: #4b6046;
+  --nav-current: #cfdcc4;
+
+  /* Crisp rather than rounded — a softer corner reads as software, not print. */
+  --radius: 3px;
+  /*
+   * One serif throughout, per the brief. Didot and Bodoni are the fashion-press
+   * faces and ship with macOS and Windows respectively; Hoefler Text and
+   * Georgia carry the rest. High-contrast faces get fragile at small sizes, so
+   * nothing here is set below 12.5px and dense figures keep tabular numerals.
+   */
+  --font: 'Didot', 'Bodoni 72', 'Bodoni MT', 'Hoefler Text', 'Playfair Display', Garamond, Georgia,
+    'Times New Roman', serif;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -57,6 +68,9 @@
     --warning: #e0aa3c;
     --serious: #e08a55;
     --critical: #e06a63;
+
+    --frame: #56684f;
+    --nav-current: #2b3528;
   }
 }
 
@@ -79,6 +93,9 @@
   --warning: #e0aa3c;
   --serious: #e08a55;
   --critical: #e06a63;
+
+  --frame: #56684f;
+  --nav-current: #2b3528;
 }
 
 * {
@@ -90,9 +107,26 @@ body {
   background: var(--page);
   color: var(--ink);
   font-family: var(--font);
-  font-size: 15px;
-  line-height: 1.55;
+  font-size: 16px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Inset frame, fixed so it holds its place as the page scrolls. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 12px;
+  border: 3px solid var(--frame);
+  pointer-events: none;
+  z-index: 90;
+}
+
+@media (max-width: 700px) {
+  body::after {
+    inset: 7px;
+    border-width: 2px;
+  }
 }
 
 a {
@@ -110,70 +144,162 @@ h4 {
 /* --------------------------------------------------------------------- Shell */
 
 .app {
-  max-width: 1400px;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 32px 24px 64px;
+  padding: 0 clamp(28px, 5vw, 72px) 64px;
 }
 
-.site-header {
+.app-home {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ------------------------------------------------------------ Masthead */
+
+.site-nav {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 32px;
+  padding: clamp(26px, 4vw, 44px) 0 22px;
+}
+
+.wordmark {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: var(--font);
+  font-size: clamp(28px, 3.2vw, 38px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.site-nav nav {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(14px, 2.4vw, 34px);
+}
+
+.nav-item {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-family: var(--font);
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+  padding: 7px 14px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.nav-item:hover {
+  color: var(--ink);
+}
+
+.nav-item.current {
+  background: var(--nav-current);
+  color: var(--ink);
+}
+
+:root[data-theme='dark'] .nav-item.current,
+:root:where(:not([data-theme='light'])) .nav-item.current {
+  color: var(--ink);
+}
+
+/* ------------------------------------------------------------- Landing */
+
+.landing {
+  flex: 1;
   display: grid;
-  gap: 14px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--line);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.86fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 88px);
+  padding: clamp(20px, 5vh, 72px) 0 clamp(40px, 8vh, 96px);
 }
 
-.brand h1 {
-  font-size: 30px;
+.landing-copy h1 {
+  font-size: clamp(44px, 6.4vw, 82px);
+  font-weight: 700;
+  line-height: 1.02;
   letter-spacing: -0.02em;
+  text-wrap: balance;
+  margin-bottom: 26px;
 }
 
-.tagline {
-  margin: 4px 0 0;
-  color: var(--ink-2);
-  font-size: 16px;
-}
-
-.thesis {
-  margin: 0;
-  max-width: 76ch;
+.landing-copy p {
+  margin: 0 0 14px;
+  max-width: 42ch;
+  font-size: clamp(16px, 1.35vw, 19px);
+  line-height: 1.62;
   color: var(--ink-2);
 }
 
-.disclaimer {
-  margin: 18px 0 24px;
-  padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--warning);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--ink-2);
-  font-size: 13.5px;
+.landing-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 74vh;
+  object-fit: cover;
+  border-radius: 2px;
 }
 
-.layout {
+@media (max-width: 880px) {
+  .landing {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .landing-image {
+    order: -1;
+  }
+  .landing-image img {
+    max-height: 46vh;
+  }
+}
+
+/* ---------------------------------------------------------- Interior pages */
+
+.page-title {
+  font-size: clamp(30px, 3.6vw, 44px);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  margin: 6px 0 30px;
+}
+
+.page-body {
   display: grid;
-  grid-template-columns: 340px minmax(0, 1fr);
-  gap: 28px;
+  grid-template-columns: 330px minmax(0, 1fr);
+  gap: 32px;
   align-items: start;
 }
 
 @media (max-width: 1000px) {
-  .layout {
+  .page-body {
     grid-template-columns: 1fr;
   }
 }
 
 .sidebar {
   position: sticky;
-  top: 20px;
+  top: 24px;
 }
 
 .site-footer {
-  margin-top: 40px;
-  padding-top: 16px;
+  margin-top: 52px;
+  padding-top: 18px;
   border-top: 1px solid var(--line);
   color: var(--ink-muted);
   font-size: 13px;
+  font-style: italic;
+}
+
+.site-footer p {
+  margin: 0;
+  max-width: 76ch;
 }
 
 code {
@@ -323,9 +449,9 @@ button:focus-visible {
 }
 
 .hint {
-  margin: 4px 0 0;
-  font-size: 12px;
-  line-height: 1.4;
+  margin: 5px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
   color: var(--ink-muted);
 }
 
@@ -741,10 +867,54 @@ figcaption {
 
 /* -------------------------------------------------------------------- Blocks */
 
+/* Section headings read as editorial standfirsts: larger, lighter, letterspaced. */
 .blocks h3,
 .panel section h3 {
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  margin-bottom: 14px;
+}
+
+.petite-head h3 {
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.relevance,
+.stat-note,
+.figure-note,
+.crit-note,
+.axis-note,
+.source-note,
+.record-note {
+  font-size: 13px !important;
+  line-height: 1.5;
+}
+
+.figure-sub,
+.chart-table caption,
+.axis-body {
+  font-size: 13.5px;
+}
+
+.chart-table,
+.criteria {
+  font-size: 13.5px;
+}
+
+.match-card .relevance {
+  max-width: 64ch;
+}
+
+.headline {
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.explainer {
   font-size: 15px;
-  margin-bottom: 12px;
 }
 
 .block-cards {
