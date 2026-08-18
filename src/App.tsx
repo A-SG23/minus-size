@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import BottomsPanel from './components/BottomsPanel'
 import BraPanel from './components/BraPanel'
 import Landing from './components/Landing'
+import Lookbook from './components/Lookbook'
 import MeasurementForm, { PRESETS } from './components/MeasurementForm'
 import ProportionPanel from './components/ProportionPanel'
 import SiteHeader, { NAV } from './components/SiteHeader'
@@ -45,7 +46,11 @@ const PAGE_TITLE: Record<Exclude<Route, 'home'>, string> = {
   proportions: 'Proportion Profile',
   bras: 'Bras',
   bottoms: 'Bottoms',
+  lookbook: 'Lookbook',
 }
+
+/** Pages driven by the wearer's measurements, and so shown with the form. */
+const MEASURED: Route[] = ['proportions', 'bras', 'bottoms']
 
 export default function App() {
   const [measurements, setMeasurements] = useState<Measurements>(PRESETS[0].m)
@@ -77,17 +82,21 @@ export default function App() {
         <main className="page">
           <h2 className="page-title">{PAGE_TITLE[route]}</h2>
 
-          <div className="page-body">
-            <aside className="sidebar">
-              <MeasurementForm value={measurements} unit={unit} onUnitChange={setUnit} onChange={setMeasurements} />
-            </aside>
+          {MEASURED.includes(route) ? (
+            <div className="page-body">
+              <aside className="sidebar">
+                <MeasurementForm value={measurements} unit={unit} onUnitChange={setUnit} onChange={setMeasurements} />
+              </aside>
 
-            <div className="content">
-              {route === 'proportions' && <ProportionPanel profile={profile} assessment={petite} />}
-              {route === 'bras' && <BraPanel result={bras} />}
-              {route === 'bottoms' && <BottomsPanel result={bottoms} />}
+              <div className="content">
+                {route === 'proportions' && <ProportionPanel profile={profile} assessment={petite} />}
+                {route === 'bras' && <BraPanel result={bras} />}
+                {route === 'bottoms' && <BottomsPanel result={bottoms} />}
+              </div>
             </div>
-          </div>
+          ) : (
+            <Lookbook />
+          )}
 
           <footer className="site-footer">
             <p>

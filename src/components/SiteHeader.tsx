@@ -1,9 +1,10 @@
-export type Route = 'home' | 'proportions' | 'bras' | 'bottoms'
+export type Route = 'home' | 'proportions' | 'bras' | 'bottoms' | 'lookbook'
 
 export const NAV: { id: Exclude<Route, 'home'>; label: string }[] = [
   { id: 'proportions', label: 'Proportion Profile' },
   { id: 'bras', label: 'Bras' },
   { id: 'bottoms', label: 'Bottoms' },
+  { id: 'lookbook', label: 'Lookbook' },
 ]
 
 interface Props {
