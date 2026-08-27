@@ -205,6 +205,64 @@ export const MID_RISE_FRACTION = 0.85
  */
 export const LOW_RISE_FRACTION = 0.6
 
+export interface GirthBlock {
+  id: string
+  label: string
+  short: string
+  waistIn: [number, number]
+  bustIn: [number, number]
+  confidence: Confidence
+  note: string
+}
+
+/**
+ * The same three-block idea on the axes that actually decide petite fit.
+ *
+ * Height and inseam say nothing about girth, which is the whole argument this
+ * product makes — so a body can sit comfortably inside a vertical block and
+ * outside every girth one. These ranges are assembled from the charts already
+ * in the dataset rather than from any published spec:
+ *
+ *   Petite frame  the product's own criteria: waist ≤ 24", rib ≤ 32" with a
+ *                 B cup or under, which puts the bust at roughly 34" and below.
+ *   Junior / teen Aeropostale sizes 00–8 (23.5"–28.5" waist) and the teen bra
+ *                 bands art class and Hanes grade, roughly a 30"–37" bust.
+ *   Misses        Aeropostale sizes 4–18 (26.5"–36" waist) against the 34–40
+ *                 bands mainstream bra ranges are built around.
+ *
+ * Estimated, and the softest data in the project. The lower bounds especially
+ * are drawn for the plot rather than measured.
+ */
+export const GIRTH_BLOCKS: GirthBlock[] = [
+  {
+    id: 'petite-frame',
+    label: 'Petite frame',
+    short: 'Petite frame',
+    waistIn: [19, 24],
+    bustIn: [27, 34],
+    confidence: 'estimated',
+    note: 'From this product\'s own frame criteria, not from any brand.',
+  },
+  {
+    id: 'junior',
+    label: 'Junior and teen ranges',
+    short: 'Junior / teen',
+    waistIn: [23.5, 28.5],
+    bustIn: [30, 37],
+    confidence: 'estimated',
+    note: 'Aeropostale sizes 00–8 and the teen bra bands art class and Hanes grade.',
+  },
+  {
+    id: 'misses',
+    label: 'Standard / misses block',
+    short: 'Standard',
+    waistIn: [26.5, 36],
+    bustIn: [34, 44],
+    confidence: 'estimated',
+    note: 'Aeropostale sizes 4–18 against the 34–40 bands mainstream bra ranges centre on.',
+  },
+]
+
 export const DATA_DISCLAIMER =
   'Brand size ranges, inseams and rises are transcribed from published charts and product specs where a source was found, and estimated where none was. Every figure carries its confidence level. Population proportions come from ANSUR II (a military sample) and girths from NHANES — two different populations, combined because neither has both.'
 

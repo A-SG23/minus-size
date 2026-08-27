@@ -932,7 +932,8 @@ figcaption {
   stroke-dasharray: 4 3;
 }
 
-.block-region text {
+.block-region text,
+.block-region-label {
   font-size: 11.5px;
   fill: var(--ink-muted);
   font-weight: 550;

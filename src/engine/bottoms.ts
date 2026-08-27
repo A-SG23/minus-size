@@ -297,7 +297,7 @@ export function recommendBottoms(
   const notes: string[] = []
   if (profile.waistToFloorEstimated) {
     notes.push(
-      'Waist-to-floor was estimated from your height, so every rise number below inherits that estimate. Measure it and the rise matching becomes exact — it is the single highest-value measurement for bottoms.',
+      'Waist-to-floor was estimated from your height, so the rise figures below are estimates too.',
     )
   }
 

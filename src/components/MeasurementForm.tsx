@@ -97,9 +97,6 @@ const FOOTPRINTS: { value: NonNullable<Measurements['breastFootprint']>; label: 
   { value: 'large', label: 'Large — cups of the right volume still do not cover' },
 ]
 
-const FOOTPRINT_HINT =
-  'How much chest-wall area the breast covers, separate from how far it projects. Choosing Large adds a cup letter, because the tape measures projection and says nothing about area.'
-
 const BAND_FITS: { value: NonNullable<Measurements['bandFit']>; label: string }[] = [
   { value: 'snug', label: 'Snug — band at your rib cage measurement' },
   { value: 'standard', label: 'Standard — about 2" above it' },
@@ -205,7 +202,7 @@ export default function MeasurementForm({ value, unit, onUnitChange, onChange }:
         <Field
           id="waistToFloorIn"
           label="Waist to floor"
-          hint="Natural waist to floor. The highest-value optional measurement — it makes every rise number exact instead of estimated."
+          hint="Natural waist to floor, barefoot."
           value={value.waistToFloorIn}
           optional
           unit={unit}
@@ -243,10 +240,6 @@ export default function MeasurementForm({ value, unit, onUnitChange, onChange }:
               </option>
             ))}
           </select>
-          <p className="hint">
-            A low rise is not a failed high rise. With no preference set, each garment is judged against the rise class
-            it is closest to.
-          </p>
         </div>
       </fieldset>
 
@@ -299,7 +292,6 @@ export default function MeasurementForm({ value, unit, onUnitChange, onChange }:
               </option>
             ))}
           </select>
-          <p className="hint">{FOOTPRINT_HINT}</p>
         </div>
         <div className="field">
           <label htmlFor="bandFit">Band tightness</label>
@@ -314,10 +306,6 @@ export default function MeasurementForm({ value, unit, onUnitChange, onChange }:
               </option>
             ))}
           </select>
-          <p className="hint">
-            Bands stretch, so a 30 covers roughly a 28&quot; to 32&quot; rib cage. This moves your starting size along
-            the sister family without changing the volume.
-          </p>
         </div>
       </fieldset>
     </form>

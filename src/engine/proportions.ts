@@ -145,49 +145,27 @@ function classifyCurve(hipDropZ: number): CurveArchetype {
   return 'moderate'
 }
 
-const VERTICAL_COPY: Record<VerticalArchetype, string> = {
-  'long-leg-short-torso': 'long legs on a short torso',
-  balanced: 'an average leg-to-torso split',
-  'short-leg-long-torso': 'a long torso on short legs',
-}
 
-/**
- * Leg share and torso length are separate signals and can disagree.
- *
- * Someone can have an exactly average inseam-to-height ratio while their
- * natural waist still sits low — average legs, short torso. Reporting only the
- * leg ratio would call that body "balanced" and miss the thing that actually
- * misfits, so the headline reports whichever signal is further from average.
- */
-function buildHeadline(
-  m: Measurements,
-  vertical: VerticalArchetype,
-  torsoDeviationIn: number,
-  blocks: BlockAssessment[],
-  stranded: boolean,
-): string {
+/** Block labels already end in "block", so drop it before adding our own. */
+const blockName = (label: string) => label.toLowerCase().replace(/\s*block$/, '')
+
+/** Plain and short: which block, or which blocks it falls between. */
+function buildHeadline(m: Measurements, blocks: BlockAssessment[], stranded: boolean): string {
   const stature = describeHeight(m.heightIn)
-
-  let shape: string
-  if (Math.abs(torsoDeviationIn) >= 0.5 && vertical === 'balanced') {
-    shape =
-      torsoDeviationIn < 0
-        ? `legs that are an average share of your height but a torso ${Math.abs(torsoDeviationIn).toFixed(1)}" shorter than that height predicts`
-        : `legs that are an average share of your height but a torso ${torsoDeviationIn.toFixed(1)}" longer than that height predicts`
-  } else {
-    shape = VERTICAL_COPY[vertical]
-  }
 
   if (!stranded) {
     const fitting = blocks.find((b) => b.verdict === 'fits')
-    return `At ${stature} with ${shape}, you sit inside the ${fitting?.label.toLowerCase() ?? 'standard block'}.`
+    return `At ${stature}, you fall in the ${fitting ? blockName(fitting.label) : 'standard'} block.`
   }
 
-  const partial = blocks.filter((b) => b.verdict === 'partial').map((b) => b.label.toLowerCase())
-  if (partial.length > 0) {
-    return `At ${stature} with ${shape}, you fall between blocks — the ${partial.join(' and ')} each get part of you right and neither gets all of it.`
+  const partial = blocks.filter((b) => b.verdict === 'partial').map((b) => blockName(b.label))
+  if (partial.length > 1) {
+    return `At ${stature}, you fall between the ${partial.join(' and ')} blocks, with neither completely representing you. And that's ok!`
   }
-  return `At ${stature} with ${shape}, no standard block is drafted for your proportions.`
+  if (partial.length === 1) {
+    return `At ${stature}, you fall closest to the ${partial[0]} block, without it completely representing you. And that's ok!`
+  }
+  return `At ${stature}, you fall outside every block, with none of them completely representing you. And that's ok!`
 }
 
 export function computeProfile(m: Measurements): ProportionProfile {
@@ -222,6 +200,6 @@ export function computeProfile(m: Measurements): ProportionProfile {
     curve: classifyCurve(hipDropZ),
     blocks,
     stranded,
-    headline: buildHeadline(m, vertical, crotchToWaistDeviationIn, blocks, stranded),
+    headline: buildHeadline(m, blocks, stranded),
   }
 }
