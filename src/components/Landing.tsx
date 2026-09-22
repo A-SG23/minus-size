@@ -6,8 +6,8 @@ export default function Landing() {
       <div className="landing-copy">
         <h1>petite clothes that fit.</h1>
         <p>
-          Petite isn&apos;t a set of numbers; it comes in many different frames. Many petite articles of clothing fit
-          some petite girls and don&apos;t fit others.
+          Petite doesn&apos;t just mean &ldquo;short&rdquo; or &ldquo;small.&rdquo; It comes in many different frames.
+          Many petite articles of clothing fit some petite girls and don&apos;t fit others.
         </p>
         <p>If you live this struggle, minus is here to help you.</p>
       </div>
