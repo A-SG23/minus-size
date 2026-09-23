@@ -325,20 +325,35 @@ h4 {
   text-align: center;
 }
 
-/* The framed grid below stays unused until data/lookbook.ts has entries. */
+/*
+ * Collage: CSS columns rather than grid, so photographs of different heights
+ * stack without leaving the ragged gaps a row-based grid produces.
+ */
 .lookbook {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: clamp(24px, 3vw, 44px);
+  columns: 3;
+  column-gap: clamp(16px, 2vw, 28px);
+}
+
+@media (max-width: 1000px) {
+  .lookbook {
+    columns: 2;
+  }
+}
+
+@media (max-width: 620px) {
+  .lookbook {
+    columns: 1;
+  }
 }
 
 .look {
-  margin: 0;
+  margin: 0 0 clamp(16px, 2vw, 28px);
+  break-inside: avoid;
 }
 
 .look-frame {
-  border: 3px solid var(--frame);
-  padding: 10px;
+  border: 2px solid var(--frame);
+  padding: 7px;
   background: var(--surface);
 }
 
