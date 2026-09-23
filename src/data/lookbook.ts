@@ -31,6 +31,7 @@ export const LOOKBOOK: LookbookEntry[] = [
     items: [
       { item: 'hollister mulberry button-down poplin top', size: 'XS' },
       { item: 'aeropostale super-low baggy wide leg black jeans', size: '000R' },
+      { item: 'nike “team green” low dunks', size: '7' },
     ],
   },
   {
@@ -47,6 +48,7 @@ export const LOOKBOOK: LookbookEntry[] = [
     items: [
       { item: 'ambiance ribbed tank', size: 'S' },
       { item: 'aeropostale super-low baggy star jeans', size: '000R' },
+      { item: 'goodfellow clog mules', size: '7' },
     ],
   },
   {
