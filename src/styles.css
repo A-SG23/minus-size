@@ -391,7 +391,9 @@ h4 {
   white-space: nowrap;
   font-weight: 600;
   color: var(--ink);
-  font-variant-numeric: tabular-nums;
+  /* Both keywords: tabular alone resets the figure style inherited from body,
+     which puts Big Caslon back on oldstyle and renders 000R as oooR. */
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .site-footer {
