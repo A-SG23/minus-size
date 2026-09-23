@@ -37,16 +37,14 @@ export default function Lookbook() {
 
             {entry && (
               <figcaption>
-                <h3>{entry.title}</h3>
-                {entry.caption && <p className="look-caption">{entry.caption}</p>}
-                <dl className="look-items">
+                <ul className="look-items">
                   {entry.items.map((item) => (
-                    <div key={item.label}>
-                      <dt>{item.label}</dt>
-                      <dd>{item.detail}</dd>
-                    </div>
+                    <li key={item.item}>
+                      <span className="look-item">{item.item}</span>
+                      <span className="look-size">{item.size}</span>
+                    </li>
                   ))}
-                </dl>
+                </ul>
               </figcaption>
             )}
           </figure>
