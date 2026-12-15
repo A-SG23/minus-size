@@ -1,0 +1,4 @@
+case_id,split,brand,item_name,item_url,category,fabric_stretch,fit_intent,height_in,inseam_in,underbust_in,bust_in,waist_in,hips_in,desired_rise,breast_shape,breast_root_width,breast_footprint,band_tightness,hidden_answers,expected_size,acceptable_sizes,expected_alteration,difficulty,label_source,notes
+sample_001,dev,Example Denim Co,Low Rise Baggy Jean,,pants,none,fitted,63,29,30,33,25,33,low,average,average,medium,standard,,00R,00R;0R,hem 2 in,,synthetic,Fake row. Real cases live in cases/private/.
+sample_002,dev,Example Intimates,Lightly Lined T-Shirt Bra,,bra,some,fitted,65,30,32,35,27,36,,shallow,wide,large,relaxed,,34A,34A;36AA,,,synthetic,Fake row. Band family check.
+sample_003,test,Example Petites,Straight Leg Trouser,,pants,low,relaxed,61.5,27.5,29,32,24,32,mid,average,average,medium,standard,band_tightness: standard,0P,0P;00P,hem 1.5 in,missing_info,synthetic,Fake row. Clarifying-question path.
