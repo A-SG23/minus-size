@@ -1,0 +1,157 @@
+/*
+ * Golden tests: they pin what the engines do TODAY.
+ *
+ * These are regression locks, not correctness proofs. A failure here means
+ * behaviour moved — which is fine when it was meant to, and the fix is to
+ * update the expectation in the same commit that changed the rule. What it must
+ * never do is move silently, because Miss Minus and the browser now share this
+ * code and an eval run cannot tell a model regression from an engine change.
+ *
+ * The three cases marked VERIFIED are real garments the wearer owns, so they
+ * also happen to be correctness checks. The rest exist only to hold behaviour
+ * still.
+ *
+ * Measurements come from PRESETS rather than being re-typed here, so there is
+ * one place where a real body's numbers live in this repo.
+ */
+
+import { describe, expect, it } from 'vitest'
+import { PRESETS } from '../../components/MeasurementForm'
+import { BOTTOM_BRANDS } from '../../data/bottomBrands'
+import { BRA_BRANDS } from '../../data/braBrands'
+import { recommendBottoms } from '../bottoms'
+import { computeBraSize, cupIndexFromSpan, cupLetter, recommendBras, sisterFamily } from '../bra'
+import { assessPetite } from '../petite'
+import { computeProfile } from '../proportions'
+import type { Measurements } from '../types'
+
+const reference = PRESETS.find((p) => p.id === 'reference-wearer')!.m
+
+function matchFor(m: Measurements, brandId: string) {
+  const profile = computeProfile(m)
+  const bras = recommendBras(profile, BRA_BRANDS)
+  const bottoms = recommendBottoms(profile, BOTTOM_BRANDS)
+  return {
+    bra: bras.matches.find((x) => x.brand.id === brandId),
+    bottom: bottoms.matches.find((x) => x.brand.id === brandId),
+    bras,
+    bottoms,
+  }
+}
+
+describe('cup index from span', () => {
+  // The rule the wearer specified: 0.5" is AA, and each further inch is one
+  // letter. Below 0.5" there is no cup to grade.
+  it.each([
+    [0.25, -1, ''],
+    [0.5, 0, 'AA'],
+    [0.9, 0, 'AA'],
+    [1.0, 1, 'A'],
+    [2.0, 2, 'B'],
+    [3.0, 3, 'C'],
+    [4.0, 4, 'D'],
+    [5.0, 5, 'DD'],
+  ])('span %s" -> index %i (%s)', (span, index, letter) => {
+    expect(cupIndexFromSpan(span)).toBe(index)
+    if (index >= 0) expect(cupLetter(index)).toBe(letter)
+  })
+})
+
+describe('bra size from the reference wearer', () => {
+  it('derives the cup from bust minus underbust, not from the rounded band', () => {
+    const size = computeBraSize(reference)
+    expect(size.label).toBe('32A')
+    expect(size.band).toBe(32)
+  })
+
+  it('walks the sister family at constant volume', () => {
+    const family = sisterFamily(computeBraSize(reference)).map((s) => s.label)
+    // Band +2 pairs with cup -1, so every member holds the same cup volume.
+    expect(family).toContain('32A')
+    expect(family).toContain('30B')
+    expect(family).toContain('34AA')
+    for (const label of family) expect(label).toMatch(/^\d{2}[A-Z]+$/)
+  })
+})
+
+describe('VERIFIED fit records', () => {
+  // art class 32A Medium, owned and a good fit.
+  it('puts the reference wearer in art class 32A', () => {
+    const { bra } = matchFor(reference, 'artclass')
+    expect(bra).toBeDefined()
+    expect(bra!.size.label).toBe('32A')
+    expect(bra!.available).toBe(true)
+  })
+
+  // Hanes teen strapless 32A, owned and a good fit.
+  it('puts the reference wearer in Hanes 32A', () => {
+    const { bra } = matchFor(reference, 'hanes')
+    expect(bra).toBeDefined()
+    expect(bra!.size.label).toBe('32A')
+  })
+
+  // Aeropostale 000 regular, owned and worn exclusively.
+  it('puts the reference wearer in Aeropostale 000', () => {
+    const { bottom } = matchFor(reference, 'aeropostale')
+    expect(bottom).toBeDefined()
+    expect(bottom!.size.label).toMatch(/^000/)
+  })
+})
+
+describe('rise is judged against the class the garment belongs to', () => {
+  it('reads a low-rise preference as a low rise rather than a failed high rise', () => {
+    const { bottoms } = matchFor({ ...reference, risePreference: 'low' }, 'aeropostale')
+    const aero = bottoms.matches.find((m) => m.brand.id === 'aeropostale')!
+    expect(aero.riseClass).toBe('low')
+    // A coherent low rise should not be penalised into the ground for being low.
+    expect(aero.score).toBeGreaterThan(50)
+  })
+
+  it('orders the three rise targets', () => {
+    const { bottoms } = matchFor(reference, 'aeropostale')
+    expect(bottoms.lowRiseIn).toBeLessThan(bottoms.midRiseIn)
+    expect(bottoms.midRiseIn).toBeLessThan(bottoms.trueHighRiseIn)
+  })
+})
+
+describe('petite is a frame, not a height', () => {
+  it('separates the frame axis from the height axis', () => {
+    const bras = recommendBras(computeProfile(reference), BRA_BRANDS)
+    const petite = assessPetite(reference, bras.recommended)
+    // 5'4.5" is well above the 5'1" petite-height line, and the frame still
+    // qualifies. That separation is the product's whole thesis.
+    expect(petite.isPetiteHeight).toBe(false)
+    expect(petite.isPetiteFrame).toBe(true)
+    expect(petite.frame).toHaveLength(4)
+  })
+})
+
+describe('engine invariants that must hold for any body', () => {
+  const bodies: Array<[string, Measurements]> = PRESETS.map((p) => [p.label, p.m])
+
+  it.each(bodies)('%s produces a usable result', (_label, m) => {
+    const profile = computeProfile(m)
+    const bras = recommendBras(profile, BRA_BRANDS)
+    const bottoms = recommendBottoms(profile, BOTTOM_BRANDS)
+
+    expect(bras.matches.length).toBeGreaterThan(0)
+    expect(bottoms.matches.length).toBeGreaterThan(0)
+
+    // Scores are ranked descending; the agent is told it may only pick from the
+    // top of this list, so the order has to mean something.
+    const braScores = bras.matches.map((x) => x.score)
+    expect([...braScores].sort((a, b) => b - a)).toEqual(braScores)
+    const bottomScores = bottoms.matches.map((x) => x.score)
+    expect([...bottomScores].sort((a, b) => b - a)).toEqual(bottomScores)
+
+    for (const b of bottoms.matches) {
+      // A hem removes fabric; it can never be negative.
+      expect(b.hemIn).toBeGreaterThanOrEqual(0)
+      expect(b.brand.sizeLabels).toContain(b.size.label)
+      expect(Number.isFinite(b.size.waistIn)).toBe(true)
+    }
+    for (const b of bras.matches) {
+      expect(b.size.label).toMatch(/^\d{2}[A-Z]+$/)
+    }
+  })
+})

@@ -1,0 +1,148 @@
+/*
+ * The contract between the TypeScript engines and the Python agent.
+ *
+ * The engines stay the single source of truth for every fit number (see
+ * docs/miss-minus-phase-0-plan.md §2). This file only describes the wire shape
+ * and validates what arrives; it must never compute or adjust a fit figure.
+ *
+ * Kept in step by hand with agent/tools/engine.py. The golden tests in
+ * src/engine/__tests__/golden.test.ts and agent/tests/test_engine_contract.py
+ * run the same cases on both sides, so a drift here fails there.
+ */
+
+import type { BandFit, BreastShape, Measurements, RiseClass, RootWidth } from '../src/engine/types'
+
+export type Category = 'bra' | 'bottoms' | 'both'
+
+export interface EngineRequest {
+  measurements: Measurements
+  /** Limit the answer to one brand, by `id`. Omitted means score every brand. */
+  brandId?: string
+  /** Brands the wearer has said fit them. Boosts their score, never invents one. */
+  trustedIds?: string[]
+  category?: Category
+}
+
+/** A size row as the engine used it, carried so the agent can cite numbers. */
+export interface CitedSizeRow {
+  label: string
+  waistIn: number
+  hipIn: number
+  frontRiseIn: number
+}
+
+export interface CitedBrand {
+  id: string
+  name: string
+  confidence: string
+  sourceNote?: string
+  source?: string
+  url?: string
+}
+
+const BREAST_SHAPES: BreastShape[] = ['shallow', 'average', 'full-on-top', 'full-on-bottom']
+const ROOT_WIDTHS: RootWidth[] = ['narrow', 'average', 'wide']
+const FOOTPRINTS = ['small', 'medium', 'large'] as const
+const BAND_FITS: BandFit[] = ['snug', 'standard', 'relaxed']
+const RISE_CLASSES: RiseClass[] = ['low', 'mid', 'high', 'any']
+const CATEGORIES: Category[] = ['bra', 'bottoms', 'both']
+
+/** Required numeric fields, with the plausible range each must sit inside. */
+const REQUIRED_NUMBERS: Array<[keyof Measurements, number, number]> = [
+  ['heightIn', 36, 96],
+  ['underbustIn', 18, 60],
+  ['bustIn', 20, 70],
+  ['waistIn', 18, 70],
+  ['hipIn', 20, 80],
+  ['inseamIn', 18, 45],
+]
+
+const OPTIONAL_NUMBERS: Array<[keyof Measurements, number, number]> = [
+  ['waistToFloorIn', 24, 60],
+  ['armscyeIn', 10, 30],
+  ['upperArmIn', 6, 25],
+]
+
+export class ValidationError extends Error {}
+
+function assertEnum<T extends string>(value: unknown, allowed: readonly T[], field: string): T {
+  if (typeof value !== 'string' || !(allowed as readonly string[]).includes(value)) {
+    throw new ValidationError(`${field} must be one of: ${allowed.join(', ')}`)
+  }
+  return value as T
+}
+
+/**
+ * Validates an incoming request into `Measurements`.
+ *
+ * Range checks exist to catch a unit mix-up — centimetres sent as inches — not
+ * to judge a body. A real measurement outside these bounds is a bug in the
+ * caller, and failing loudly beats returning a confident wrong size.
+ */
+export function parseRequest(body: unknown): Required<Pick<EngineRequest, 'measurements' | 'category' | 'trustedIds'>> &
+  Pick<EngineRequest, 'brandId'> {
+  if (typeof body !== 'object' || body === null) throw new ValidationError('body must be a JSON object')
+  const raw = body as Record<string, unknown>
+
+  if (typeof raw.measurements !== 'object' || raw.measurements === null) {
+    throw new ValidationError('measurements is required')
+  }
+  const m = raw.measurements as Record<string, unknown>
+  const out: Record<string, unknown> = {}
+
+  for (const [field, min, max] of REQUIRED_NUMBERS) {
+    const v = m[field]
+    if (typeof v !== 'number' || !Number.isFinite(v)) {
+      throw new ValidationError(`measurements.${field} is required and must be a number`)
+    }
+    if (v < min || v > max) {
+      throw new ValidationError(`measurements.${field} = ${v} is outside ${min}–${max} inches; is it centimetres?`)
+    }
+    out[field] = v
+  }
+
+  for (const [field, min, max] of OPTIONAL_NUMBERS) {
+    const v = m[field]
+    if (v === undefined || v === null) continue
+    if (typeof v !== 'number' || !Number.isFinite(v)) throw new ValidationError(`measurements.${field} must be a number`)
+    if (v < min || v > max) throw new ValidationError(`measurements.${field} = ${v} is outside ${min}–${max} inches`)
+    out[field] = v
+  }
+
+  if (m.breastShape != null) out.breastShape = assertEnum(m.breastShape, BREAST_SHAPES, 'measurements.breastShape')
+  if (m.rootWidth != null) out.rootWidth = assertEnum(m.rootWidth, ROOT_WIDTHS, 'measurements.rootWidth')
+  if (m.breastFootprint != null) {
+    out.breastFootprint = assertEnum(m.breastFootprint, FOOTPRINTS, 'measurements.breastFootprint')
+  }
+  if (m.bandFit != null) out.bandFit = assertEnum(m.bandFit, BAND_FITS, 'measurements.bandFit')
+  if (m.risePreference != null) {
+    out.risePreference = assertEnum(m.risePreference, RISE_CLASSES, 'measurements.risePreference')
+  }
+
+  // The bust cannot sit below the rib cage it is measured over. Catching this
+  // here keeps a transposed pair out of the cup maths.
+  const { bustIn, underbustIn } = out as { bustIn: number; underbustIn: number }
+  if (bustIn < underbustIn) {
+    throw new ValidationError(
+      `bustIn (${bustIn}) is below underbustIn (${underbustIn}); these are probably swapped`,
+    )
+  }
+
+  let trustedIds: string[] = []
+  if (raw.trustedIds != null) {
+    if (!Array.isArray(raw.trustedIds) || raw.trustedIds.some((x) => typeof x !== 'string')) {
+      throw new ValidationError('trustedIds must be an array of strings')
+    }
+    trustedIds = raw.trustedIds as string[]
+  }
+
+  let brandId: string | undefined
+  if (raw.brandId != null) {
+    if (typeof raw.brandId !== 'string') throw new ValidationError('brandId must be a string')
+    brandId = raw.brandId
+  }
+
+  const category = raw.category == null ? 'both' : assertEnum(raw.category, CATEGORIES, 'category')
+
+  return { measurements: out as unknown as Measurements, trustedIds, brandId, category }
+}

@@ -1,0 +1,189 @@
+/*
+ * The minus. sizing engines, exposed over HTTP for the Miss Minus agent.
+ *
+ * This is the "typed tool" of PRD R2. It calls the engines and serializes what
+ * they returned. It does not compute, round, re-rank or adjust any fit figure —
+ * every number below comes straight out of src/engine/*. If a fit rule needs
+ * changing, it changes there and both the browser and the agent pick it up from
+ * the same commit.
+ *
+ * The response deliberately carries the brand's `sourceNote`, `source` and
+ * `confidence` alongside each match, and the actual size-chart row used. That
+ * is what lets the agent cite real numbers (user story 4) without a database
+ * copy of the charts (plan §4).
+ */
+
+import { BOTTOM_BRANDS } from '../src/data/bottomBrands'
+import { BRA_BRANDS } from '../src/data/braBrands'
+import { recommendBottoms } from '../src/engine/bottoms'
+import { recommendBras } from '../src/engine/bra'
+import { assessPetite } from '../src/engine/petite'
+import { computeProfile } from '../src/engine/proportions'
+import type { BottomMatch, BraMatch } from '../src/engine/types'
+import { ValidationError, parseRequest } from './_schema'
+
+const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8' }
+
+/** How many ranked candidates to hand the agent. It may only choose among these. */
+const TOP_N = 5
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), { status, headers: JSON_HEADERS })
+}
+
+function braMatch(m: BraMatch) {
+  return {
+    brand: {
+      id: m.brand.id,
+      name: m.brand.name,
+      confidence: m.brand.confidence,
+      sourceNote: m.brand.sourceNote,
+      source: m.brand.source,
+      url: m.brand.url,
+      petiteRelevance: m.brand.petiteRelevance,
+      gradesFootprint: m.brand.gradesFootprint ?? false,
+    },
+    size: { label: m.size.label, band: m.size.band, cup: m.size.cup },
+    tier: m.tier ? { id: m.tier.id, label: m.tier.label, footprint: m.tier.footprint, note: m.tier.note } : undefined,
+    available: m.available,
+    trusted: m.trusted,
+    score: m.score,
+    note: m.note,
+    reasons: m.reasons,
+    cautions: m.cautions,
+  }
+}
+
+function bottomMatch(m: BottomMatch) {
+  return {
+    brand: {
+      id: m.brand.id,
+      name: m.brand.name,
+      confidence: m.brand.confidence,
+      sourceNote: m.brand.sourceNote,
+      source: m.brand.source,
+      url: m.brand.url,
+      sizeSystem: m.brand.sizeSystem,
+      petiteLine: m.brand.petiteLine,
+      stretchIn: m.brand.stretchIn,
+      /* Ordered, so the agent can step one size either way for the
+       * within-one-size metric without inventing an ordering. */
+      sizeLabels: m.brand.sizeLabels,
+      /* A published chart row and a stocked size are different things. */
+      publishedLabels: m.brand.publishedLabels ?? m.brand.sizeLabels,
+    },
+    style: m.style ? { name: m.style.name, frontRiseIn: m.style.frontRiseIn, confidence: m.style.confidence } : undefined,
+    /* The chart row the engine actually used, for citation. */
+    size: {
+      label: m.size.label,
+      waistIn: m.size.waistIn,
+      hipIn: m.size.hipIn,
+      frontRiseIn: m.size.frontRiseIn,
+    },
+    chartEstimated: m.chartEstimated,
+    trusted: m.trusted,
+    score: m.score,
+    waistGapIn: m.waistGapIn,
+    riseClass: m.riseClass,
+    riseExcessIn: m.riseExcessIn,
+    riseSits: m.riseSits,
+    bestInseam: m.bestInseam,
+    /* The alteration. Computed by the engine, never by the model. */
+    hemIn: m.hemIn,
+    note: m.note,
+    reasons: m.reasons,
+    cautions: m.cautions,
+  }
+}
+
+export default async function handler(req: Request): Promise<Response> {
+  if (req.method === 'GET') {
+    // A readiness probe the agent and the host can both use.
+    return json({ ok: true, braBrands: BRA_BRANDS.length, bottomBrands: BOTTOM_BRANDS.length })
+  }
+  if (req.method !== 'POST') {
+    return json({ error: 'method not allowed' }, 405)
+  }
+
+  let parsed
+  try {
+    parsed = parseRequest(await req.json())
+  } catch (err) {
+    if (err instanceof ValidationError) return json({ error: err.message }, 422)
+    return json({ error: 'body must be valid JSON' }, 400)
+  }
+
+  const { measurements, trustedIds, brandId, category } = parsed
+
+  const profile = computeProfile(measurements)
+
+  const braBrands = brandId ? BRA_BRANDS.filter((b) => b.id === brandId) : BRA_BRANDS
+  const bottomBrands = brandId ? BOTTOM_BRANDS.filter((b) => b.id === brandId) : BOTTOM_BRANDS
+
+  // An unknown brandId is reported rather than silently answered on no data.
+  // The agent must be able to say "I have no chart for this brand" instead of
+  // guessing, which is the failure mode the PRD risk table names first.
+  if (brandId && braBrands.length === 0 && bottomBrands.length === 0) {
+    return json(
+      {
+        error: 'unknown brandId',
+        brandId,
+        knownBraBrands: BRA_BRANDS.map((b) => b.id),
+        knownBottomBrands: BOTTOM_BRANDS.map((b) => b.id),
+      },
+      404,
+    )
+  }
+
+  const wantBras = category === 'bra' || category === 'both'
+  const wantBottoms = category === 'bottoms' || category === 'both'
+
+  const bras = wantBras && braBrands.length ? recommendBras(profile, braBrands, trustedIds) : null
+  const bottoms = wantBottoms && bottomBrands.length ? recommendBottoms(profile, bottomBrands, trustedIds) : null
+  const petite = bras ? assessPetite(measurements, bras.recommended) : null
+
+  return json({
+    profile: {
+      measurements: profile.measurements,
+      bustSpanIn: profile.bustSpanIn,
+      waistToFloorIn: profile.waistToFloorIn,
+      waistToFloorEstimated: profile.waistToFloorEstimated,
+      vertical: profile.vertical,
+      curve: profile.curve,
+      crotchToWaistIn: profile.crotchToWaistIn,
+      crotchToWaistDeviationIn: profile.crotchToWaistDeviationIn,
+      hipDropIn: profile.hipDropIn,
+      headline: profile.headline,
+    },
+    petite: petite
+      ? {
+          isPetiteFrame: petite.isPetiteFrame,
+          isPetiteHeight: petite.isPetiteHeight,
+          isPartialPetiteFrame: petite.isPartialPetiteFrame,
+          frame: petite.frame,
+          frameMetCount: petite.frameMetCount,
+          heightMarginIn: petite.heightMarginIn,
+          summary: petite.summary,
+        }
+      : null,
+    bras: bras
+      ? {
+          recommended: { label: bras.recommended.label, band: bras.recommended.band, cup: bras.recommended.cup },
+          legacy: { label: bras.legacy.label },
+          sisterSizes: bras.sisterSizes.map((s) => s.label),
+          matches: bras.matches.slice(0, TOP_N).map(braMatch),
+          notes: bras.notes,
+        }
+      : null,
+    bottoms: bottoms
+      ? {
+          trueHighRiseIn: bottoms.trueHighRiseIn,
+          midRiseIn: bottoms.midRiseIn,
+          lowRiseIn: bottoms.lowRiseIn,
+          targetInseamIn: bottoms.targetInseamIn,
+          matches: bottoms.matches.slice(0, TOP_N).map(bottomMatch),
+          notes: bottoms.notes,
+        }
+      : null,
+  })
+}

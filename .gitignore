@@ -16,3 +16,11 @@ dist/
 # Eval fixtures: real measurements stay local
 evals/cases/private/
 evals/results/
+
+# Python (Miss Minus agent)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/

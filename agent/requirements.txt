@@ -1,0 +1,20 @@
+# Miss Minus agent — direct dependencies only.
+# Exact resolved versions, including transitives, are in requirements.lock.txt.
+#
+# google-genai is NOT listed: langchain-google-genai exposes
+# output_dimensionality (verified 2026-12-16), so the raw SDK is not needed
+# directly. It stays available as a transitive dependency.
+
+langgraph
+langgraph-checkpoint-postgres
+psycopg[binary,pool]
+langchain-google-genai
+supabase
+fastapi
+uvicorn[standard]
+pydantic
+pydantic-settings
+httpx
+structlog
+pytest
+pytest-asyncio
