@@ -143,7 +143,7 @@ Three notes that matter later:
   status risk. Revisit after the first eval run. No `-latest` aliases, per
   Google's own production guidance.
 
-## 6. Two contradictions in the PRD to resolve
+## 6. Resolved decisions
 
 1. **One clarifying question or two?** ~~Goals says two, R5 says one.~~
    **Resolved: two.** R5 and the flow prose in the PRD now match Goals, and the
@@ -154,6 +154,32 @@ Three notes that matter later:
    **Resolved:** the PRD now points at `evals/cases/private/fit_cases.csv`
    (gitignored at `.gitignore:17`) and names the sample file. CI loads cases
    from a private Supabase table instead, which Phase 4 will do.
+
+3. **How wide a waist does minus. serve?** **Resolved: 30 inches.** Above that
+   the agent does not answer. This is a **scope** limit, not a plausibility
+   claim and not a judgement: a 34" waist is a real waist, it is simply outside
+   the frame this tool has brand data and proportion blocks for, and R6 forbids
+   phrasing it any other way.
+
+   `checkWaist` (api/_schema.ts) and `check_waist` (agent/tools/engine.py) split
+   an out-of-scope waist three ways, and return a `code` so the agent asks one
+   targeted question instead of echoing a raw message:
+
+   | Waist | Reading | Code |
+   | --- | --- | --- |
+   | 18–30 | inches, in scope | accepted |
+   | 46–76 | centimetres (18–30") | `waist_looks_like_cm`, with the conversion |
+   | 31–45 | above the inch ceiling, below the cm floor | `waist_unclear` |
+   | < 18 or > 76 | out of range either way | `waist_unclear` |
+
+   Note the asymmetry with the browser app: the app calls the engines directly
+   and still assesses any body, because its job is to tell anyone where they
+   fall against the blocks. Only the agent path is scope-gated.
+
+4. **Numeric cup.** The cup index IS the bust-minus-ribcage span in whole
+   inches: A = 1", B = 2", C = 3", D = 4", with AA the half-inch case below A.
+   `cupIndex` is serialized so cups can be stepped for the within-one-size
+   metric. An unnamed letter yields `null`, never `0`, because `0` is AA.
 
 Your Phase 4 instruction to skip alteration accuracy where `expected_alteration`
 is blank matches the schema exactly: blank means *not yet labelled*, `none`

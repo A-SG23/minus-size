@@ -43,6 +43,29 @@ const AA_FLOOR_IN = 0.5
  * span produced a different letter. Cup size is a property of the body, so it
  * is computed from the body.
  */
+/**
+ * The inverse of `cupLetter`: the numeric cup behind a printed letter.
+ *
+ * The index IS the span in whole inches, which is why the mapping reads so
+ * plainly: a 1" difference between bust and rib cage is an A, 2" a B, 3" a C,
+ * 4" a D. AA is 0, the half-inch case below A, and AAA is -1.
+ *
+ * Returns null for a label this scale does not name, so a caller gets an
+ * explicit "unknown" rather than a number that would read as AA.
+ */
+export function cupIndexFromLetter(letter: string): number | null {
+  const normalized = letter.trim().toUpperCase()
+  if (normalized === 'AAA') return -1
+  const index = CUP_LETTERS.indexOf(normalized)
+  return index === -1 ? null : index
+}
+
+/** The cup letter inside a printed size label, e.g. "32DD" -> "DD". */
+export function cupIndexFromLabel(label: string): number | null {
+  const match = /^\d+\s*([A-Za-z]+)$/.exec(label.trim())
+  return match ? cupIndexFromLetter(match[1]) : null
+}
+
 export function cupIndexFromSpan(spanIn: number): number {
   if (spanIn < AA_FLOOR_IN) return -1
   if (spanIn < 1) return 0
@@ -207,7 +230,23 @@ function scoreBrand(profile: ProportionProfile, size: BraSize, brand: BraBrand, 
   const target = correctForBrand(size, brand)
   const table = brand.sizeTable ? matchSizeTable(profile.measurements, brand.sizeTable) : null
   const candidates = table
-    ? [{ size: { band: table.row.band, cupIndex: 0, cup: '', label: table.row.label } }]
+    ? [
+        {
+          size: (() => {
+            // The table's own label is authoritative. Deriving the numeric cup
+            // from it keeps band/cup/label consistent: a hardcoded 0 here does
+            // not read as "unknown", it reads as AA, and anything stepping cups
+            // numerically would rank it wrongly.
+            const derived = cupIndexFromLabel(table.row.label)
+            return {
+              band: table.row.band,
+              cupIndex: derived ?? 0,
+              cup: derived === null ? '' : cupLetter(derived),
+              label: table.row.label,
+            }
+          })(),
+        },
+      ]
     : candidatesFor(brand, sisterFamily(size))
 
   // Every candidate holds the same volume, so ranking is about which one is

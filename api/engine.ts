@@ -109,7 +109,11 @@ export default async function handler(req: Request): Promise<Response> {
   try {
     parsed = parseRequest(await req.json())
   } catch (err) {
-    if (err instanceof ValidationError) return json({ error: err.message }, 422)
+    if (err instanceof ValidationError) {
+      // `code` and `detail` let the agent ask one targeted question instead of
+      // reflecting a raw message back at the wearer.
+      return json({ error: err.message, code: err.code, detail: err.detail }, 422)
+    }
     return json({ error: 'body must be valid JSON' }, 400)
   }
 

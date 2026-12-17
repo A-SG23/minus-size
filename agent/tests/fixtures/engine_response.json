@@ -101,7 +101,7 @@
         "size": {
           "label": "34AA",
           "band": 34,
-          "cup": "",
+          "cup": "AA",
           "cupIndex": 0
         },
         "available": true,

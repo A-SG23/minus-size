@@ -5,7 +5,7 @@
  * ground truth in the project. Everything else predicts; these observe. When a
  * prediction and a record disagree, the record wins and the model is wrong.
  *
- * Source: one wearer, 20F, 5'4.5", waist 22", hip 28", inseam 31", underbust
+ * Source: one wearer, 20F, 5'4.5", waist 22", hip 30", inseam 31", underbust
  * 28", bust 30", armscye 11–12", upper arm 10". Self-reported, first-hand.
  *
  * One wearer is not a dataset — every conclusion drawn from these records is a

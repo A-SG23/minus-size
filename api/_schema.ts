@@ -52,7 +52,8 @@ const REQUIRED_NUMBERS: Array<[keyof Measurements, number, number]> = [
   ['heightIn', 36, 96],
   ['underbustIn', 18, 60],
   ['bustIn', 20, 70],
-  ['waistIn', 18, 70],
+  // Bounds here are deliberately wide: checkWaist owns the real rule.
+  ['waistIn', 1, 400],
   ['hipIn', 20, 80],
   ['inseamIn', 18, 45],
 ]
@@ -63,7 +64,69 @@ const OPTIONAL_NUMBERS: Array<[keyof Measurements, number, number]> = [
   ['upperArmIn', 6, 25],
 ]
 
-export class ValidationError extends Error {}
+/**
+ * A validation failure the agent may need to ask the wearer about.
+ *
+ * `code` exists so the agent can tell "this is centimetres" from "this number
+ * is wrong in either unit" and ask the right single question, rather than
+ * reflecting a raw message back at someone.
+ */
+export class ValidationError extends Error {
+  constructor(
+    message: string,
+    readonly code: string = 'invalid',
+    readonly detail: Record<string, unknown> = {},
+  ) {
+    super(message)
+  }
+}
+
+/**
+ * The widest waist minus. is built for, in inches.
+ *
+ * This is a SCOPE limit, not a judgement and not a plausibility claim: a 34"
+ * waist is a real waist, it is simply outside the frame this tool has brand data
+ * and proportion blocks for. Copy built on this must say so in those terms.
+ */
+export const WAIST_MAX_IN = 30
+export const WAIST_MIN_IN = 18
+
+const CM_PER_IN = 2.54
+
+/**
+ * Checks the waist, and distinguishes centimetres from a wrong number.
+ *
+ * Anything above WAIST_MAX_IN cannot be inches we serve. It may still be a
+ * perfectly good centimetre figure: 46-76 cm is 18-30 inches. Between those two
+ * readings is a dead zone — 31 to 45 is above the inch ceiling and below the
+ * centimetre floor — and the honest answer there is to ask, because the value is
+ * wrong in both units.
+ */
+export function checkWaist(waistIn: number): void {
+  if (waistIn >= WAIST_MIN_IN && waistIn <= WAIST_MAX_IN) return
+
+  const asInches = waistIn / CM_PER_IN
+  if (asInches >= WAIST_MIN_IN && asInches <= WAIST_MAX_IN) {
+    throw new ValidationError(
+      `a waist of ${waistIn} looks like centimetres; that is ${asInches.toFixed(1)} inches`,
+      'waist_looks_like_cm',
+      { given: waistIn, asInches: Number(asInches.toFixed(1)), unit: 'cm' },
+    )
+  }
+
+  throw new ValidationError(
+    `a waist of ${waistIn} does not read as inches or centimetres: ` +
+      `${WAIST_MAX_IN}" is the widest waist minus. covers, and ${waistIn} cm would be ` +
+      `${asInches.toFixed(1)}"`,
+    'waist_unclear',
+    {
+      given: waistIn,
+      maxInches: WAIST_MAX_IN,
+      minInches: WAIST_MIN_IN,
+      asInchesIfCm: Number(asInches.toFixed(1)),
+    },
+  )
+}
 
 function assertEnum<T extends string>(value: unknown, allowed: readonly T[], field: string): T {
   if (typeof value !== 'string' || !(allowed as readonly string[]).includes(value)) {
@@ -124,6 +187,8 @@ export function parseRequest(body: unknown): Required<Pick<EngineRequest, 'measu
   if (m.risePreference != null) {
     out.risePreference = assertEnum(m.risePreference, RISE_CLASSES, 'measurements.risePreference')
   }
+
+  checkWaist((out as { waistIn: number }).waistIn)
 
   // The bust cannot sit below the rib cage it is measured over. Catching this
   // here keeps a transposed pair out of the cup maths.

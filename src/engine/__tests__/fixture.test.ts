@@ -84,3 +84,35 @@ describe('engine endpoint', () => {
     expect(body.knownBottomBrands).toContain('pacsun')
   })
 })
+
+describe('the waist rule', () => {
+  const waist = (waistIn: number) => post({ measurements: { ...SYNTHETIC, waistIn } })
+
+  it.each([18, 22, 25, 30])('accepts %i" as a waist in scope', async (w) => {
+    expect((await waist(w)).status).toBe(200)
+  })
+
+  it.each([
+    [64, 25.2],
+    [46, 18.1],
+    [76, 29.9],
+  ])('reads %i as centimetres and suggests %s inches', async (given, asInches) => {
+    const res = await waist(given)
+    expect(res.status).toBe(422)
+    const body = await res.json()
+    expect(body.code).toBe('waist_looks_like_cm')
+    expect(body.detail.asInches).toBeCloseTo(asInches, 1)
+  })
+
+  it.each([31, 34, 45])('asks about %i, which is wrong in either unit', async (given) => {
+    // Above the 30" scope as inches, and below the 46 cm floor as centimetres.
+    const res = await waist(given)
+    expect(res.status).toBe(422)
+    expect((await res.json()).code).toBe('waist_unclear')
+  })
+
+  it.each([10, 90, 200])('asks about %i, out of range either way', async (given) => {
+    expect((await waist(given)).status).toBe(422)
+    expect((await (await waist(given)).json()).code).toBe('waist_unclear')
+  })
+})

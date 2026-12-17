@@ -28,6 +28,83 @@ RiseClass = Literal["low", "mid", "high", "any"]
 Category = Literal["bra", "bottoms", "both"]
 
 
+#: The widest waist minus. is built for, in inches. Mirrors api/_schema.ts.
+#:
+#: A SCOPE limit, not a judgement: a 34" waist is a real waist, it is simply
+#: outside the frame this tool has brand data for. Anything Miss Minus says about
+#: it must be phrased that way (R6 forbids a negative line about a body).
+WAIST_MAX_IN = 30.0
+WAIST_MIN_IN = 18.0
+CM_PER_IN = 2.54
+
+#: Numeric cup: the index IS the bust-minus-ribcage span in whole inches, so
+#: A = 1", B = 2", C = 3", D = 4". AA is the half-inch case below A; AAA is -1.
+CUP_LETTERS = ["AA", "A", "B", "C", "D", "DD", "DDD", "G", "H", "I", "J", "K"]
+
+
+def cup_index_from_letter(letter: str) -> int | None:
+    """Numeric cup behind a printed letter, or None if this scale omits it.
+
+    None rather than 0: a 0 would read as AA, which is a real cup.
+    """
+    normalized = letter.strip().upper()
+    if normalized == "AAA":
+        return -1
+    try:
+        return CUP_LETTERS.index(normalized)
+    except ValueError:
+        return None
+
+
+def cup_letter(index: int) -> str:
+    if index <= -2:
+        return "below AAA"
+    if index == -1:
+        return "AAA"
+    return CUP_LETTERS[min(index, len(CUP_LETTERS) - 1)]
+
+
+class WaistUnitError(ValueError):
+    """The waist does not read as inches in scope.
+
+    ``code`` is ``waist_looks_like_cm`` when the value converts to a waist we do
+    serve, and ``waist_unclear`` when it is wrong in either unit. The graph turns
+    this into one clarifying question rather than echoing a raw message.
+    """
+
+    def __init__(self, message: str, code: str, detail: dict[str, Any]):
+        super().__init__(message)
+        self.code = code
+        self.detail = detail
+
+
+def check_waist(waist_in: float) -> None:
+    """Mirror of ``checkWaist`` in api/_schema.ts. Both sides must agree."""
+    if WAIST_MIN_IN <= waist_in <= WAIST_MAX_IN:
+        return
+
+    as_inches = waist_in / CM_PER_IN
+    if WAIST_MIN_IN <= as_inches <= WAIST_MAX_IN:
+        raise WaistUnitError(
+            f"a waist of {waist_in:g} looks like centimetres; that is {as_inches:.1f} inches",
+            "waist_looks_like_cm",
+            {"given": waist_in, "as_inches": round(as_inches, 1), "unit": "cm"},
+        )
+
+    raise WaistUnitError(
+        f"a waist of {waist_in:g} does not read as inches or centimetres: "
+        f'{WAIST_MAX_IN:g}" is the widest waist minus. covers, and '
+        f'{waist_in:g} cm would be {as_inches:.1f}"',
+        "waist_unclear",
+        {
+            "given": waist_in,
+            "max_inches": WAIST_MAX_IN,
+            "min_inches": WAIST_MIN_IN,
+            "as_inches_if_cm": round(as_inches, 1),
+        },
+    )
+
+
 class EngineError(RuntimeError):
     """The engine could not answer. Carries the status so callers can branch."""
 
@@ -63,7 +140,8 @@ class Measurements(BaseModel):
     heightIn: float = Field(..., ge=36, le=96)
     underbustIn: float = Field(..., ge=18, le=60)
     bustIn: float = Field(..., ge=20, le=70)
-    waistIn: float = Field(..., ge=18, le=70)
+    # Wide on purpose: _check_waist below owns the real rule.
+    waistIn: float = Field(..., gt=0, lt=400)
     hipIn: float = Field(..., ge=20, le=80)
     inseamIn: float = Field(..., ge=18, le=45)
 
@@ -75,6 +153,11 @@ class Measurements(BaseModel):
     armscyeIn: float | None = Field(None, ge=10, le=30)
     upperArmIn: float | None = Field(None, ge=6, le=25)
     risePreference: RiseClass | None = None
+
+    @model_validator(mode="after")
+    def _waist_in_scope(self) -> Measurements:
+        check_waist(self.waistIn)
+        return self
 
     @model_validator(mode="after")
     def _bust_over_ribcage(self) -> Measurements:

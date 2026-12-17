@@ -5,13 +5,13 @@ export const PRESETS: { id: string; label: string; blurb: string; m: Measurement
     id: 'reference-wearer',
     label: '5\'4.5" reference wearer',
     blurb:
-      'Real measurements from the wearer behind the fit records: 22" waist, 28" hip, 29" underbust, 31" bust, 31" inseam. Meets all four frame criteria at ordinary height — petite horizontally, not vertically. Wears Aeropostale 000 exclusively.',
+      'Real measurements from the wearer behind the fit records: 22" waist, 30" hip, 28" underbust, 30" bust, 31" inseam. Meets all four frame criteria at ordinary height — petite horizontally, not vertically. Wears Aeropostale 000 exclusively.',
     m: {
       heightIn: 64.5,
       underbustIn: 28,
       bustIn: 30,
       waistIn: 22,
-      hipIn: 28,
+      hipIn: 30,
       inseamIn: 31,
       armscyeIn: 11.5,
       upperArmIn: 10,

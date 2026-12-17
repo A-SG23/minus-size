@@ -20,7 +20,15 @@ import { PRESETS } from '../../components/MeasurementForm'
 import { BOTTOM_BRANDS } from '../../data/bottomBrands'
 import { BRA_BRANDS } from '../../data/braBrands'
 import { recommendBottoms } from '../bottoms'
-import { computeBraSize, cupIndexFromSpan, cupLetter, recommendBras, sisterFamily } from '../bra'
+import {
+  computeBraSize,
+  cupIndexFromLabel,
+  cupIndexFromLetter,
+  cupIndexFromSpan,
+  cupLetter,
+  recommendBras,
+  sisterFamily,
+} from '../bra'
 import { assessPetite } from '../petite'
 import { computeProfile } from '../proportions'
 import type { Measurements } from '../types'
@@ -152,6 +160,44 @@ describe('engine invariants that must hold for any body', () => {
     }
     for (const b of bras.matches) {
       expect(b.size.label).toMatch(/^\d{2}[A-Z]+$/)
+    }
+  })
+})
+
+describe('the numeric cup is the span in whole inches', () => {
+  it('maps letters to the index the wearer specified', () => {
+    // A = 1", B = 2", C = 3", D = 4". AA is the half-inch case below A.
+    expect(cupIndexFromLetter('A')).toBe(1)
+    expect(cupIndexFromLetter('B')).toBe(2)
+    expect(cupIndexFromLetter('C')).toBe(3)
+    expect(cupIndexFromLetter('D')).toBe(4)
+    expect(cupIndexFromLetter('AA')).toBe(0)
+    expect(cupIndexFromLetter('AAA')).toBe(-1)
+  })
+
+  it('round-trips against cupLetter', () => {
+    for (let i = 0; i <= 4; i += 1) expect(cupIndexFromLetter(cupLetter(i))).toBe(i)
+  })
+
+  it('reports an unnamed letter as unknown rather than as AA', () => {
+    expect(cupIndexFromLetter('Z')).toBeNull()
+    expect(cupIndexFromLabel('32Z')).toBeNull()
+    expect(cupIndexFromLabel('not a size')).toBeNull()
+  })
+
+  it('reads the cup out of a printed label', () => {
+    expect(cupIndexFromLabel('32A')).toBe(1)
+    expect(cupIndexFromLabel('30DD')).toBe(5)
+  })
+
+  it('gives a brand-table match a cup that agrees with its label', () => {
+    // Halobliss is the brand with its own published measurement table, which is
+    // the path that used to hardcode cupIndex: 0.
+    const { bra } = matchFor(reference, 'halobliss')
+    if (bra) {
+      const fromLabel = cupIndexFromLabel(bra.size.label)
+      if (fromLabel !== null) expect(bra.size.cupIndex).toBe(fromLabel)
+      expect(bra.size.cup).toBe(bra.size.cupIndex >= 0 ? cupLetter(bra.size.cupIndex) : '')
     }
   })
 })
