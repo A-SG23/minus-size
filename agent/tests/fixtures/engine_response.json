@@ -1,0 +1,557 @@
+{
+  "profile": {
+    "measurements": {
+      "heightIn": 63,
+      "underbustIn": 30,
+      "bustIn": 33,
+      "waistIn": 25,
+      "hipIn": 34,
+      "inseamIn": 30,
+      "breastShape": "average",
+      "rootWidth": "average",
+      "breastFootprint": "medium",
+      "bandFit": "standard",
+      "risePreference": "mid"
+    },
+    "bustSpanIn": 3,
+    "waistToFloorIn": 39.06,
+    "waistToFloorEstimated": true,
+    "vertical": "balanced",
+    "curve": "moderate",
+    "crotchToWaistIn": 9.060000000000002,
+    "crotchToWaistDeviationIn": 0.240000000000002,
+    "hipDropIn": 9,
+    "headline": "At 5'3\", you fall between the petite and standard / misses blocks, with neither completely representing you. And that's ok!"
+  },
+  "petite": {
+    "isPetiteFrame": false,
+    "isPetiteHeight": false,
+    "isPartialPetiteFrame": true,
+    "frame": [
+      {
+        "key": "waist",
+        "label": "Waist",
+        "threshold": "≤ 24\"",
+        "value": "25\"",
+        "meets": false,
+        "marginIn": 1,
+        "note": "Size 0 in US jeans"
+      },
+      {
+        "key": "underbust",
+        "label": "Rib cage (underbust)",
+        "threshold": "≤ 32\"",
+        "value": "30\"",
+        "meets": true,
+        "marginIn": -2,
+        "note": "Drives the bra band"
+      },
+      {
+        "key": "hip",
+        "label": "Hip",
+        "threshold": "≤ 30\"",
+        "value": "34\"",
+        "meets": false,
+        "marginIn": 4,
+        "note": "Fullest point of hip and seat"
+      },
+      {
+        "key": "cup",
+        "label": "Cup",
+        "threshold": "≤ B",
+        "value": "B",
+        "meets": true,
+        "marginIn": 0,
+        "note": "One inch of bust−band per letter"
+      }
+    ],
+    "frameMetCount": 2,
+    "heightMarginIn": 2,
+    "summary": "Partially petite-framed at 5'3\" — 2 of 4 criteria met, falling outside on waist and hip."
+  },
+  "bras": {
+    "recommended": {
+      "label": "32B",
+      "band": 32,
+      "cup": "B",
+      "cupIndex": 2
+    },
+    "legacy": {
+      "label": "34AAA"
+    },
+    "sisterSizes": [
+      "28D",
+      "30C",
+      "32B",
+      "34A",
+      "36AA"
+    ],
+    "matches": [
+      {
+        "brand": {
+          "id": "halobliss",
+          "name": "Halobliss",
+          "confidence": "verified",
+          "sourceNote": "The US Regular table is transcribed from their published size chart. Note their 38 row is inconsistent with the 32–36 rows: its AAA carries the span the other bands call AA, so the 38 sizes are effectively one letter off. Sold through Amazon.",
+          "source": "https://www.amazon.com/s?k=halobliss+bra",
+          "url": "https://www.amazon.com/s?k=halobliss+bra",
+          "petiteRelevance": "The only range here that publishes a AAA. Its floor still sits at a 3.0\" bust−underbust span, so a shallower chest than that falls below even their smallest cup.",
+          "gradesFootprint": false
+        },
+        "size": {
+          "label": "34AA",
+          "band": 34,
+          "cup": "",
+          "cupIndex": 0
+        },
+        "available": true,
+        "trusted": false,
+        "score": 100,
+        "note": "Their own chart puts you in 34AA",
+        "reasons": [
+          "Their own chart puts you in 34AA on both measurements",
+          "Cut suits average shape",
+          "Average wires match your root width"
+        ],
+        "cautions": []
+      },
+      {
+        "brand": {
+          "id": "hanes",
+          "name": "Hanes",
+          "confidence": "sourced",
+          "sourceNote": "The balconette fit and the teen line's S/M/L tiers are both first-hand wearer reports, the balconette backed by a verified fit record (32A, perfect). Band and cup ranges are ESTIMATED.",
+          "source": "https://www.hanes.com",
+          "url": "https://www.hanes.com",
+          "petiteRelevance": "One of only two ranges found that grade coverage separately, and the tier sits on a mainstream t-shirt bra rather than a specialist product.",
+          "gradesFootprint": true
+        },
+        "size": {
+          "label": "32B",
+          "band": 32,
+          "cup": "B",
+          "cupIndex": 2
+        },
+        "available": true,
+        "trusted": false,
+        "score": 100,
+        "note": "Sizes cup footprint separately from volume",
+        "reasons": [
+          "Your band sits at the small end of their range, where the pattern is actually graded rather than scaled down",
+          "Cut suits average shape",
+          "Average wires match your root width",
+          "Grades footprint separately from cup volume"
+        ],
+        "cautions": []
+      },
+      {
+        "brand": {
+          "id": "aerie",
+          "name": "Aerie",
+          "confidence": "sourced",
+          "sourceNote": "Range from Aerie's published bra FAQ and secondary size guides. Not transcribed from an official size table.",
+          "source": "https://www.ae.com/aerie-real-life/2020/02/13/bra-questions-answers-how-to-measure-size-fit/",
+          "url": "https://www.ae.com/us/en/c/aerie/bras/cat6480280",
+          "petiteRelevance": "Carries a 30 band and stocks A cups widely, but starts at A rather than AA.",
+          "gradesFootprint": false
+        },
+        "size": {
+          "label": "32B",
+          "band": 32,
+          "cup": "B",
+          "cupIndex": 2
+        },
+        "available": true,
+        "trusted": false,
+        "score": 97,
+        "note": "Carries bands 30 to 40",
+        "reasons": [
+          "Your band sits at the small end of their range, where the pattern is actually graded rather than scaled down",
+          "Cut suits average shape",
+          "Average wires match your root width"
+        ],
+        "cautions": []
+      },
+      {
+        "brand": {
+          "id": "thirdlove",
+          "name": "ThirdLove",
+          "confidence": "sourced",
+          "sourceNote": "Two ThirdLove pages give different ranges. The wider of the two is stored; verify against a live product filter before trusting an exclusion.",
+          "source": "https://www.thirdlove.com/pages/bra-size-chart",
+          "url": "https://www.thirdlove.com",
+          "petiteRelevance": "Grades AA, but the band range starts at 32 — a 30 band is out.",
+          "gradesFootprint": false
+        },
+        "size": {
+          "label": "32B",
+          "band": 32,
+          "cup": "B",
+          "cupIndex": 2
+        },
+        "available": true,
+        "trusted": false,
+        "score": 97,
+        "note": "Carries bands 32 to 48",
+        "reasons": [
+          "Your band sits at the small end of their range, where the pattern is actually graded rather than scaled down",
+          "Cut suits average shape",
+          "Average wires match your root width"
+        ],
+        "cautions": []
+      },
+      {
+        "brand": {
+          "id": "negative",
+          "name": "Negative Underwear",
+          "confidence": "estimated",
+          "sourceNote": "Range and fit characteristics not confirmed.",
+          "source": "https://negativeunderwear.com",
+          "url": "https://negativeunderwear.com",
+          "petiteRelevance": "Low gore and shallow cups suit a short torso and a shallow root.",
+          "gradesFootprint": false
+        },
+        "size": {
+          "label": "32B",
+          "band": 32,
+          "cup": "B",
+          "cupIndex": 2
+        },
+        "available": true,
+        "trusted": false,
+        "score": 97,
+        "note": "Low centre gore suits a short torso",
+        "reasons": [
+          "Your band sits at the small end of their range, where the pattern is actually graded rather than scaled down",
+          "Cut suits average shape",
+          "Average wires match your root width"
+        ],
+        "cautions": []
+      }
+    ],
+    "notes": [
+      "A department-store fitting using the old \"+4\" method would put you in a 34AAA. That is 2\" looser in the band, which is where most of the ride-up comes from."
+    ]
+  },
+  "bottoms": {
+    "trueHighRiseIn": 10.560000000000002,
+    "midRiseIn": 8.976,
+    "lowRiseIn": 6.336000000000001,
+    "targetInseamIn": 30,
+    "matches": [
+      {
+        "brand": {
+          "id": "aeropostale",
+          "name": "Aeropostale",
+          "confidence": "verified",
+          "sourceNote": "Waist and hip for 00 and up transcribed from Aeropostale's own chart. The super low-rise style specs are measured from an owned garment. Other inseam options are ESTIMATED.",
+          "source": "https://www.aeropostale.com/size-charts/womens-size-chart.html",
+          "url": "https://www.aeropostale.com",
+          "sizeSystem": "alpha-numeric",
+          "petiteLine": true,
+          "stretchIn": 1.5,
+          "sizeLabels": [
+            "000",
+            "00",
+            "0",
+            "2",
+            "4",
+            "6",
+            "8",
+            "10",
+            "12"
+          ],
+          "publishedLabels": [
+            "00",
+            "0",
+            "2",
+            "4",
+            "6",
+            "8",
+            "10",
+            "12"
+          ]
+        },
+        "style": {
+          "name": "Super Low-Rise Baggy Wide Leg",
+          "frontRiseIn": 9.75,
+          "confidence": "verified"
+        },
+        "size": {
+          "label": "0",
+          "waistIn": 24.5,
+          "hipIn": 34.5,
+          "frontRiseIn": 10.5
+        },
+        "chartEstimated": false,
+        "trusted": false,
+        "score": 90,
+        "waistGapIn": 1,
+        "riseClass": "mid",
+        "riseExcessIn": 0.7739999999999991,
+        "riseSits": "between your waist and hip",
+        "bestInseam": 29.5,
+        "hemIn": 0,
+        "note": "Rise runs 0.8\" high for you",
+        "reasons": [
+          "Sells a 29.5\" inseam, within half an inch of yours",
+          "Runs a dedicated petite/short line rather than just hemming the standard block"
+        ],
+        "cautions": [
+          "9.8\" front rise is 0.8\" above where a mid rise lands on you — it will sit higher than the style intends",
+          "Drafted for 1.0\" more hip drop than you have — expect a back waistband gap at this size"
+        ]
+      },
+      {
+        "brand": {
+          "id": "anntaylor-petite",
+          "name": "Ann Taylor Petite",
+          "confidence": "sourced",
+          "sourceNote": "Inseams are REAL published figures. Rise and the waist/hip anchor are ESTIMATED.",
+          "source": "https://www.anntaylor.com/size-chart",
+          "url": "https://www.anntaylor.com",
+          "sizeSystem": "alpha-numeric",
+          "petiteLine": true,
+          "stretchIn": 1.25,
+          "sizeLabels": [
+            "00",
+            "0",
+            "2",
+            "4",
+            "6",
+            "8",
+            "10",
+            "12",
+            "14"
+          ],
+          "publishedLabels": [
+            "00",
+            "0",
+            "2",
+            "4",
+            "6",
+            "8",
+            "10",
+            "12",
+            "14"
+          ]
+        },
+        "size": {
+          "label": "0",
+          "waistIn": 25,
+          "hipIn": 35,
+          "frontRiseIn": 9.75
+        },
+        "chartEstimated": false,
+        "trusted": false,
+        "score": 90,
+        "waistGapIn": 1,
+        "riseClass": "mid",
+        "riseExcessIn": 0.7739999999999991,
+        "riseSits": "between your waist and hip",
+        "bestInseam": 28.5,
+        "hemIn": 0,
+        "note": "Rise runs 0.8\" high for you",
+        "reasons": [
+          "Sells a 28.5\" inseam, within half an inch of yours",
+          "Runs a dedicated petite/short line rather than just hemming the standard block"
+        ],
+        "cautions": [
+          "9.8\" front rise is 0.8\" above where a mid rise lands on you — it will sit higher than the style intends",
+          "Drafted for 1.0\" more hip drop than you have — expect a back waistband gap at this size"
+        ]
+      },
+      {
+        "brand": {
+          "id": "madewell-petite",
+          "name": "Madewell Petite",
+          "confidence": "sourced",
+          "sourceNote": "Rise and inseam are REAL published garment specs from Madewell petite product pages. Waist/hip anchor is derived from their stated size-27-fits-28\"-waist rule, not transcribed from the chart.",
+          "source": "https://www.madewell.com/womens/denim/",
+          "url": "https://www.madewell.com",
+          "sizeSystem": "denim-numeric",
+          "petiteLine": true,
+          "stretchIn": 1.5,
+          "sizeLabels": [
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "30",
+            "31",
+            "32"
+          ],
+          "publishedLabels": [
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "30",
+            "31",
+            "32"
+          ]
+        },
+        "size": {
+          "label": "25",
+          "waistIn": 26,
+          "hipIn": 34,
+          "frontRiseIn": 9.875
+        },
+        "chartEstimated": false,
+        "trusted": false,
+        "score": 89,
+        "waistGapIn": -1,
+        "riseClass": "mid",
+        "riseExcessIn": 0.8989999999999991,
+        "riseSits": "between your waist and hip",
+        "bestInseam": 28,
+        "hemIn": 0,
+        "note": "Rise runs 0.9\" high for you",
+        "reasons": [
+          "Sells a 28\" inseam, within half an inch of yours",
+          "Runs a dedicated petite/short line rather than just hemming the standard block"
+        ],
+        "cautions": [
+          "9.9\" front rise is 0.9\" above where a mid rise lands on you — it will sit higher than the style intends",
+          "Drafted for 1.0\" less hip drop than you have — the hip will bind before the waist closes"
+        ]
+      },
+      {
+        "brand": {
+          "id": "pacsun",
+          "name": "PacSun",
+          "confidence": "verified",
+          "sourceNote": "Waist and hip transcribed from PacSun's published chart (sizes 23 and up). The Casey rise and the three inseam lengths are REAL published product specs. The other three style rises are a first-hand wearer report. Size 22 is stocked but sits below the published chart.",
+          "source": "https://www.pacsun.com/sizechart-womens-jeans.html",
+          "url": "https://www.pacsun.com/womens/jeans/",
+          "sizeSystem": "denim-numeric",
+          "petiteLine": false,
+          "stretchIn": 1.25,
+          "sizeLabels": [
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "30",
+            "31",
+            "32"
+          ],
+          "publishedLabels": [
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "30",
+            "31",
+            "32"
+          ]
+        },
+        "style": {
+          "name": "Casey Low Rise Baggy",
+          "frontRiseIn": 9.125,
+          "confidence": "verified"
+        },
+        "size": {
+          "label": "23",
+          "waistIn": 24,
+          "hipIn": 34.5,
+          "frontRiseIn": 9.875
+        },
+        "chartEstimated": false,
+        "trusted": false,
+        "score": 87,
+        "waistGapIn": 1.5,
+        "riseClass": "mid",
+        "riseExcessIn": 0.14899999999999913,
+        "riseSits": "between your waist and hip",
+        "bestInseam": 31,
+        "hemIn": 1,
+        "note": "Waistband may gap 1.5\" at the back",
+        "reasons": [
+          "9.1\" front rise reads as a true mid rise on you — it will sit between your waist and hip"
+        ],
+        "cautions": [
+          "Drafted for 1.5\" more hip drop than you have — expect a back waistband gap at this size",
+          "Shortest inseam is 31\" — a 1.0\" hem, which most shapes survive"
+        ]
+      },
+      {
+        "brand": {
+          "id": "reformation-petites",
+          "name": "Reformation Petites",
+          "confidence": "estimated",
+          "sourceNote": "Nothing here is confirmed against Reformation's published chart.",
+          "source": "https://www.thereformation.com",
+          "url": "https://www.thereformation.com",
+          "sizeSystem": "denim-numeric",
+          "petiteLine": true,
+          "stretchIn": 1,
+          "sizeLabels": [
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "30",
+            "31",
+            "32"
+          ],
+          "publishedLabels": [
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "30",
+            "31",
+            "32"
+          ]
+        },
+        "size": {
+          "label": "24",
+          "waistIn": 25,
+          "hipIn": 34.5,
+          "frontRiseIn": 10.75
+        },
+        "chartEstimated": false,
+        "trusted": false,
+        "score": 83,
+        "waistGapIn": 0.5,
+        "riseClass": "mid",
+        "riseExcessIn": 1.7739999999999991,
+        "riseSits": "between your waist and hip",
+        "bestInseam": 27,
+        "hemIn": 0,
+        "note": "Rise runs 1.8\" high for you",
+        "reasons": [
+          "Their waist-to-hip grade matches your hip drop, so the waistband should close where the hip fits",
+          "Sells a 27\" inseam, within half an inch of yours",
+          "Runs a dedicated petite/short line rather than just hemming the standard block"
+        ],
+        "cautions": [
+          "10.8\" front rise is 1.8\" above where a mid rise lands on you — it will sit higher than the style intends"
+        ]
+      }
+    ],
+    "notes": [
+      "Waist-to-floor was estimated from your height, so the rise figures below are estimates too."
+    ]
+  }
+}

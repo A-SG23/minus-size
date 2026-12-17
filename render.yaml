@@ -1,0 +1,32 @@
+# Render blueprint for the Miss Minus agent.
+#
+# The React app stays on Vercel; this is only the Python service. Secrets are
+# NOT in this file: every one below is marked sync:false, so Render prompts for
+# it and stores it rather than reading it from the repo.
+
+services:
+  - type: web
+    name: miss-minus-agent
+    runtime: docker
+    dockerfilePath: ./agent/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: ENGINE_BASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: LANGSMITH_API_KEY
+        sync: false
+      - key: LOG_LEVEL
+        value: INFO

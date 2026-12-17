@@ -1,0 +1,244 @@
+"""The minus. sizing engine, as a typed tool (PRD R2).
+
+The engine is TypeScript and stays TypeScript. This module is a client, not a
+reimplementation: it sends measurements to ``/api/engine`` and validates what
+comes back. It must never compute, round, re-rank or adjust a fit figure. If a
+number here looks wrong, the fix belongs in ``src/engine/*``.
+
+The models below mirror ``api/_schema.ts`` and ``api/engine.ts`` and are kept in
+step by hand. ``agent/tests/test_engine_contract.py`` runs the same golden cases
+as ``src/engine/__tests__/golden.test.ts``, so a drift between the two sides
+fails there rather than in production.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Literal
+
+import httpx
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from agent.config import get_settings
+
+BreastShape = Literal["shallow", "average", "full-on-top", "full-on-bottom"]
+RootWidth = Literal["narrow", "average", "wide"]
+Footprint = Literal["small", "medium", "large"]
+BandFit = Literal["snug", "standard", "relaxed"]
+RiseClass = Literal["low", "mid", "high", "any"]
+Category = Literal["bra", "bottoms", "both"]
+
+
+class EngineError(RuntimeError):
+    """The engine could not answer. Carries the status so callers can branch."""
+
+    def __init__(self, message: str, status: int | None = None, payload: Any = None):
+        super().__init__(message)
+        self.status = status
+        self.payload = payload
+
+
+class UnknownBrandError(EngineError):
+    """No size chart exists for this brand.
+
+    Raised rather than answered, so Miss Minus can say she has no chart instead
+    of inventing one. Inventing a size is the first risk in the PRD's table.
+    """
+
+    def __init__(self, brand_id: str, known: list[str]):
+        super().__init__(f"no size chart for brand {brand_id!r}", status=404)
+        self.brand_id = brand_id
+        self.known = known
+
+
+class Measurements(BaseModel):
+    """The 11 measurements, named as the TypeScript engine names them.
+
+    Bounds mirror ``api/_schema.ts``. They exist to catch centimetres sent as
+    inches, not to judge a body: a real measurement outside them is a caller bug,
+    and failing loudly beats returning a confident wrong size.
+    """
+
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    heightIn: float = Field(..., ge=36, le=96)
+    underbustIn: float = Field(..., ge=18, le=60)
+    bustIn: float = Field(..., ge=20, le=70)
+    waistIn: float = Field(..., ge=18, le=70)
+    hipIn: float = Field(..., ge=20, le=80)
+    inseamIn: float = Field(..., ge=18, le=45)
+
+    waistToFloorIn: float | None = Field(None, ge=24, le=60)
+    breastShape: BreastShape | None = None
+    rootWidth: RootWidth | None = None
+    breastFootprint: Footprint | None = None
+    bandFit: BandFit | None = None
+    armscyeIn: float | None = Field(None, ge=10, le=30)
+    upperArmIn: float | None = Field(None, ge=6, le=25)
+    risePreference: RiseClass | None = None
+
+    @model_validator(mode="after")
+    def _bust_over_ribcage(self) -> Measurements:
+        if self.bustIn < self.underbustIn:
+            raise ValueError(
+                f"bustIn ({self.bustIn}) is below underbustIn ({self.underbustIn}); "
+                "these are probably swapped"
+            )
+        return self
+
+    def to_payload(self) -> dict[str, Any]:
+        """Drop unset optionals so the engine sees absence, not null."""
+        return self.model_dump(exclude_none=True)
+
+
+# -- Response ---------------------------------------------------------------
+# Deliberately permissive (extra="allow"): the engine may add a field without
+# this client breaking. Every field the agent actually relies on is declared.
+
+
+class _Loose(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+
+class BraSizeOut(_Loose):
+    #: The printed size, e.g. "32A". Prefer this over `cup`: brand correction
+    #: rebuilds the label, and `cup` is not always rebuilt with it.
+    label: str
+    band: int | None = None
+    #: The cup LETTER, e.g. "B". Empty string when the index is below AA.
+    cup: str | None = None
+    #: The cup as a number, for stepping one cup either way.
+    cupIndex: int | None = None
+
+
+class BottomSizeRow(_Loose):
+    """The chart row the engine used. These are the numbers an answer cites."""
+
+    label: str
+    waistIn: float
+    hipIn: float
+    frontRiseIn: float
+
+
+class BrandOut(_Loose):
+    id: str
+    name: str
+    confidence: str
+    sourceNote: str | None = None
+    source: str | None = None
+    url: str | None = None
+
+
+class BraMatchOut(_Loose):
+    brand: BrandOut
+    size: BraSizeOut
+    available: bool
+    trusted: bool
+    score: float
+    note: str
+    reasons: list[str] = Field(default_factory=list)
+    cautions: list[str] = Field(default_factory=list)
+
+
+class BottomMatchOut(_Loose):
+    brand: BrandOut
+    size: BottomSizeRow
+    chartEstimated: bool
+    trusted: bool
+    score: float
+    waistGapIn: float
+    riseClass: str
+    riseExcessIn: float
+    riseSits: str
+    bestInseam: float
+    #: The alteration. Computed by the engine; the model only reports it.
+    hemIn: float
+    note: str
+    reasons: list[str] = Field(default_factory=list)
+    cautions: list[str] = Field(default_factory=list)
+
+
+class BrasOut(_Loose):
+    recommended: BraSizeOut
+    sisterSizes: list[str] = Field(default_factory=list)
+    matches: list[BraMatchOut] = Field(default_factory=list)
+    notes: list[str] = Field(default_factory=list)
+
+
+class BottomsOut(_Loose):
+    trueHighRiseIn: float
+    midRiseIn: float
+    lowRiseIn: float
+    targetInseamIn: float
+    matches: list[BottomMatchOut] = Field(default_factory=list)
+    notes: list[str] = Field(default_factory=list)
+
+
+class EngineResult(_Loose):
+    profile: _Loose
+    petite: _Loose | None = None
+    bras: BrasOut | None = None
+    bottoms: BottomsOut | None = None
+
+    def ranked_labels(self, category: Category) -> list[str]:
+        """Size labels the model is allowed to choose from, best first.
+
+        The model may pick among these and nothing else. Anything outside this
+        list is a size the engine never ranked.
+        """
+        if category == "bra" and self.bras:
+            return [m.size.label for m in self.bras.matches]
+        if category == "bottoms" and self.bottoms:
+            return [m.size.label for m in self.bottoms.matches]
+        return []
+
+
+async def call_engine(
+    measurements: Measurements,
+    *,
+    brand_id: str | None = None,
+    trusted_ids: list[str] | None = None,
+    category: Category = "both",
+    client: httpx.AsyncClient | None = None,
+) -> EngineResult:
+    """Call the TypeScript engine and validate the response.
+
+    Raises:
+        UnknownBrandError: the brand has no size chart.
+        EngineError: anything else, including a validation rejection (422).
+    """
+    settings = get_settings()
+    payload: dict[str, Any] = {
+        "measurements": measurements.to_payload(),
+        "category": category,
+    }
+    if brand_id:
+        payload["brandId"] = brand_id
+    if trusted_ids:
+        payload["trustedIds"] = trusted_ids
+
+    owns_client = client is None
+    client = client or httpx.AsyncClient(timeout=settings.engine_timeout_s)
+    try:
+        response = await client.post(settings.engine_url, json=payload)
+    except httpx.HTTPError as exc:
+        raise EngineError(f"could not reach the sizing engine: {exc}") from exc
+    finally:
+        if owns_client:
+            await client.aclose()
+
+    if response.status_code == 404:
+        body = response.json()
+        if body.get("error") == "unknown brandId":
+            known = list(body.get("knownBraBrands", [])) + list(body.get("knownBottomBrands", []))
+            raise UnknownBrandError(body.get("brandId", brand_id or "?"), known)
+
+    if response.status_code != 200:
+        try:
+            body = response.json()
+        except ValueError:
+            body = response.text
+        raise EngineError(
+            f"engine returned {response.status_code}", status=response.status_code, payload=body
+        )
+
+    return EngineResult.model_validate(response.json())

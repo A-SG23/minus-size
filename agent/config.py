@@ -1,0 +1,132 @@
+"""Settings for the Miss Minus agent.
+
+Every secret is a SecretStr, so an accidental log line or traceback prints
+``**********`` instead of the value. The service-role key in particular bypasses
+Row Level Security on every table, including ``user_profiles`` and
+``eval_cases``, so it must never reach the browser or a log.
+
+Model IDs are pinned deliberately. Google's own guidance is that production apps
+name a specific stable model rather than a ``-latest`` alias, and the 2.5 family
+was deprecated on 2026-12-01 and now routes elsewhere.
+"""
+
+from __future__ import annotations
+
+from functools import lru_cache
+
+from pydantic import Field, SecretStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# --------------------------------------------------------------------------
+# Models. Verified against Google's docs on 2026-12-16.
+
+#: Chat, explanation and routing. Labelled Stable. The engine does the maths, so
+#: a flash tier is enough; the model only picks among engine-ranked sizes.
+CHAT_MODEL = "gemini-3.8-flash"
+
+#: Request parsing (R1). The PRD asks for a cheaper model on this hop.
+PARSE_MODEL = "gemini-3.5-flash-lite"
+
+#: Embeddings. Does NOT accept a ``task_type``; the task goes in the prompt text.
+EMBED_MODEL = "gemini-embedding-2"
+
+#: Not the model's 3072 default: pgvector cannot build an HNSW index on a
+#: ``vector`` column above 2000 dimensions. 1536 is a Google-recommended output
+#: size and this model auto-normalizes truncated vectors.
+#:
+#: Changing this is not a config tweak — embedding spaces are incompatible
+#: across models and sizes, so it means re-embedding the whole corpus.
+EMBED_DIM = 1536
+
+#: Hard ceiling on clarifying questions (R5).
+MAX_CLARIFYING_QUESTIONS = 2
+
+#: The three-word fabric_stretch enum in the eval CSV, in inches of waistband
+#: give. Pinned here so the CSV and the engine cannot drift apart silently.
+#: ``None`` means "no override" — defer to the brand's own ``stretchIn``.
+FABRIC_STRETCH_IN: dict[str, float] = {"none": 0.0, "some": 1.0, "high": 1.5}
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+        # `model_` is a Pydantic-reserved prefix; our field names avoid it.
+        protected_namespaces=(),
+    )
+
+    # -- Google ------------------------------------------------------------
+    google_api_key: SecretStr = Field(..., alias="GOOGLE_API_KEY")
+
+    # -- Supabase ----------------------------------------------------------
+    supabase_url: str = Field(..., alias="SUPABASE_URL")
+    #: Server-side only. Bypasses RLS on every table.
+    supabase_service_role_key: SecretStr = Field(..., alias="SUPABASE_SERVICE_ROLE_KEY")
+    #: Safe to expose to a browser; subject to RLS.
+    supabase_anon_key: SecretStr | None = Field(None, alias="SUPABASE_ANON_KEY")
+
+    #: Direct Postgres URL for the LangGraph checkpointer. Supabase's pooler
+    #: hostnames contain "pooler"; see the validator below.
+    database_url: SecretStr = Field(..., alias="DATABASE_URL")
+
+    # -- The TypeScript sizing engine (plan section 2) ----------------------
+    #: Base URL of the deployed Vercel app, e.g. https://minus-size.vercel.app
+    #: The engine lives at ``{engine_base_url}/api/engine``.
+    engine_base_url: str = Field(..., alias="ENGINE_BASE_URL")
+    engine_timeout_s: float = Field(10.0, alias="ENGINE_TIMEOUT_S")
+
+    # -- Service -----------------------------------------------------------
+    port: int = Field(8000, alias="PORT")
+    log_level: str = Field("INFO", alias="LOG_LEVEL")
+    #: Origins allowed to call the agent. The deployed frontend, and localhost
+    #: for development. Never "*": these endpoints read body measurements.
+    cors_origins: str = Field("http://localhost:5173", alias="CORS_ORIGINS")
+
+    #: Tracing is opt-in: it is enabled only when this is set (R10).
+    langsmith_api_key: SecretStr | None = Field(None, alias="LANGSMITH_API_KEY")
+    langsmith_project: str = Field("miss-minus", alias="LANGSMITH_PROJECT")
+
+    @field_validator("engine_base_url", "supabase_url")
+    @classmethod
+    def _no_trailing_slash(cls, v: str) -> str:
+        if not v.startswith(("http://", "https://")):
+            raise ValueError("must start with http:// or https://")
+        return v.rstrip("/")
+
+    @field_validator("cors_origins")
+    @classmethod
+    def _reject_wildcard(cls, v: str) -> str:
+        if "*" in v:
+            raise ValueError(
+                "CORS_ORIGINS must not contain '*': these endpoints carry body measurements"
+            )
+        return v
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
+    def engine_url(self) -> str:
+        return f"{self.engine_base_url}/api/engine"
+
+    @property
+    def tracing_enabled(self) -> bool:
+        return self.langsmith_api_key is not None
+
+    @property
+    def uses_connection_pooler(self) -> bool:
+        """Supabase's transaction pooler cannot run prepared statements.
+
+        psycopg uses them by default, so the checkpointer has to be told not to
+        when this is true. Phase 0 recommends a container with a direct
+        connection precisely to avoid this.
+        """
+        return "pooler" in self.database_url.get_secret_value()
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Cached so the env is validated once per process, at first use."""
+    return Settings()  # type: ignore[call-arg]

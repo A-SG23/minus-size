@@ -43,7 +43,7 @@ function braMatch(m: BraMatch) {
       petiteRelevance: m.brand.petiteRelevance,
       gradesFootprint: m.brand.gradesFootprint ?? false,
     },
-    size: { label: m.size.label, band: m.size.band, cup: m.size.cup },
+    size: { label: m.size.label, band: m.size.band, cup: m.size.cup, cupIndex: m.size.cupIndex },
     tier: m.tier ? { id: m.tier.id, label: m.tier.label, footprint: m.tier.footprint, note: m.tier.note } : undefined,
     available: m.available,
     trusted: m.trusted,
@@ -168,7 +168,12 @@ export default async function handler(req: Request): Promise<Response> {
       : null,
     bras: bras
       ? {
-          recommended: { label: bras.recommended.label, band: bras.recommended.band, cup: bras.recommended.cup },
+          recommended: {
+            label: bras.recommended.label,
+            band: bras.recommended.band,
+            cup: bras.recommended.cup,
+            cupIndex: bras.recommended.cupIndex,
+          },
           legacy: { label: bras.legacy.label },
           sisterSizes: bras.sisterSizes.map((s) => s.label),
           matches: bras.matches.slice(0, TOP_N).map(braMatch),

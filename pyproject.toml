@@ -1,0 +1,8 @@
+# Python tooling config for the Miss Minus agent.
+# Dependencies live in agent/requirements.txt (pinned in requirements.lock.txt).
+
+[tool.pytest.ini_options]
+testpaths = ["agent/tests", "evals"]
+asyncio_mode = "strict"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = ["error::DeprecationWarning"]

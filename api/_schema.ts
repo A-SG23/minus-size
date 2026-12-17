@@ -78,6 +78,12 @@ function assertEnum<T extends string>(value: unknown, allowed: readonly T[], fie
  * Range checks exist to catch a unit mix-up — centimetres sent as inches — not
  * to judge a body. A real measurement outside these bounds is a bug in the
  * caller, and failing loudly beats returning a confident wrong size.
+ *
+ * They only catch a mix-up where the two ranges do not overlap. `heightIn` is
+ * the reliable sentinel: 36–96 inches is 91–244 cm, so any plausible cm height
+ * is rejected. A waist cannot be checked this way, since 64 cm is also a
+ * plausible 64" waist. Treat these as a guard against a wholesale unit error,
+ * not as proof that a single field is in inches.
  */
 export function parseRequest(body: unknown): Required<Pick<EngineRequest, 'measurements' | 'category' | 'trustedIds'>> &
   Pick<EngineRequest, 'brandId'> {
