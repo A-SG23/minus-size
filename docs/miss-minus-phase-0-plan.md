@@ -145,14 +145,15 @@ Three notes that matter later:
 
 ## 6. Two contradictions in the PRD to resolve
 
-1. **One clarifying question or two?** Goals says "at most two clarifying
-   questions"; R5 says "at most one"; your brief says one. **Going with one**,
-   and the state field caps it. Worth fixing in the PRD.
-2. **Eval path.** The PRD and brief both say `evals/fit_cases.csv`. The real
-   file is `evals/cases/private/fit_cases.csv`, gitignored at
-   `.gitignore:17`. **Using the real path.** Your note that CI should load cases
-   from a private Supabase table resolves the gitignore/CI tension cleanly, and
-   is what Phase 4 will do.
+1. **One clarifying question or two?** ~~Goals says two, R5 says one.~~
+   **Resolved: two.** R5 and the flow prose in the PRD now match Goals, and the
+   state caps `questions_asked` at 2. The clarifying-question *rate* metric
+   (≤ 30% of requests) counts requests that triggered any question, not the
+   number asked.
+2. **Eval path.** ~~The PRD and brief both say `evals/fit_cases.csv`.~~
+   **Resolved:** the PRD now points at `evals/cases/private/fit_cases.csv`
+   (gitignored at `.gitignore:17`) and names the sample file. CI loads cases
+   from a private Supabase table instead, which Phase 4 will do.
 
 Your Phase 4 instruction to skip alteration accuracy where `expected_alteration`
 is blank matches the schema exactly: blank means *not yet labelled*, `none`

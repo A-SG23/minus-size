@@ -105,6 +105,54 @@ Needed for: Little Women, Negative Underwear, Panache/Cleo, Natori, Wacoal,
 SKIMS. Also worth confirming **art class's** band range, since only its A-only
 cup range and S/M/L tiers are currently confirmed.
 
+## Request 5: Revice — a whole brand, highest priority
+
+Revice has no entry in `src/data/bottomBrands.ts` at all, so the engine cannot
+score it. Two eval cases already depend on it (`case_012` The Amelia Pant
+Oakland, `case_013` TLC Stellar Midnight, both expecting a 24), and both are
+currently unscoreable.
+
+It is worth a full entry rather than an estimate, because on the account above
+it sits in a gap no brand in the engine covers: a size range starting at 22, a
+genuinely low rise, and inseams long enough for a tall wearer. That combination
+is the long-leg/short-torso case the proportion engine was built around, and no
+current brand serves both ends of it.
+
+Most useful first, since the engine weights them in this order:
+
+**a. Styles** — one row per named style. Rise is a style property, so this
+matters more than the body chart.
+
+```
+style name | front rise (in) | inseam options (in) | leg shape | source
+```
+
+**b. Body chart** — every size, including any stocked below the published chart.
+
+```
+size label | waist (in) | hip (in)
+```
+
+**c. Brand-level facts**
+
+```
+smallest stocked size | largest stocked size | sizes stocked but NOT on the chart
+inseam lengths offered (short/regular/long, in inches)
+waistband give when pulled (in) — rigid denim is 0, stretch is usually 1 to 1.5
+does a petite or short line exist? (y/n)
+```
+
+**d. For the two eval cases specifically** — this converts them from unscoreable
+to labelled. Measured off the garment laid flat beats any chart:
+
+```
+style | size owned | garment waist (in) | garment inseam (in) | front rise (in) | hemmed? how much?
+```
+
+A product page's "Product Details" or "Fit & Sizing" block usually has the rise
+and inseam. If the site blocks a plain fetch the way PacSun and Aeropostale do,
+copying the block by hand is faster than fighting it.
+
 ## Where to put the answers
 
 Filled rows go straight into `src/data/bottomBrands.ts` and

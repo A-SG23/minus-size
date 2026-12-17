@@ -51,7 +51,7 @@ Miss Minus searches or asks follow-up questions only when the engine is unsure a
 
 ![Miss Minus agent flow · 7 steps, 2 decisions][image1]
 
-The sizing engine always runs first. Fit notes and the one clarifying question are used only when the engine can't pick a clear winner for the answer.
+The sizing engine always runs first. Fit notes and the clarifying questions are used only when the engine can't pick a clear winner for the answer.
 
 ## **Requirements**
 
@@ -63,7 +63,7 @@ The sizing engine does all the math. The LLM routes, retrieves, asks, and explai
 | R2 | Call the existing minus. sizing engine as a typed tool, without changing its math | P0 |
 | R3 | Retrieve fit notes from the vector store when the engine's top sizes are close or the category has known quirks, and cite each note used | P0 |
 | R4 | Return a structured answer: size, confidence (low / medium / high), alteration note, reasons, sources | P0 |
-| R5 | Ask at most one clarifying question (LangGraph interrupt), then answer | P0 |
+| R5 | Ask at most two clarifying questions (LangGraph interrupt), then answer | P0 |
 | R6 | Miss Minus persona: warm, a little playful, fashion-savvy, concise; never negative about weight or body shape | P0 |
 | R7 | Keep secret keys server-side only; turn on Row Level Security for user tables | P0 |
 | R8 | Save measurements to a user profile and reuse them on later visits | P1 |
@@ -108,7 +108,7 @@ v1 is ready when Miss Minus hits these targets on a held-out test set it was nev
 
 **Evaluation plan**
 
-* **Test set:** 40 cases to start (25 dev, 15 test), built in Google Sheets and exported to `evals/fit_cases.csv`.  
+* **Test set:** 40 cases to start (25 dev, 15 test), built in Google Sheets and exported to `evals/cases/private/fit_cases.csv`, which is gitignored; `evals/cases/fit_cases.sample.csv` carries the same schema with synthetic rows.  
 * **Each case holds:** measurements, brand, item, category, fabric stretch, fit intent, hidden answers (given only if Miss Minus asks), expected size, acceptable sizes, expected alteration, difficulty, label source and notes.  
 * **Labels:** real purchase outcomes first, then reviews with stated measurements, then expert judgment (marked as such).  
 * **No leakage:** prompts are tuned only on dev, and test-set items never go into the knowledge base.  
