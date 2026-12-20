@@ -116,14 +116,35 @@ class Settings(BaseSettings):
         return self.langsmith_api_key is not None
 
     @property
-    def uses_connection_pooler(self) -> bool:
-        """Supabase's transaction pooler cannot run prepared statements.
+    def connection_mode(self) -> str:
+        """Which of Supabase's three Postgres endpoints DATABASE_URL points at.
 
-        psycopg uses them by default, so the checkpointer has to be told not to
-        when this is true. Phase 0 recommends a container with a direct
-        connection precisely to avoid this.
+        The three differ in ways that matter to the checkpointer:
+
+        ``direct``       db.<ref>.supabase.co:5432 — IPv6 only, unless the
+                         project buys the IPv4 add-on. Prepared statements fine.
+        ``session``      <region>.pooler.supabase.com:5432 — reachable over
+                         IPv4, and Supavisor's session mode supports prepared
+                         statements in full. The right default for us.
+        ``transaction``  <region>.pooler.supabase.com:6543 — IPv4, but cannot
+                         run prepared statements, which psycopg uses by default.
+
+        Keying on the hostname alone would be wrong: session and transaction
+        mode share a hostname and differ only by port.
         """
-        return "pooler" in self.database_url.get_secret_value()
+        url = self.database_url.get_secret_value()
+        if "pooler" not in url:
+            return "direct"
+        return "transaction" if ":6543" in url else "session"
+
+    @property
+    def prepare_threshold(self) -> int | None:
+        """What to pass psycopg as ``prepare_threshold``.
+
+        ``None`` disables prepared statements entirely, which transaction mode
+        requires. The other two modes support them, so they keep the default.
+        """
+        return None if self.connection_mode == "transaction" else 5
 
 
 @lru_cache

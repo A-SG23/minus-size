@@ -106,6 +106,40 @@ describe('VERIFIED fit records', () => {
   })
 })
 
+describe('the qualitative bra fields are all-or-nothing', () => {
+  // Found on 2026-12-19 while wiring the agent. The wearer's verified bras are
+  // 32A, and the engine reaches 32A only when `bandFit` AND `breastFootprint`
+  // are both supplied. Each one alone moves the answer somewhere else, so a
+  // caller that collects one and not the other does worse than one that asks
+  // for neither. The agent must gather both or neither; this test is what stops
+  // that rule from being quietly broken.
+  const six: Measurements = {
+    heightIn: 64.5,
+    underbustIn: 28,
+    bustIn: 30,
+    waistIn: 22,
+    hipIn: 30,
+    inseamIn: 31,
+  }
+
+  it.each([
+    ['nothing qualitative', {}, '30A'],
+    ['bandFit alone', { bandFit: 'relaxed' } as const, '32AA'],
+    ['breastFootprint alone', { breastFootprint: 'large' } as const, '30B'],
+    ['both', { bandFit: 'relaxed', breastFootprint: 'large' } as const, '32A'],
+  ])('%s -> %s', (_name, extra, expected) => {
+    expect(computeBraSize({ ...six, ...extra }).label).toBe(expected)
+  })
+
+  it('agrees with the verified record only when both are given', () => {
+    const verified = '32A'
+    expect(computeBraSize({ ...six, bandFit: 'relaxed', breastFootprint: 'large' }).label).toBe(
+      verified,
+    )
+    expect(computeBraSize(six).label).not.toBe(verified)
+  })
+})
+
 describe('rise is judged against the class the garment belongs to', () => {
   it('reads a low-rise preference as a low rise rather than a failed high rise', () => {
     const { bottoms } = matchFor({ ...reference, risePreference: 'low' }, 'aeropostale')
