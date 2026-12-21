@@ -3,6 +3,9 @@
 Phase 1 built the data layer and the engine client. This is how to make them
 live. Everything here runs on free tiers.
 
+> Read this rendered, not as plain text — in VS Code, `Cmd+Shift+V` opens the
+> markdown preview. Indented blocks below are shell commands; tables are tables.
+
 One command tells you where you stand at any point:
 
 ```bash
@@ -15,9 +18,22 @@ paste into a chat or an issue.
 
 ---
 
-## 1. Run the five migrations, in order
+## 1. Run the migrations
 
-In the Supabase dashboard, SQL Editor, paste and run each file in turn:
+Open `supabase/run_all.sql`, select all, and paste it into the Supabase SQL
+Editor as one query. That file is all five migrations concatenated in order and
+wrapped in a transaction, so it is one paste rather than five and the order
+cannot go wrong. It ends with a query that prints the five tables and their RLS
+state, so you see whether it worked without running anything else.
+
+To copy it straight to the clipboard instead of opening it:
+
+    pbcopy < supabase/run_all.sql
+
+Every statement is `if not exists` or `create or replace`, so running it a
+second time is safe — that is also how you apply a later change.
+
+It is generated from the numbered files, which stay the source of truth:
 
 | File | Creates |
 |---|---|
@@ -28,7 +44,9 @@ In the Supabase dashboard, SQL Editor, paste and run each file in turn:
 | `supabase/migrations/0005_eval_cases.sql` | `eval_cases`, service-role only |
 
 Order matters: 0002 cannot create a `vector` column before 0001 installs the
-extension. They are all `create ... if not exists`, so re-running one is safe.
+extension. After editing any of them, regenerate with:
+
+    ./scripts/build-migration.sh
 
 ## 2. Fill in `.env`
 
