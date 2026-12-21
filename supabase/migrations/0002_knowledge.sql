@@ -75,7 +75,11 @@ returns table (
 language sql
 stable
 security invoker
-set search_path = public
+-- `extensions` is here because pgvector may live there rather than in `public`
+-- (see 0001). A function's search_path is fixed at definition time, so leaving
+-- it out makes the `<=>` operator below unresolvable even though the
+-- `vector(1536)` parameter type resolves fine.
+set search_path = public, extensions
 as $$
   select
     kc.id,

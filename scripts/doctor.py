@@ -153,11 +153,31 @@ def check_postgres() -> str:
         cur.execute("select current_setting('server_version')")
         version = cur.fetchone()[0]  # type: ignore[index]
 
-        cur.execute("select extversion from pg_extension where extname = 'vector'")
+        cur.execute(
+            "select e.extversion, n.nspname from pg_extension e "
+            "join pg_namespace n on n.oid = e.extnamespace where e.extname = 'vector'"
+        )
         row = cur.fetchone()
         if row is None:
             raise AssertionError("the `vector` extension is not installed; run migration 0001")
-        vector_version = row[0]
+        vector_version, vector_schema = row
+
+        # Worth printing: pgvector sits in `extensions` on a new Supabase
+        # project, and anything that pins a search_path without it loses the
+        # `<=>` operator while the `vector` type still resolves.
+        cur.execute(
+            "select p.proconfig from pg_proc p "
+            "where p.proname = 'match_knowledge_chunks' "
+            "and p.pronamespace = 'public'::regnamespace"
+        )
+        fn = cur.fetchone()
+        if fn is not None:
+            config = " ".join(fn[0] or [])
+            if vector_schema not in config and "search_path" in config:
+                raise AssertionError(
+                    f"match_knowledge_chunks pins `{config}`, which excludes `{vector_schema}` "
+                    f"where pgvector lives. The <=> operator will not resolve. Re-run 0002."
+                )
 
         cur.execute(
             "select indexdef from pg_indexes "
@@ -168,7 +188,9 @@ def check_postgres() -> str:
                 "knowledge_chunks_embedding_idx is missing; retrieval would fall back to a "
                 "sequential scan. Re-run migration 0002"
             )
-    return f"postgres {version}, pgvector {vector_version}, HNSW index present"
+    return (
+        f"postgres {version}, pgvector {vector_version} in `{vector_schema}`, HNSW index present"
+    )
 
 
 def check_rls() -> str:
