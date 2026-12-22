@@ -242,6 +242,34 @@ def check_rls() -> str:
     return f"enabled on all {len(state)} tables"
 
 
+def check_grants() -> str:
+    """service_role can actually reach every table.
+
+    RLS says which rows; a GRANT says whether the table is reachable at all.
+    Missing the grant fails with 42501 before any policy is consulted, and
+    nothing about a correct set of policies hints at it.
+    """
+    import psycopg
+
+    from agent.config import get_settings
+
+    url = get_settings().database_url.get_secret_value()
+    with psycopg.connect(url, connect_timeout=10) as conn, conn.cursor() as cur:
+        cur.execute(
+            "select c.relname from pg_class c "
+            "where c.relnamespace = 'public'::regnamespace and c.relname = any(%s) "
+            "and not has_table_privilege('service_role', c.oid, 'select')",
+            (list(TABLES),),
+        )
+        ungranted = sorted(row[0] for row in cur.fetchall())
+    if ungranted:
+        raise AssertionError(
+            f"service_role cannot select from: {', '.join(ungranted)}. "
+            "Run migration 0006."
+        )
+    return f"service_role reaches all {len(TABLES)} tables"
+
+
 def check_engine() -> str:
     """The TypeScript engine answers over HTTP — the one dependency not on Supabase."""
     import httpx
@@ -320,6 +348,7 @@ CHECKS: list[tuple[str, Callable[[], str]]] = [
     ("eval leakage", check_leakage),
     ("postgres + pgvector", check_postgres),
     ("row level security", check_rls),
+    ("table grants", check_grants),
     ("engine reachable", check_engine),
     ("engine round trip", check_engine_roundtrip),
 ]

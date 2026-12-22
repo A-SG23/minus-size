@@ -68,16 +68,19 @@ alter table public.fit_feedback   enable row level security;
 drop policy if exists "read own recommendations" on public.recommendations;
 create policy "read own recommendations"
   on public.recommendations for select
+  to authenticated
   using (auth.uid() = user_id);
 
 drop policy if exists "read own feedback" on public.fit_feedback;
 create policy "read own feedback"
   on public.fit_feedback for select
+  to authenticated
   using (auth.uid() = user_id);
 
 drop policy if exists "insert own feedback" on public.fit_feedback;
 create policy "insert own feedback"
   on public.fit_feedback for insert
+  to authenticated
   with check (
     auth.uid() = user_id
     and exists (
@@ -89,5 +92,6 @@ create policy "insert own feedback"
 drop policy if exists "update own feedback" on public.fit_feedback;
 create policy "update own feedback"
   on public.fit_feedback for update
+  to authenticated
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);

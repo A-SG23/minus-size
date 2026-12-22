@@ -42,6 +42,7 @@ It is generated from the numbered files, which stay the source of truth:
 | `supabase/migrations/0003_users.sql` | `user_profiles`, with RLS keyed to `auth.uid()` |
 | `supabase/migrations/0004_recommendations.sql` | `recommendations`, `fit_feedback` |
 | `supabase/migrations/0005_eval_cases.sql` | `eval_cases`, service-role only |
+| `supabase/migrations/0006_grants.sql` | Table privileges for `service_role` and `authenticated` |
 
 Order matters: 0002 cannot create a `vector` column before 0001 installs the
 extension. After editing any of them, regenerate with:
@@ -127,6 +128,7 @@ built against real infrastructure.
 | `eval leakage` | A test-split item that reached the corpus |
 | `postgres + pgvector` | `DATABASE_URL` being wrong even though the REST API works — the checkpointer does not go through PostgREST, so one does not prove the other |
 | `row level security` | A table left open. The service-role key bypasses RLS, so no amount of API testing would notice; only a catalogue read does. |
+| `table grants` | A table RLS protects correctly but no role can reach, which fails with 42501 before a policy is consulted |
 | `engine reachable` | The engine not deployed, or `ENGINE_BASE_URL` pointing at the app instead of the API |
 | `engine round trip` | A deployed engine that is behind this branch, by asserting the verified records: body_1 → bra 32A, Aeropostale 000 |
 

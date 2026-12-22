@@ -58,20 +58,24 @@ alter table public.user_profiles enable row level security;
 drop policy if exists "read own profile" on public.user_profiles;
 create policy "read own profile"
   on public.user_profiles for select
+  to authenticated
   using (auth.uid() = user_id);
 
 drop policy if exists "insert own profile" on public.user_profiles;
 create policy "insert own profile"
   on public.user_profiles for insert
+  to authenticated
   with check (auth.uid() = user_id);
 
 drop policy if exists "update own profile" on public.user_profiles;
 create policy "update own profile"
   on public.user_profiles for update
+  to authenticated
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
 drop policy if exists "delete own profile" on public.user_profiles;
 create policy "delete own profile"
   on public.user_profiles for delete
+  to authenticated
   using (auth.uid() = user_id);
