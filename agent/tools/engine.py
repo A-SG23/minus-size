@@ -325,3 +325,66 @@ async def call_engine(
         )
 
     return EngineResult.model_validate(response.json())
+
+
+class Brand(BaseModel):
+    """A brand the engine has a chart for."""
+
+    model_config = ConfigDict(extra="allow")
+
+    id: str
+    name: str
+
+
+class BrandCatalogue(BaseModel):
+    bras: list[Brand] = Field(default_factory=list)
+    bottoms: list[Brand] = Field(default_factory=list)
+
+    def ids(self) -> list[str]:
+        return sorted({b.id for b in [*self.bras, *self.bottoms]})
+
+    def resolve(self, text: str) -> str | None:
+        """Best-effort match of a shopper's wording onto an exact brand id.
+
+        Deliberately conservative. The parse model is told to return null rather
+        than guess, and this is the same rule in code: it matches an id or a
+        display name, case and spacing ignored, and otherwise gives up. A fuzzy
+        match that lands on the wrong brand produces a confidently wrong answer
+        against the wrong size chart, which is worse than no answer.
+        """
+        needle = "".join(text.lower().split())
+        if not needle:
+            return None
+        for brand in [*self.bras, *self.bottoms]:
+            if needle == "".join(brand.id.lower().split()):
+                return brand.id
+            if needle == "".join(brand.name.lower().split()):
+                return brand.id
+        # A display name like "art class (Target)" should match "art class".
+        for brand in [*self.bras, *self.bottoms]:
+            bare = brand.name.lower().split("(")[0]
+            if needle == "".join(bare.split()):
+                return brand.id
+        return None
+
+
+async def fetch_brands(client: httpx.AsyncClient | None = None) -> BrandCatalogue:
+    """The brands the engine can size, read from the engine itself.
+
+    Not duplicated in Python: src/data/*Brands.ts is the one source of truth for
+    which brands exist, so this asks rather than restates.
+    """
+    settings = get_settings()
+    owns_client = client is None
+    client = client or httpx.AsyncClient(timeout=settings.engine_timeout_s)
+    try:
+        response = await client.get(settings.engine_url)
+    except httpx.HTTPError as exc:
+        raise EngineError(f"could not reach the sizing engine: {exc}") from exc
+    finally:
+        if owns_client:
+            await client.aclose()
+
+    if response.status_code != 200:
+        raise EngineError(f"engine returned {response.status_code}", status=response.status_code)
+    return BrandCatalogue.model_validate(response.json().get("brands", {}))

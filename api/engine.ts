@@ -98,8 +98,20 @@ function bottomMatch(m: BottomMatch) {
 
 export default async function handler(req: Request): Promise<Response> {
   if (req.method === 'GET') {
-    // A readiness probe the agent and the host can both use.
-    return json({ ok: true, braBrands: BRA_BRANDS.length, bottomBrands: BOTTOM_BRANDS.length })
+    // A readiness probe the agent and the host can both use. It also returns the
+    // brand ids and display names, because the agent's parse step has to map a
+    // shopper's "aero" or "art class" onto an exact id and must never invent
+    // one: a wrong brand silently routes the answer to the wrong size chart.
+    // One source of truth, read rather than duplicated in Python.
+    return json({
+      ok: true,
+      braBrands: BRA_BRANDS.length,
+      bottomBrands: BOTTOM_BRANDS.length,
+      brands: {
+        bras: BRA_BRANDS.map((b) => ({ id: b.id, name: b.name })),
+        bottoms: BOTTOM_BRANDS.map((b) => ({ id: b.id, name: b.name })),
+      },
+    })
   }
   if (req.method !== 'POST') {
     return json({ error: 'method not allowed' }, 405)

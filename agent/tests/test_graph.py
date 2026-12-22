@@ -1,0 +1,369 @@
+"""Phase 2: the graph's shape, its routing, and the guards on the model.
+
+Nothing here calls Gemini or Postgres. What is being tested is the logic that
+decides when to ask, when to search, and what the model is allowed to produce —
+all of which is deterministic and worth pinning, because every one of these is a
+rule from the PRD rather than an implementation detail.
+"""
+
+from __future__ import annotations
+
+import asyncio
+
+import pytest
+
+from agent.config import MAX_CLARIFYING_QUESTIONS
+from agent.graph import (
+    build_graph,
+    compile_graph,
+    route_after_ask,
+    route_after_engine,
+    route_before_recommend,
+)
+from agent.nodes.ask import next_question
+from agent.nodes.engine import CLOSE_CALL_MARGIN, _is_close_call
+from agent.nodes.profile import has_required_measurements
+from agent.nodes.recommend import describe_alteration
+from agent.nodes.retrieve import retrieval_reason
+from agent.schemas import ModelAnswer, ParsedRequest, Recommendation, Source
+from agent.state import new_state
+
+
+def state(**overrides):
+    s = new_state("test-thread")
+    s.update(overrides)
+    return s
+
+
+def match(label: str, score: float, brand: str = "aeropostale", **extra):
+    return {"size": {"label": label}, "score": score, "brand": {"id": brand}, **extra}
+
+
+# -- graph shape ------------------------------------------------------------
+
+
+def test_graph_compiles_with_the_six_nodes() -> None:
+    graph = asyncio.run(compile_graph())
+    nodes = set(graph.get_graph().nodes)
+    assert {"parse", "profile", "engine", "ask", "retrieve", "recommend"} <= nodes
+
+
+def test_the_engine_always_runs_before_any_decision() -> None:
+    """The PRD's first rule: the sizing engine always runs first.
+
+    So nothing conditional may sit between START and engine — parse and profile
+    only gather inputs.
+    """
+    builder = build_graph()
+    edges = {(e.source, e.target) for e in builder.compile().get_graph().edges}
+    assert ("__start__", "parse") in edges
+    assert ("parse", "profile") in edges
+    assert ("profile", "engine") in edges
+
+
+def test_retrieve_and_ask_are_both_reachable_and_skippable() -> None:
+    graph = asyncio.run(compile_graph())
+    edges = {(e.source, e.target) for e in graph.get_graph().edges}
+    # Conditional: the engine can go to any of the three.
+    assert ("engine", "ask") in edges
+    assert ("engine", "retrieve") in edges
+    assert ("engine", "recommend") in edges
+
+
+# -- decision 1: ask or carry on --------------------------------------------
+
+
+def test_an_engine_error_goes_straight_to_the_answer() -> None:
+    """No ranking means nothing to clarify. Explaining the gap is the answer."""
+    assert route_after_engine(state(engine_error="unknown brandId")) == "recommend"
+
+
+def test_a_bra_request_with_no_qualitative_fields_asks() -> None:
+    assert route_after_engine(state(request=ParsedRequest(category="bra"))) == "ask"
+
+
+def test_a_clear_bottoms_result_goes_straight_to_the_answer() -> None:
+    s = state(
+        request=ParsedRequest(category="bottoms", fabric_stretch="none", fit_intent="fitted"),
+        is_close_call=False,
+    )
+    assert route_after_engine(s) == "recommend"
+
+
+# -- the R5 cap -------------------------------------------------------------
+
+
+def test_the_question_cap_is_enforced_by_routing_not_by_the_prompt() -> None:
+    """A model cannot be trusted to count. The router can."""
+    s = state(request=ParsedRequest(category="bra"), questions_asked=MAX_CLARIFYING_QUESTIONS)
+    assert next_question(s) is None
+    assert route_after_engine(s) != "ask"
+
+
+def test_the_ask_loop_terminates_at_the_cap() -> None:
+    """engine -> ask -> engine -> ask -> ... must be bounded.
+
+    Simulated with the worst case: an answer that fills nothing in, so the gap
+    that triggered the question is still there on the next pass.
+    """
+    s = state(request=ParsedRequest(category="bra"))
+    asks = 0
+    for _ in range(10):
+        if route_after_engine(s) != "ask":
+            break
+        asks += 1
+        s["questions_asked"] = asks  # the ask node's only durable effect here
+    assert asks == MAX_CLARIFYING_QUESTIONS
+
+
+# -- decision 3: retrieval is conditional -----------------------------------
+
+
+@pytest.mark.parametrize(
+    ("label", "built", "expected"),
+    [
+        ("bras are quirky", {"request": ParsedRequest(category="bra")}, "quirky_category"),
+        (
+            "close call",
+            {"request": ParsedRequest(category="bottoms"), "is_close_call": True},
+            "close_call",
+        ),
+        ("unknown brand", {"request": ParsedRequest(unknown_brand=True)}, "unknown_brand"),
+        (
+            "clear winner",
+            {"request": ParsedRequest(category="bottoms"), "is_close_call": False},
+            "none",
+        ),
+    ],
+)
+def test_retrieval_reason(label: str, built: dict, expected: str) -> None:
+    assert retrieval_reason(state(**built)) == expected
+
+
+def test_a_clear_winner_skips_retrieval_entirely() -> None:
+    """R3: notes are fetched only when the engine cannot pick a clear winner."""
+    s = state(request=ParsedRequest(category="bottoms"), is_close_call=False)
+    assert route_before_recommend(s) == "recommend"
+
+
+def test_a_close_call_retrieves() -> None:
+    s = state(request=ParsedRequest(category="bottoms"), is_close_call=True)
+    assert route_before_recommend(s) == "retrieve"
+
+
+# -- close-call detection ---------------------------------------------------
+
+
+def test_close_call_uses_the_engines_hundred_point_scale() -> None:
+    assert _is_close_call([match("00", 90), match("0", 90 - CLOSE_CALL_MARGIN + 0.5)]) is True
+    assert _is_close_call([match("00", 90), match("0", 90 - CLOSE_CALL_MARGIN - 0.5)]) is False
+
+
+def test_the_same_label_twice_is_not_a_close_call() -> None:
+    """Two brands whose size 0 both fit is not an ambiguity to resolve.
+
+    Without this, nearly every unfiltered query looks close and retrieval runs
+    on every request, which is exactly what R3's conditionality exists to avoid.
+    """
+    matches = [match("0", 90, "pacsun"), match("0", 90, "aeropostale")]
+    assert _is_close_call(matches) is False
+
+
+# -- the bra pair -----------------------------------------------------------
+
+
+def test_the_two_bra_fields_are_asked_as_one_question() -> None:
+    """Measured, not assumed: with body_1's six numbers the engine says 30A;
+    with bandFit alone 32AA; with breastFootprint alone 30B; with both the 32A
+    the wearer owns. So one field without the other is worse than neither, and
+    they cannot be split across two turns.
+    """
+    question = next_question(state(request=ParsedRequest(category="bra")))
+    assert question is not None
+    assert set(question.fields) == {"bandFit", "breastFootprint"}
+
+
+def test_the_bra_question_is_not_asked_once_both_are_known() -> None:
+    s = state(
+        request=ParsedRequest(category="bra"),
+        measurements={"bandFit": "relaxed", "breastFootprint": "large"},
+    )
+    assert next_question(s) is None
+
+
+# -- guard 2: the alteration is the engine's number -------------------------
+
+
+@pytest.mark.parametrize(
+    ("hem_in", "expected"),
+    [
+        (None, None),
+        (0.0, None),
+        (0.4, None),  # below what a tailor would charge for
+        (0.5, "hem half an inch"),
+        (1.0, "hem 1 inch"),
+        (2.0, "hem 2 inches"),
+        (2.3, "hem 2.5 inches"),
+    ],
+)
+def test_alteration_wording(hem_in: float | None, expected: str | None) -> None:
+    assert describe_alteration(hem_in) == expected
+
+
+# -- schema guards ----------------------------------------------------------
+
+
+def test_a_recommendation_cannot_be_reasonless() -> None:
+    with pytest.raises(ValueError):
+        Recommendation(size="00", confidence="high", reasons=[])
+
+
+def test_whitespace_reasons_do_not_count_as_reasons() -> None:
+    with pytest.raises(ValueError):
+        Recommendation(size="00", confidence="high", reasons=["  ", ""])
+
+
+def test_the_model_answer_cannot_carry_an_alteration() -> None:
+    """The model explains; it does not write numbers.
+
+    `extra="forbid"` is what enforces that, so a prompt change that starts
+    asking for an alteration fails here instead of shipping one the engine
+    never computed.
+    """
+    with pytest.raises(ValueError):
+        ModelAnswer(
+            size="00",
+            confidence="high",
+            reasons=["fits"],
+            alteration="hem 4 inches",  # type: ignore[call-arg]
+        )
+
+
+def test_a_source_must_have_a_label() -> None:
+    """R3: an uncitable note is not usable in an answer."""
+    with pytest.raises(ValueError):
+        Source(url="https://example.com")  # type: ignore[call-arg]
+
+
+# -- profile ----------------------------------------------------------------
+
+
+def test_partial_measurements_do_not_count_as_a_profile() -> None:
+    assert has_required_measurements({"waistIn": 22}) is False
+    assert has_required_measurements(None) is False
+    assert (
+        has_required_measurements(
+            {
+                "heightIn": 64.5,
+                "underbustIn": 28,
+                "bustIn": 30,
+                "waistIn": 22,
+                "hipIn": 30,
+                "inseamIn": 31,
+            }
+        )
+        is True
+    )
+
+
+# -- decision 2 -------------------------------------------------------------
+
+
+def test_an_answered_question_re_runs_the_engine() -> None:
+    """Otherwise the question was decorative: the ranking it would change is
+    never recomputed."""
+    assert route_after_ask(state(questions_asked=1)) == "engine"
+
+
+# -- the model is given facts, not just labels ------------------------------
+
+
+def _engine_result_with_cautions() -> dict:
+    return {
+        "bottoms": {
+            "matches": [
+                {
+                    "brand": {"id": "aeropostale"},
+                    "size": {"label": "000", "waistIn": 22.5, "hipIn": 32.5},
+                    "score": 90,
+                    "waistGapIn": 0.5,
+                    "riseSits": "just above your hip",
+                    "bestInseam": 31,
+                    "chartEstimated": True,
+                    "reasons": ["Sells a 31\" inseam, within half an inch of yours"],
+                    "cautions": ["Drafted for 2.0\" more hip drop than you have"],
+                }
+            ]
+        }
+    }
+
+
+def test_the_model_is_given_the_engines_numbers_not_just_size_labels() -> None:
+    """Without the facts the model can only restate the answer.
+
+    Measured: with labels alone it produced "size 000 is the recommended match
+    for your measurements", which is the answer wearing a reason's clothes. The
+    engine already computes the waist gap, the rise, the inseam and its own
+    cautions, so the fix was to pass them.
+    """
+    from agent.nodes.recommend import _options_block
+
+    block = _options_block(state(engine_result=_engine_result_with_cautions()), ["000"])
+    assert "22.5" in block
+    assert "just above your hip" in block
+    assert "31" in block
+
+
+def test_cautions_reach_the_model_rather_than_being_filtered_out() -> None:
+    """A back waistband gap is worth knowing before buying.
+
+    Dropping cautions to sound confident is the single fastest way to lose a
+    shopper's trust, so they are passed through and the prompt asks for them to
+    be said out loud when they affect the decision.
+    """
+    from agent.nodes.recommend import _options_block
+
+    block = _options_block(state(engine_result=_engine_result_with_cautions()), ["000"])
+    assert "caution:" in block
+    assert "hip drop" in block
+
+
+def test_an_estimated_chart_row_is_flagged_to_the_model() -> None:
+    """An estimated row should pull confidence down, so the model has to know."""
+    from agent.nodes.recommend import _options_block
+
+    block = _options_block(state(engine_result=_engine_result_with_cautions()), ["000"])
+    assert "estimated" in block
+
+
+def test_a_size_with_no_engine_detail_still_renders() -> None:
+    from agent.nodes.recommend import _options_block
+
+    assert "no further detail" in _options_block(state(engine_result={}), ["00"])
+
+
+# -- a single ranked size is the engine being certain -----------------------
+
+
+def test_one_ranked_size_is_not_worth_a_question() -> None:
+    """Found in the first live run: the graph asked about fabric stretch when
+    the engine had returned exactly one size. There was nothing an answer could
+    switch to, so the question cost a turn and changed nothing.
+    """
+    s = state(request=ParsedRequest(category="bottoms"), ranked_sizes=["000"])
+    assert next_question(s) is None
+    assert route_after_engine(s) != "ask"
+
+
+def test_two_ranked_sizes_is_worth_a_question() -> None:
+    s = state(request=ParsedRequest(category="bottoms"), ranked_sizes=["000", "00"])
+    assert next_question(s) is not None
+
+
+def test_the_bra_pair_is_asked_even_with_one_ranked_size() -> None:
+    """The exception: these two change which sizes get ranked at all, rather
+    than choosing among the ones that were."""
+    s = state(request=ParsedRequest(category="bra"), ranked_sizes=["30A"])
+    question = next_question(s)
+    assert question is not None
+    assert set(question.fields) == {"bandFit", "breastFootprint"}
