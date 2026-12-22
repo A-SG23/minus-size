@@ -87,6 +87,19 @@ class Settings(BaseSettings):
     langsmith_api_key: SecretStr | None = Field(None, alias="LANGSMITH_API_KEY")
     langsmith_project: str = Field("miss-minus", alias="LANGSMITH_PROJECT")
 
+    @field_validator("supabase_anon_key", "langsmith_api_key", mode="before")
+    @classmethod
+    def _blank_is_unset(cls, v: object) -> object:
+        """An empty optional secret means "not set", not "set to nothing".
+
+        .env.example ships `LANGSMITH_API_KEY=` with no value. An empty string
+        is not None, so without this the agent reported tracing as enabled and
+        would have tried to trace with no credential.
+        """
+        if isinstance(v, str) and not v.strip():
+            return None
+        return v
+
     @field_validator("engine_base_url", "supabase_url")
     @classmethod
     def _no_trailing_slash(cls, v: str) -> str:

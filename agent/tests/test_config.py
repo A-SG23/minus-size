@@ -65,3 +65,18 @@ def test_wildcard_cors_is_rejected() -> None:
 def test_trailing_slashes_are_stripped_so_urls_do_not_double_up() -> None:
     settings = make(ENGINE_BASE_URL="https://minus-size.vercel.app/")
     assert settings.engine_url == "https://minus-size.vercel.app/api/engine"
+
+
+def test_blank_optional_secrets_count_as_unset() -> None:
+    """.env.example ships `LANGSMITH_API_KEY=` empty.
+
+    An empty string is not None, so without the coercion the agent reports
+    tracing as on and tries to trace with no credential.
+    """
+    settings = make(LANGSMITH_API_KEY="", SUPABASE_ANON_KEY="   ")
+    assert settings.tracing_enabled is False
+    assert settings.supabase_anon_key is None
+
+
+def test_a_real_langsmith_key_still_enables_tracing() -> None:
+    assert make(LANGSMITH_API_KEY="lsv2_pt_real").tracing_enabled is True

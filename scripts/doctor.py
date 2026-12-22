@@ -59,10 +59,32 @@ def host_of(url: str) -> str:
 # --- the checks ------------------------------------------------------------
 
 
+#: Fragments that only appear in .env.example's placeholders. A value still
+#: holding one was never filled in, and reporting that is far more useful than
+#: letting eight later checks fail with eight unrelated-looking errors.
+PLACEHOLDERS = ("YOUR-PROJECT", "YOUR-REGION", "YOUR-APP", "your-project", "your-region", "your-app")
+
+
 def check_settings() -> str:
     from agent.config import EMBED_DIM, get_settings
 
     settings = get_settings()
+
+    unfilled = [
+        name
+        for name, value in {
+            "SUPABASE_URL": settings.supabase_url,
+            "DATABASE_URL": settings.database_url.get_secret_value(),
+            "ENGINE_BASE_URL": settings.engine_base_url,
+            "CORS_ORIGINS": settings.cors_origins,
+        }.items()
+        if any(token in value for token in PLACEHOLDERS)
+    ]
+    if unfilled:
+        raise AssertionError(
+            f"still holding .env.example placeholders: {', '.join(unfilled)}. "
+            "Fill these in before the remaining checks mean anything."
+        )
     tracing = "on" if settings.tracing_enabled else "off"
     return (
         f"loaded; supabase={host_of(settings.supabase_url)} "
