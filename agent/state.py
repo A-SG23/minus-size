@@ -19,7 +19,9 @@ from agent.schemas import ClarifyingQuestion, ParsedRequest, Recommendation
 
 #: Why the graph decided to retrieve. Recorded because R3 makes retrieval
 #: conditional, and "why did it search?" is the first question of any trace.
-RetrievalReason = Literal["close_call", "quirky_category", "unknown_brand", "none"]
+RetrievalReason = Literal[
+    "close_call", "quirky_category", "chart_estimated", "unknown_brand", "none"
+]
 
 
 class AgentState(TypedDict, total=False):
@@ -51,6 +53,10 @@ class AgentState(TypedDict, total=False):
     ranked_sizes: list[str]
     #: Set when the engine's top two are too close to separate on maths alone.
     is_close_call: bool
+    #: True when the recommended row is a graded estimate rather than a published
+    #: figure. The brands stock a 000 and a 22 without publishing either, so this
+    #: is the normal case for a petite frame, not the exception.
+    chart_estimated: bool
     #: Inches to come off the hem, from the engine. The model never writes this.
     hem_in: float | None
     #: Populated when the brand has no chart, so the agent can say so.

@@ -37,26 +37,33 @@ export const BOTTOM_BRANDS: BottomBrand[] = [
     // Waist runs one inch above the size label, a clean 1" grade to size 29.
     anchor: { label: '24', waistIn: 25.0, hipIn: 35.5, frontRiseIn: 10.0 },
     grade: { waistIn: 1.0, hipIn: 1.0, frontRiseIn: 0.125 },
-    inseamOptions: [31, 33, 35],
+    inseamOptions: [31, 33.25, 35],
     styles: [
       {
-        name: 'Low rise, fitted',
-        frontRiseIn: 7.5,
-        inseamOptions: [31, 33, 35],
-        confidence: 'sourced',
-        note: 'Wearer reports 7–8" on fitted low-rise cuts. Resale listings categorise PacSun low rise as 6.5–8.5".',
+        name: 'Kaia Ultimate Low Rise',
+        frontRiseIn: 7,
+        inseamOptions: [31, 33.25, 35],
+        confidence: 'verified',
+        note: 'Measured off an owned pair in size 22: 7" front rise, 33.25" regular inseam, 26" waistband, 32" hip. The lowest rise PacSun sells, and still an inch above a true super low.',
+      },
+      {
+        name: 'Low Rise',
+        frontRiseIn: 8.5,
+        inseamOptions: [31, 33.25, 35],
+        confidence: 'verified',
+        note: 'Measured off an owned pair in size 22: 8.5" front rise, 33.25" regular inseam, 26" waistband, 32" hip. Reaches the navel on a 5\'4.5" wearer, so it wears as a mid rise despite the name.',
       },
       {
         name: 'Casey Low Rise Baggy',
         frontRiseIn: 9.125,
-        inseamOptions: [31, 33, 35],
+        inseamOptions: [31, 33.25, 35],
         confidence: 'verified',
         note: 'Published product spec: 9.125" rise measured at size 26, in 31" short, 33" regular and 35" long. Baggy cuts run a taller rise than fitted low-rise styles.',
       },
       {
         name: 'Mid rise',
         frontRiseIn: 10.0,
-        inseamOptions: [31, 33, 35],
+        inseamOptions: [31, 33.25, 35],
         confidence: 'sourced',
         note: 'Wearer reports about 10". Resale listings categorise PacSun mid rise as 8.5–10.5".',
       },
@@ -84,7 +91,7 @@ export const BOTTOM_BRANDS: BottomBrand[] = [
     ],
     confidence: 'verified',
     sourceNote:
-      'Waist and hip transcribed from PacSun\'s published chart (sizes 23 and up). The Casey rise and the three inseam lengths are REAL published product specs. The other three style rises are a first-hand wearer report. Size 22 is stocked but sits below the published chart.',
+      'Waist and hip transcribed from PacSun\'s published chart (sizes 23 and up). The Casey rise and the three inseam lengths are REAL published product specs. The Kaia Ultimate Low Rise and Low Rise are MEASURED off owned pairs in size 22 (7" and 8.5" front rise, 33.25" regular inseam). The mid-rise figure remains a first-hand wearer report. Size 22 is stocked but sits below the published chart.',
     source: 'https://www.pacsun.com/sizechart-womens-jeans.html',
   },
   {
@@ -105,7 +112,14 @@ export const BOTTOM_BRANDS: BottomBrand[] = [
         frontRiseIn: 6,
         inseamOptions: [31],
         confidence: 'verified',
-        note: 'Measured off an owned pair in size 000: 6" front rise, 31" inseam, 27" waistband sitting just above the hip.',
+        note: 'Measured off an owned pair: 6" front rise, 31" inseam, 26" waistband and 31.25" hip, the band sitting at the hip and pelvic bone. The reference fit for a petite frame — no alteration of any kind.',
+      },
+      {
+        name: 'Super Low-Rise Skater Jorts',
+        frontRiseIn: 6,
+        inseamOptions: [15.5],
+        confidence: 'verified',
+        note: 'Measured off an owned pair in size 22. Identical to the super low-rise jean at the waist, hip and rise; only the inseam differs at 15.5". Within this block the waist, hip and rise hold across the line and only length changes.',
       },
       {
         name: 'Super Low-Rise Baggy Wide Leg',

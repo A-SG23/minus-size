@@ -130,17 +130,24 @@ async def engine_node(state: AgentState) -> dict:
                 break
 
     close = _is_close_call(matches)
+    # Whether the row behind the top pick is published or graded. For a petite
+    # frame it is almost always graded: the brands stock the size and leave it
+    # off the chart.
+    estimated = bool(matches and matches[0].get("chartEstimated"))
+
     log.info(
         "engine.done",
         brand_id=brand_id,
         ranked=ranked[:5],
         close_call=close,
+        chart_estimated=estimated,
         hem_in=hem_in,
     )
     return {
         "engine_result": payload,
         "ranked_sizes": ranked,
         "is_close_call": close,
+        "chart_estimated": estimated,
         "hem_in": hem_in,
         "engine_error": None,
     }

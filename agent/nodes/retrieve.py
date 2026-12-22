@@ -23,6 +23,13 @@ log = structlog.get_logger(__name__)
 #: find a reason to step away from the engine's top pick.
 MAX_NOTES = 4
 
+#: The request and the corpus use different words for the same category. The
+#: engine speaks of "bottoms" because it ranks bottoms; the knowledge schema says
+#: "pants" because that is what a note is about. Filtering on the request's word
+#: matched nothing, which was invisible while the corpus was empty and became a
+#: silent zero-result the moment it was not.
+CATEGORY_IN_CORPUS = {"bottoms": "pants", "bra": "bra", "shirt": "shirt"}
+
 
 def retrieval_reason(state: AgentState) -> str:
     """Why retrieval should run, or "none". The router reads this."""
@@ -36,6 +43,14 @@ def retrieval_reason(state: AgentState) -> str:
         return "quirky_category"
     if state.get("is_close_call"):
         return "close_call"
+    # The third trigger, and in practice the most common one. When the brand
+    # does not publish a waist and hip for the size being recommended, a
+    # measured garment note is the only real evidence there is — and that is
+    # exactly the size a petite frame lands on. Skipping retrieval here means
+    # answering from a graded estimate while a tape-measure reading sits unused
+    # in the corpus.
+    if state.get("chart_estimated"):
+        return "chart_estimated"
     return "none"
 
 
@@ -61,10 +76,11 @@ async def retrieve_node(state: AgentState) -> dict:
     reason = retrieval_reason(state)
     request = state.get("request")
 
+    category = request.category if request else None
     notes = search_notes(
         _query(state),
         brand_id=request.brand_id if request else None,
-        category=request.category if request and request.category != "both" else None,
+        category=CATEGORY_IN_CORPUS.get(category or ""),
         limit=MAX_NOTES,
     )
 

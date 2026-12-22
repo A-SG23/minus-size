@@ -73,12 +73,21 @@ function bottomMatch(m: BottomMatch) {
       publishedLabels: m.brand.publishedLabels ?? m.brand.sizeLabels,
     },
     style: m.style ? { name: m.style.name, frontRiseIn: m.style.frontRiseIn, confidence: m.style.confidence } : undefined,
-    /* The chart row the engine actually used, for citation. */
+    /* The chart row the engine actually used, for citation.
+     *
+     * `frontRiseIn` is the rise the engine SCORED on, which is the style's own
+     * measured rise when a style matched, and the graded brand figure only when
+     * none did. The two can be four inches apart: Aeropostale's graded row puts
+     * a 000 at 10.25" while the super low-rise style it actually scored is 6".
+     * Publishing the graded number here showed a shopper a rise belonging to no
+     * garment they could buy, so the style's figure wins and `riseIsGraded`
+     * says when it did not. */
     size: {
       label: m.size.label,
       waistIn: m.size.waistIn,
       hipIn: m.size.hipIn,
-      frontRiseIn: m.size.frontRiseIn,
+      frontRiseIn: m.style ? m.style.frontRiseIn : m.size.frontRiseIn,
+      riseIsGraded: !m.style,
     },
     chartEstimated: m.chartEstimated,
     trusted: m.trusted,

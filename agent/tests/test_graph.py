@@ -458,3 +458,35 @@ def test_state_models_survive_a_checkpoint_round_trip() -> None:
     assert isinstance(restored, ParsedRequest)
     assert restored.brand_id == "artclass"
     assert restored.fabric_stretch == "some"
+
+
+# -- the request and the corpus speak different dialects --------------------
+
+
+def test_the_request_category_is_translated_for_the_corpus() -> None:
+    """The engine says "bottoms"; a fit note is tagged "pants".
+
+    Filtering on the request's own word matched nothing. That was invisible
+    while the corpus was empty and became a silent zero-result the moment real
+    notes existed — retrieval fired, found nothing, and the answer fell back to
+    a graded estimate with a measured note sitting unused in the database.
+    """
+    from agent.nodes.retrieve import CATEGORY_IN_CORPUS
+
+    assert CATEGORY_IN_CORPUS["bottoms"] == "pants"
+    assert CATEGORY_IN_CORPUS["bra"] == "bra"
+    # "both" has no single corpus category, so it must not be filtered at all.
+    assert CATEGORY_IN_CORPUS.get("both") is None
+
+
+def test_an_estimated_chart_row_triggers_retrieval() -> None:
+    """The most common trigger for a petite frame, and the one that matters
+    most: when the brand does not publish a waist and hip for the size being
+    recommended, a measured garment note is the only real evidence there is."""
+    s = state(
+        request=ParsedRequest(category="bottoms", brand_id="pacsun", fabric_stretch="none"),
+        is_close_call=False,
+        chart_estimated=True,
+    )
+    assert retrieval_reason(s) == "chart_estimated"
+    assert route_before_recommend(s) == "retrieve"

@@ -19,7 +19,7 @@ import { describe, expect, it } from 'vitest'
 import { PRESETS } from '../../components/MeasurementForm'
 import { BOTTOM_BRANDS } from '../../data/bottomBrands'
 import { BRA_BRANDS } from '../../data/braBrands'
-import { recommendBottoms } from '../bottoms'
+import { buildChart, recommendBottoms } from '../bottoms'
 import {
   computeBraSize,
   cupIndexFromLabel,
@@ -233,5 +233,45 @@ describe('the numeric cup is the span in whole inches', () => {
       if (fromLabel !== null) expect(bra.size.cupIndex).toBe(fromLabel)
       expect(bra.size.cup).toBe(bra.size.cupIndex >= 0 ? cupLetter(bra.size.cupIndex) : '')
     }
+  })
+})
+
+describe('measured garment specs beat graded estimates', () => {
+  // Added 2026-12-21 from laid-flat measurements of owned pairs. The project's
+  // rule is that when a prediction and a record disagree, the record wins.
+  it('puts the two PacSun low-rise styles an inch and a half apart', () => {
+    const pacsun = BOTTOM_BRANDS.find((b) => b.id === 'pacsun')!
+    const kaia = pacsun.styles!.find((s) => s.name === 'Kaia Ultimate Low Rise')!
+    const low = pacsun.styles!.find((s) => s.name === 'Low Rise')!
+    expect(kaia.frontRiseIn).toBe(7)
+    expect(low.frontRiseIn).toBe(8.5)
+    // Both are sold as low rise. Measured, they are the difference between the
+    // hip bone and the navel, which is why rise is a style property.
+    expect(low.frontRiseIn - kaia.frontRiseIn).toBe(1.5)
+  })
+
+  it('keeps Aeropostale super low-rise at the measured 6 inches', () => {
+    const aero = BOTTOM_BRANDS.find((b) => b.id === 'aeropostale')!
+    const style = aero.styles!.find((s) => s.name === 'Super low-rise regular')!
+    expect(style.frontRiseIn).toBe(6)
+    expect(style.inseamOptions).toEqual([31])
+  })
+
+  it('shares the super low-rise block across the jorts, changing only length', () => {
+    const aero = BOTTOM_BRANDS.find((b) => b.id === 'aeropostale')!
+    const jean = aero.styles!.find((s) => s.name === 'Super low-rise regular')!
+    const jorts = aero.styles!.find((s) => s.name === 'Super Low-Rise Skater Jorts')!
+    expect(jorts.frontRiseIn).toBe(jean.frontRiseIn)
+    expect(jorts.inseamOptions).toEqual([15.5])
+  })
+
+  it('reports the style rise rather than the graded one, where they differ', () => {
+    // The graded row would put a 000 near 10.25"; the garment is 6". A shopper
+    // shown 10.25" is being shown a rise no purchasable garment has.
+    const aero = BOTTOM_BRANDS.find((b) => b.id === 'aeropostale')!
+    const chart = buildChart(aero)
+    const graded = chart.find((r) => r.label === '000')!
+    const style = aero.styles!.find((s) => s.name === 'Super low-rise regular')!
+    expect(graded.frontRiseIn - style.frontRiseIn).toBeGreaterThan(4)
   })
 })

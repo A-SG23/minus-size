@@ -281,7 +281,8 @@
           "label": "0",
           "waistIn": 24.5,
           "hipIn": 34.5,
-          "frontRiseIn": 10.5
+          "frontRiseIn": 9.75,
+          "riseIsGraded": false
         },
         "chartEstimated": false,
         "trusted": false,
@@ -340,7 +341,8 @@
           "label": "0",
           "waistIn": 25,
           "hipIn": 35,
-          "frontRiseIn": 9.75
+          "frontRiseIn": 9.75,
+          "riseIsGraded": true
         },
         "chartEstimated": false,
         "trusted": false,
@@ -401,7 +403,8 @@
           "label": "25",
           "waistIn": 26,
           "hipIn": 34,
-          "frontRiseIn": 9.875
+          "frontRiseIn": 9.875,
+          "riseIsGraded": true
         },
         "chartEstimated": false,
         "trusted": false,
@@ -427,7 +430,7 @@
           "id": "pacsun",
           "name": "PacSun",
           "confidence": "verified",
-          "sourceNote": "Waist and hip transcribed from PacSun's published chart (sizes 23 and up). The Casey rise and the three inseam lengths are REAL published product specs. The other three style rises are a first-hand wearer report. Size 22 is stocked but sits below the published chart.",
+          "sourceNote": "Waist and hip transcribed from PacSun's published chart (sizes 23 and up). The Casey rise and the three inseam lengths are REAL published product specs. The Kaia Ultimate Low Rise and Low Rise are MEASURED off owned pairs in size 22 (7\" and 8.5\" front rise, 33.25\" regular inseam). The mid-rise figure remains a first-hand wearer report. Size 22 is stocked but sits below the published chart.",
           "source": "https://www.pacsun.com/sizechart-womens-jeans.html",
           "url": "https://www.pacsun.com/womens/jeans/",
           "sizeSystem": "denim-numeric",
@@ -468,7 +471,8 @@
           "label": "23",
           "waistIn": 24,
           "hipIn": 34.5,
-          "frontRiseIn": 9.875
+          "frontRiseIn": 9.125,
+          "riseIsGraded": false
         },
         "chartEstimated": false,
         "trusted": false,
@@ -528,7 +532,8 @@
           "label": "24",
           "waistIn": 25,
           "hipIn": 34.5,
-          "frontRiseIn": 10.75
+          "frontRiseIn": 10.75,
+          "riseIsGraded": true
         },
         "chartEstimated": false,
         "trusted": false,
