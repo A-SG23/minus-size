@@ -159,3 +159,57 @@ Filled rows go straight into `src/data/bottomBrands.ts` and
 `src/data/braBrands.ts`. Every entry carries a `confidence` field — move it from
 `estimated` to `verified` as each is confirmed, and update `sourceNote` to say
 what was checked.
+
+---
+
+## Request 6: `publishedLabels` — why every answer says "low confidence"
+
+Found on 2026-12-21, while testing the Phase 2 graph against live data. Four
+real requests all came back `confidence: low`, and all four for the same
+reason — which turns out to be the product's own thesis, showing up in the
+data.
+
+The engine marks a size row estimated when the brand stocks that size but does
+not publish its measurements:
+
+```ts
+chartEstimated = brand.publishedLabels && !brand.publishedLabels.includes(size.label)
+```
+
+And in `src/data/bottomBrands.ts`:
+
+```ts
+const PACSUN_PUBLISHED = ['23', '24', ... '32']   // 22 is stocked, not published
+const AERO_PUBLISHED   = ['00', '0', ... '12']    // 000 is stocked, not published
+```
+
+**The two sizes that fit a petite frame are the two sizes neither brand
+publishes measurements for.** Confidence is low because the numbers genuinely
+do not exist publicly — not because the engine is unsure of its maths.
+
+That reframes what data helps:
+
+| Source | Effect |
+|---|---|
+| The brand's published size chart | **Little.** PacSun's chart starts at 23. It does not contain the size being recommended. |
+| **Measured garments** — a tape measure on 000s and 22s already owned | **Direct.** This is the only source for those rows. `knowledge_chunks.source_kind` already has `measured_garment`. |
+| More eval rows | **None on confidence.** The eval set measures accuracy; it is the scoreboard, not the player. |
+
+### What would help most, in order
+
+1. **Measured garment specs for the unpublished small sizes.** Laid-flat waist
+   doubled, hip, front rise, inseam, for each 000 / 22 / XXS garment owned.
+   Where these become real numbers, `chartEstimated` turns off and the gap
+   penalty stops being damped.
+
+2. **`publishedLabels` for the other 23 brands.** Only `pacsun` and
+   `aeropostale` have the field at all. For everyone else `chartEstimated` is
+   always false — not because their numbers are published, but because nobody
+   recorded which labels are. So confidence is currently *overstated* for 23
+   brands and honestly stated for the 2 that were done properly. Just the list
+   of sizes each brand's chart actually prints a waist and hip for.
+
+3. **Fit notes, for retrieval.** Every live run retrieved zero notes, including
+   the bra request where retrieval did fire. R3 requires each note used to be
+   cited, and with an empty corpus there is nothing to cite. One note per owned
+   garment, in the `data/fit_notes/` format, is enough to make retrieval real.
