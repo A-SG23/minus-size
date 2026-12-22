@@ -1,12 +1,12 @@
 ---
-source_label: Aeropostale Super Low-Rise Skater Jorts, size 22, measured off an owned pair
+source_label: Aeropostale Super Low-Rise Skater Jorts, size 000R, measured off an owned pair
 source_kind: measured_garment
 brand_id: aeropostale
 category: pants
 eval_test_item: false
 ---
 
-Measured flat on an owned pair, size 22. Identical to the Aeropostale super
+Measured flat on an owned pair, size 000R. Identical to the Aeropostale super
 low-rise jean at every point except length: waistband 26" all around, hip 31.25"
 all around, front rise 6". Inseam is 15.5".
 

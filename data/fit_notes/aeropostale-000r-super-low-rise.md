@@ -1,12 +1,12 @@
 ---
-source_label: Aeropostale Super Low-Rise, size 22, measured off an owned pair
+source_label: Aeropostale Super Low-Rise, size 000R, measured off an owned pair
 source_kind: measured_garment
 brand_id: aeropostale
 category: pants
 eval_test_item: false
 ---
 
-Measured flat on an owned pair, size 22. Waistband 26" all around, hip 31.25"
+Measured flat on an owned pair, size 000R. Waistband 26" all around, hip 31.25"
 all around just above the seat, front rise 6", regular inseam 31".
 
 This is the reference fit for a petite frame in this collection. On a 23" waist,

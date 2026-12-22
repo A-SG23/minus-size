@@ -19,9 +19,19 @@ import type { BottomBrand } from '../engine/types'
 const PACSUN_SIZES = ['22', '23', '24', '25', '26', '27', '28', '29', '30', '31', '32']
 const PACSUN_PUBLISHED = ['23', '24', '25', '26', '27', '28', '29', '30', '31', '32']
 
-const AERO_SIZES = ['000', '00', '0', '2', '4', '6', '8', '10', '12']
-/** What their chart actually publishes. 000 is stocked but not on the chart. */
-const AERO_PUBLISHED = ['00', '0', '2', '4', '6', '8', '10', '12']
+/**
+ * Aeropostale labels jeans by size plus a length letter — 000R is the size 000
+ * in a regular inseam — and never by waist inches. A shopper will not find a
+ * "22" on their site, so the engine must not name one. PacSun is the opposite
+ * and labels purely by inches.
+ *
+ * The R here is the regular length, which is the length every measured garment
+ * in data/fit_notes is. Short and long exist; their specs are not recorded, so
+ * the engine does not claim them.
+ */
+const AERO_SIZES = ['000R', '00R', '0R', '2R', '4R', '6R', '8R', '10R', '12R']
+/** What their chart actually publishes. 000R is stocked but not on the chart. */
+const AERO_PUBLISHED = ['00R', '0R', '2R', '4R', '6R', '8R', '10R', '12R']
 const DENIM_SIZES = ['23', '24', '25', '26', '27', '28', '29', '30', '31', '32']
 const ALPHA_SIZES = ['00', '0', '2', '4', '6', '8', '10', '12', '14']
 
@@ -102,7 +112,7 @@ export const BOTTOM_BRANDS: BottomBrand[] = [
     sizeLabels: AERO_SIZES,
     // Their chart: 00–0 = 23.5–24.5" waist / 33.5–34.5" hip; 2–4 = 25.5–26.5 /
     // 35.5–36.5; 6–8 = 27.5–28.5 / 37.5–38.5. One inch per size at the small end.
-    anchor: { label: '0', waistIn: 24.5, hipIn: 34.5, frontRiseIn: 10.5 },
+    anchor: { label: '0R', waistIn: 24.5, hipIn: 34.5, frontRiseIn: 10.5 },
     grade: { waistIn: 1.0, hipIn: 1.0, frontRiseIn: 0.125 },
     inseamOptions: [26, 28, 30, 31],
     publishedLabels: AERO_PUBLISHED,
@@ -133,7 +143,7 @@ export const BOTTOM_BRANDS: BottomBrand[] = [
     stretchIn: 1.5,
     fitNotes: [
       'Their published chart pairs a size 0 waist of 24.5" with a 34.5" hip — a 10" designed drop, which is the number to check your own hip drop against.',
-      'Stocks a 000 on essentially every jean. Their chart simply does not publish a waist and hip for it, and a verified fit record says the graded estimate for its hip runs several inches too generous.',
+      'Labels by size and length letter (000R is a size 000 regular), never by waist inches. Stocks a 000R on essentially every jean. Their chart simply does not publish a waist and hip for it, and a verified fit record says the graded estimate for its hip runs several inches too generous.',
       'Also publishes a separate curvy-fit hip column, roughly an inch fuller at the same waist.',
     ],
     confidence: 'verified',

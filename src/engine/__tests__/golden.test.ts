@@ -266,12 +266,29 @@ describe('measured garment specs beat graded estimates', () => {
   })
 
   it('reports the style rise rather than the graded one, where they differ', () => {
-    // The graded row would put a 000 near 10.25"; the garment is 6". A shopper
+    // The graded row would put a 000R near 10.25"; the garment is 6". A shopper
     // shown 10.25" is being shown a rise no purchasable garment has.
     const aero = BOTTOM_BRANDS.find((b) => b.id === 'aeropostale')!
     const chart = buildChart(aero)
-    const graded = chart.find((r) => r.label === '000')!
+    const graded = chart.find((r) => r.label === '000R')!
     const style = aero.styles!.find((s) => s.name === 'Super low-rise regular')!
     expect(graded.frontRiseIn - style.frontRiseIn).toBeGreaterThan(4)
+  })
+})
+
+describe('brands are named the way their shoppers find them', () => {
+  // Confirmed by the wearer 2026-12-21. Getting this wrong means naming a size
+  // that does not exist on the brand's site, which is worse than no answer.
+  it('labels Aeropostale by size and length letter, never by inches', () => {
+    const aero = BOTTOM_BRANDS.find((b) => b.id === 'aeropostale')!
+    expect(aero.sizeLabels).toContain('000R')
+    // A shopper will not find a "22" at Aeropostale.
+    for (const label of aero.sizeLabels) expect(label).toMatch(/^\d+R$/)
+  })
+
+  it('labels PacSun purely by waist inches', () => {
+    const pacsun = BOTTOM_BRANDS.find((b) => b.id === 'pacsun')!
+    expect(pacsun.sizeLabels).toContain('22')
+    for (const label of pacsun.sizeLabels) expect(label).toMatch(/^\d+$/)
   })
 })
