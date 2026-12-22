@@ -18,8 +18,9 @@ import structlog
 from langgraph.types import interrupt
 
 from agent.config import MAX_CLARIFYING_QUESTIONS
-from agent.schemas import ClarifyingQuestion
+from agent.schemas import ClarifyingQuestion, ParsedRequest
 from agent.state import AgentState
+from agent.tools.engine import Measurements
 
 log = structlog.get_logger(__name__)
 
@@ -50,6 +51,34 @@ FIT_INTENT = ClarifyingQuestion(
     options=["fitted", "true to size", "relaxed"],
     why="It changes which of two close sizes is the better pick.",
 )
+
+
+#: Which object owns which field. Asked questions span both: `bandFit` is a
+#: measurement the engine takes, `fabric_stretch` is part of the request. Merging
+#: everything into measurements crashes on the engine's `extra="forbid"`, which
+#: is how this was found.
+MEASUREMENT_FIELDS = frozenset(Measurements.model_fields)
+REQUEST_FIELDS = frozenset(ParsedRequest.model_fields)
+
+
+def _route_answer(state: AgentState, answer: dict) -> dict:
+    """Send each answered field to the object that owns it."""
+    measurement_updates = {k: v for k, v in answer.items() if k in MEASUREMENT_FIELDS}
+    request_updates = {k: v for k, v in answer.items() if k in REQUEST_FIELDS}
+
+    unknown = set(answer) - MEASUREMENT_FIELDS - REQUEST_FIELDS
+    if unknown:
+        # Dropped rather than passed on: an unrecognised key would reach the
+        # engine and be rejected there, several nodes from where it came in.
+        log.warning("ask.unknown_fields", fields=sorted(unknown))
+
+    updates: dict = {}
+    if measurement_updates:
+        updates["measurements"] = {**(state.get("measurements") or {}), **measurement_updates}
+    if request_updates:
+        request = state.get("request") or ParsedRequest()
+        updates["request"] = request.model_copy(update=request_updates)
+    return updates
 
 
 def next_question(state: AgentState) -> ClarifyingQuestion | None:
@@ -121,13 +150,9 @@ async def ask_node(state: AgentState) -> dict:
         }
     )
 
-    # The answer arrives as free text or as a field map. Either is merged into
-    # measurements; the request fields are merged by the caller via the next
-    # parse pass, so nothing here silently rewrites a parsed value.
     updates: dict = {"questions_asked": asked, "pending_question": None}
     if isinstance(answer, dict):
-        merged = {**(state.get("measurements") or {}), **answer}
-        updates["measurements"] = merged
+        updates.update(_route_answer(state, answer))
         log.info("ask.answered", fields=sorted(answer.keys()))
     elif isinstance(answer, str) and answer.strip():
         updates["messages"] = [{"role": "user", "content": answer}]

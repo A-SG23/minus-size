@@ -80,6 +80,19 @@ async def engine_node(state: AgentState) -> dict:
     if not measurements:
         return {"engine_error": "no measurements", "ranked_sizes": []}
 
+    # A brand we cannot match must not be answered from everyone else's charts.
+    # Calling the engine with brandId=None ranks every brand it knows, which
+    # looks like a ranking for the brand that was asked about and is not one.
+    # The PRD's risk table names guessing from a similar brand as the first
+    # failure to avoid, and this is exactly how it would happen.
+    if request and request.unknown_brand:
+        log.info("engine.skipped_unknown_brand", brand_name=request.brand_name)
+        return {
+            "engine_error": f"no size chart for {request.brand_name or 'that brand'}",
+            "ranked_sizes": [],
+            "engine_result": None,
+        }
+
     brand_id = request.brand_id if request else None
     category = request.category if request else None
 

@@ -18,12 +18,28 @@ from typing import AsyncIterator
 
 import structlog
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from psycopg import AsyncConnection
 from psycopg_pool import AsyncConnectionPool
 
 from agent.config import get_settings
 
 log = structlog.get_logger(__name__)
+
+#: Our own Pydantic models that get written into a checkpoint. LangGraph warns
+#: when it deserializes a type it was not told about and will refuse outright in
+#: a later version, so they are declared rather than left to a fallback.
+ALLOWED_MSGPACK_MODULES: tuple[tuple[str, str], ...] = (
+    ("agent.schemas", "ParsedRequest"),
+    ("agent.schemas", "Recommendation"),
+    ("agent.schemas", "Source"),
+    ("agent.schemas", "ClarifyingQuestion"),
+)
+
+
+def serde() -> JsonPlusSerializer:
+    """The serializer every checkpointer in this project is built with."""
+    return JsonPlusSerializer(allowed_msgpack_modules=ALLOWED_MSGPACK_MODULES)
 
 
 def connection_kwargs() -> dict:
@@ -61,7 +77,7 @@ async def checkpointer_pool() -> AsyncIterator[AsyncPostgresSaver]:
         kwargs=connection_kwargs(),
     ) as pool:
         await pool.open(wait=True)
-        saver = AsyncPostgresSaver(pool)  # type: ignore[arg-type]
+        saver = AsyncPostgresSaver(pool, serde=serde())  # type: ignore[arg-type]
         log.info("checkpointer.ready", mode=settings.connection_mode)
         yield saver
 
@@ -73,7 +89,7 @@ async def single_connection_checkpointer() -> AsyncIterator[AsyncPostgresSaver]:
     async with await AsyncConnection.connect(
         settings.database_url.get_secret_value(), **connection_kwargs()
     ) as conn:
-        yield AsyncPostgresSaver(conn)  # type: ignore[arg-type]
+        yield AsyncPostgresSaver(conn, serde=serde())  # type: ignore[arg-type]
 
 
 async def ensure_tables() -> None:

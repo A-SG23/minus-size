@@ -71,7 +71,11 @@ async def main() -> int:
     from langgraph.checkpoint.memory import InMemorySaver
     from langgraph.types import Command
 
-    graph = await compile_graph(InMemorySaver())
+    from agent.checkpointer import serde
+
+    # The same serializer the Postgres checkpointer uses, so this script
+    # exercises the real round-trip rather than an easier one.
+    graph = await compile_graph(InMemorySaver(serde=serde()))
     config = {"configurable": {"thread_id": "smoke-1"}}
 
     state = new_state("smoke-1")

@@ -367,3 +367,94 @@ def test_the_bra_pair_is_asked_even_with_one_ranked_size() -> None:
     question = next_question(s)
     assert question is not None
     assert set(question.fields) == {"bandFit", "breastFootprint"}
+
+
+# -- an unknown brand is never answered from other brands' charts -----------
+
+
+def test_an_unknown_brand_produces_no_ranking() -> None:
+    """The first failure the PRD's risk table names.
+
+    Found live: "thinking about Revice jeans" parsed to unknown_brand=True with
+    brand_id=None, and the engine was then called with no brand filter, which
+    ranks every brand it knows. That reads as a ranking for Revice and is not
+    one. With nothing to choose from, the agent says so instead.
+    """
+    import asyncio
+
+    from agent.nodes.engine import engine_node
+
+    s = state(
+        request=ParsedRequest(brand_name="Revice", category="bottoms", unknown_brand=True),
+        measurements={
+            "heightIn": 64.5,
+            "underbustIn": 28,
+            "bustIn": 30,
+            "waistIn": 22,
+            "hipIn": 30,
+            "inseamIn": 31,
+        },
+    )
+    result = asyncio.run(engine_node(s))
+    assert result["ranked_sizes"] == []
+    assert "Revice" in result["engine_error"]
+
+
+def test_no_ranking_means_the_router_goes_straight_to_the_answer() -> None:
+    s = state(engine_error="no size chart for Revice", ranked_sizes=[])
+    assert route_after_engine(s) == "recommend"
+
+
+# -- answers go to whichever object owns the field --------------------------
+
+
+def test_a_request_field_does_not_get_merged_into_measurements() -> None:
+    """Found by a crash. `fabric_stretch` is part of the request, not a
+    measurement, and Measurements forbids extra fields — so merging every
+    answer into measurements blew up inside the engine node, one hop from where
+    the answer came in.
+    """
+    from agent.nodes.ask import _route_answer
+
+    routed = _route_answer(state(), {"fabric_stretch": "some"})
+    assert "measurements" not in routed
+    assert routed["request"].fabric_stretch == "some"
+
+
+def test_a_measurement_answer_merges_into_measurements() -> None:
+    from agent.nodes.ask import _route_answer
+
+    routed = _route_answer(state(measurements={"waistIn": 22}), {"bandFit": "relaxed"})
+    assert routed["measurements"] == {"waistIn": 22, "bandFit": "relaxed"}
+
+
+def test_one_answer_can_fill_both_objects() -> None:
+    """The bra question spans both: bandFit is a measurement, and a fit intent
+    answered alongside it is part of the request."""
+    from agent.nodes.ask import _route_answer
+
+    routed = _route_answer(state(), {"bandFit": "relaxed", "fit_intent": "fitted"})
+    assert routed["measurements"]["bandFit"] == "relaxed"
+    assert routed["request"].fit_intent == "fitted"
+
+
+def test_an_unrecognised_answer_field_is_dropped_not_forwarded() -> None:
+    from agent.nodes.ask import _route_answer
+
+    assert _route_answer(state(), {"nonsense": 1}) == {}
+
+
+# -- checkpoint round-trip --------------------------------------------------
+
+
+def test_state_models_survive_a_checkpoint_round_trip() -> None:
+    """LangGraph warns on deserializing a type it was not told about, and will
+    refuse in a later version. These are the types the graph actually stores."""
+    from agent.checkpointer import serde
+
+    serializer = serde()
+    original = ParsedRequest(brand_id="artclass", category="bra", fabric_stretch="some")
+    restored = serializer.loads_typed(serializer.dumps_typed(original))
+    assert isinstance(restored, ParsedRequest)
+    assert restored.brand_id == "artclass"
+    assert restored.fabric_stretch == "some"
