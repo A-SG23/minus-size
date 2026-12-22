@@ -94,7 +94,7 @@ calculation. Measuring waist-to-floor removes it from the chain entirely.
 | CUUP | 30–38 | A–G | sourced (fit only) | runs slim in band, size up one |
 | art class (Target) | — | — + **S/M/L footprint** | sourced (three-axis sizing only) | verified fit record: 32A Medium, perfect |
 | Hanes balconette | — | — | sourced (fit only) | verified fit record: 32A, perfect |
-| Little Women, Negative, Panache/Cleo, Natori, Wacoal, SKIMS | — | — | **estimated** | ranges not confirmed |
+| Little Women, Negative, Natori, Wacoal, SKIMS | — | — | **estimated** | ranges not confirmed |
 
 ### The footprint problem, worked
 

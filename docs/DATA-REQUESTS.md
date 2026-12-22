@@ -101,7 +101,7 @@ range is usually one click away in a size guide or a product filter.
 brand | smallest band | largest band | smallest cup | largest cup | separate footprint sizing? (y/n)
 ```
 
-Needed for: Little Women, Negative Underwear, Panache/Cleo, Natori, Wacoal,
+Needed for: Little Women, Negative Underwear, Natori, Wacoal,
 SKIMS. Also worth confirming **art class's** band range, since only its A-only
 cup range and S/M/L tiers are currently confirmed.
 

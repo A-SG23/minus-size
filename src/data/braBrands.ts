@@ -15,6 +15,11 @@ import type { BraBrand } from '../engine/types'
  * published or widely-reported directional statement; the rest are zeroed
  * rather than guessed, because a wrong offset is worse than no offset.
  */
+// Panache / Cleo was removed on 2026-12-21. Its range starts at a C cup and runs
+// to a K; minus. is for a B cup and under, and the brand's own entry conceded it
+// was "outside the frame criteria used here". Carrying a brand that cannot dress
+// the user makes the catalogue look bigger and the recommendations worse.
+
 export const BRA_BRANDS: BraBrand[] = [
   {
     id: 'halobliss',
@@ -274,24 +279,6 @@ export const BRA_BRANDS: BraBrand[] = [
     confidence: 'estimated',
     sourceNote: 'Range and fit characteristics not confirmed.',
     source: 'https://negativeunderwear.com',
-  },
-  {
-    id: 'panache',
-    name: 'Panache / Cleo',
-    url: 'https://www.panache-lingerie.com',
-    bandRange: [28, 40],
-    cupRange: [3, 11],
-    bandRunsIn: 0,
-    cupRunsSteps: 0,
-    wireWidth: 'narrow',
-    goreHeight: 'high',
-    suitsShapes: ['full-on-bottom', 'average'],
-    notes: ['UK sizing. The Cleo sub-line is drafted for narrow roots on small bands.'],
-    petiteRelevance:
-      'Relevant to a petite rib cage with a cup above B — the combination mainstream US ranges do not grade. Outside the frame criteria used here.',
-    confidence: 'estimated',
-    sourceNote: 'Range not confirmed. UK cup letters do not map one-to-one onto US above DD, which this model does not yet handle.',
-    source: 'https://www.panache-lingerie.com',
   },
   {
     id: 'natori',
