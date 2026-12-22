@@ -142,6 +142,9 @@ def load_chunks(only: str | None = None) -> list[Chunk]:
 
     chunks: list[Chunk] = []
     for path in sorted(NOTES_DIR.glob("*.md")):
+        # README.md documents the format; it is not a note.
+        if path.name.upper() == "README.MD":
+            continue
         meta, body = parse_front_matter(path.read_text(encoding="utf-8"), path)
         brand_id = meta.get("brand_id") or None
         if only and brand_id != only:
