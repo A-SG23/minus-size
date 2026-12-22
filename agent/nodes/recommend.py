@@ -17,7 +17,7 @@ import structlog
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_google_genai import ChatGoogleGenerativeAI
 
-from agent.config import CHAT_MODEL, get_settings
+from agent.config import get_settings
 from agent.prompts.persona import PERSONA
 from agent.prompts.recommend import (
     NO_NOTES,
@@ -33,13 +33,18 @@ log = structlog.get_logger(__name__)
 
 def _model() -> ChatGoogleGenerativeAI:
     settings = get_settings()
-    return ChatGoogleGenerativeAI(
-        model=CHAT_MODEL,
-        google_api_key=settings.google_api_key.get_secret_value(),
+    kwargs: dict = {
+        "model": settings.chat_model,
+        "google_api_key": settings.google_api_key.get_secret_value(),
         # Low but not zero: the reasons should read like a person wrote them,
         # while the size choice is constrained by the allow-list anyway.
-        temperature=0.3,
-    )
+        "temperature": 0.3,
+    }
+    # Only sent when set: flash-lite rejects the parameter with a 400 rather
+    # than ignoring it.
+    if settings.chat_thinking_budget is not None:
+        kwargs["thinking_budget"] = settings.chat_thinking_budget
+    return ChatGoogleGenerativeAI(**kwargs)
 
 
 def _options_block(state: AgentState, ranked: list[str]) -> str:

@@ -22,7 +22,18 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 #: Chat, explanation and routing. Labelled Stable. The engine does the maths, so
 #: a flash tier is enough; the model only picks among engine-ranked sizes.
-CHAT_MODEL = "gemini-3.8-flash"
+#:
+#: Measured on the recommend hop on 2026-12-21, same prompt and context:
+#:
+#:     gemini-3.8-flash, default thinking     264.9s   22 / medium / 3 reasons
+#:     gemini-3.8-flash, thinking_budget=0     45.3s   22 / medium / 3 reasons
+#:     gemini-3.5-flash-lite                    6.4s   22 / medium / 2 reasons
+#:
+#: Same size and same confidence at a fortieth of the latency, so flash-lite is
+#: the default. The size is the engine's to choose and the allow-list enforces
+#: it; what a bigger model buys here is phrasing, and 4 minutes is not a price
+#: worth paying for phrasing. Override with CHAT_MODEL to compare.
+DEFAULT_CHAT_MODEL = "gemini-3.5-flash-lite"
 
 #: Request parsing (R1). The PRD asks for a cheaper model on this hop.
 PARSE_MODEL = "gemini-3.5-flash-lite"
@@ -58,6 +69,16 @@ class Settings(BaseSettings):
 
     # -- Google ------------------------------------------------------------
     google_api_key: SecretStr = Field(..., alias="GOOGLE_API_KEY")
+
+    #: Overridable so a slower, wordier model can be compared against the
+    #: default without an edit. The engine picks the size either way.
+    chat_model: str = Field(DEFAULT_CHAT_MODEL, alias="CHAT_MODEL")
+
+    #: Thinking tokens for the chat model. 0 disables extended thinking, which
+    #: on gemini-3.8-flash cut the recommend hop from 265s to 45s with an
+    #: identical answer. None leaves the model's own default alone, which is
+    #: required for flash-lite: it rejects the parameter outright with a 400.
+    chat_thinking_budget: int | None = Field(None, alias="CHAT_THINKING_BUDGET")
 
     # -- Supabase ----------------------------------------------------------
     supabase_url: str = Field(..., alias="SUPABASE_URL")
