@@ -16,8 +16,9 @@ from contextlib import asynccontextmanager
 from typing import Any, AsyncIterator
 
 import structlog
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from agent.checkpointer import checkpointer_pool, ensure_tables
 from agent.config import get_settings
@@ -85,6 +86,31 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+
+@app.middleware("http")
+async def catch_unhandled(request: Request, call_next: Any) -> Response:
+    """Turn an unhandled exception into a response, inside the CORS layer.
+
+    Starlette generates its own 500 above all user middleware, so a crash
+    produces a response with no Access-Control-Allow-Origin header. The browser
+    then refuses to read it and `fetch` rejects with a bare network error —
+    which the client cannot tell apart from the service being down. That cost a
+    real debugging detour: a dead pooled connection presented in the UI as
+    "could not reach the service", while the service was up and logging the
+    traceback.
+
+    Returning the 500 from here keeps it inside CORSMiddleware, so the browser
+    can read the status and say what actually happened.
+    """
+    try:
+        return await call_next(request)
+    except Exception:
+        log.exception("request.unhandled", path=request.url.path)
+        return JSONResponse({"detail": "the service hit an unexpected error"}, status_code=500)
+
+
+# Added last, so it is the outermost layer and every response — the 500 above
+# included — leaves with its headers.
 app.add_middleware(
     CORSMiddleware,
     # Never "*": a wildcard here would let any page read a body-measurement

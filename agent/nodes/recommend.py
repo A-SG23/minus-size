@@ -20,6 +20,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from agent.config import get_settings
 from agent.prompts.persona import PERSONA
 from agent.prompts.recommend import (
+    BODY_HEADER,
     NO_NOTES,
     NOTES_HEADER,
     OPTIONS_HEADER,
@@ -45,6 +46,34 @@ def _model() -> ChatGoogleGenerativeAI:
     if settings.chat_thinking_budget is not None:
         kwargs["thinking_budget"] = settings.chat_thinking_budget
     return ChatGoogleGenerativeAI(**kwargs)
+
+
+#: Measurement key -> what a person calls it. Anything not listed is left out
+#: rather than shown under its camelCase name: an unexplained figure in a reason
+#: is worse than one fewer reason.
+BODY_LABELS: dict[str, str] = {
+    "waistIn": "waist",
+    "hipIn": "hip",
+    "underbustIn": "rib cage",
+    "bustIn": "bust",
+    "inseamIn": "inseam",
+    "heightIn": "height",
+}
+
+
+def _body_block(state: AgentState) -> str:
+    """The shopper's own measurements, so "your waist" has a number behind it.
+
+    Without this the only waist in the context is the garment's, and the model
+    reaches for it — which is how an answer came to tell a 22" waist it was 23".
+    """
+    measurements = state.get("measurements") or {}
+    parts = [
+        f'{name} {measurements[key]}"'
+        for key, name in BODY_LABELS.items()
+        if isinstance(measurements.get(key), (int, float))
+    ]
+    return ", ".join(parts)
 
 
 def _options_block(state: AgentState, ranked: list[str]) -> str:
@@ -169,6 +198,7 @@ async def recommend_node(state: AgentState) -> dict:
         f"Brand: {request.brand_name or request.brand_id}" if request else "",
         f"Item: {request.item_name}" if request and request.item_name else "",
         f"Fit they want: {request.fit_intent}" if request and request.fit_intent else "",
+        f"{BODY_HEADER}\n{_body_block(state)}" if _body_block(state) else "",
         f"{OPTIONS_HEADER}\n{_options_block(state, ranked)}",
         f"{NOTES_HEADER}\n{notes_block}" if notes else NO_NOTES,
     ]

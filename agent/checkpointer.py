@@ -75,6 +75,14 @@ async def checkpointer_pool() -> AsyncIterator[AsyncPostgresSaver]:
         max_size=10,
         open=False,
         kwargs=connection_kwargs(),
+        # Supabase's pooler closes a connection it has seen sit idle, and the
+        # pool has no way to know. Without this the first request after a quiet
+        # spell gets a dead socket and fails with "server closed the connection
+        # unexpectedly" — which looks like a database outage and is really just
+        # a stale handle. `check` pings before handing one out and replaces it
+        # if it has gone; `max_idle` retires it first in the ordinary case.
+        check=AsyncConnectionPool.check_connection,
+        max_idle=120.0,
     ) as pool:
         await pool.open(wait=True)
         saver = AsyncPostgresSaver(pool, serde=serde())  # type: ignore[arg-type]

@@ -4,6 +4,7 @@ import BraPanel from './components/BraPanel'
 import Landing from './components/Landing'
 import Lookbook from './components/Lookbook'
 import MeasurementForm, { PRESETS } from './components/MeasurementForm'
+import MissMinusPanel from './components/MissMinusPanel'
 import ProportionPanel from './components/ProportionPanel'
 import SiteHeader, { NAV } from './components/SiteHeader'
 import type { Route } from './components/SiteHeader'
@@ -43,14 +44,19 @@ function writeHash(route: Route): void {
 }
 
 const PAGE_TITLE: Record<Exclude<Route, 'home'>, string> = {
+  ask: 'Ask Miss Minus',
   proportions: 'Proportion Profile',
   bras: 'Bras',
   bottoms: 'Bottoms',
   lookbook: 'Lookbook',
 }
 
-/** Pages driven by the wearer's measurements, and so shown with the form. */
-const MEASURED: Route[] = ['proportions', 'bras', 'bottoms']
+/** Pages driven by the wearer's measurements, and so shown with the form.
+ *
+ * `ask` belongs here for the same reason as the rest: the agent is sent these
+ * exact numbers, so the form beside it is the one place to check what it was
+ * asked about before trusting what it answered. */
+const MEASURED: Route[] = ['ask', 'proportions', 'bras', 'bottoms']
 
 export default function App() {
   const [measurements, setMeasurements] = useState<Measurements>(PRESETS[0].m)
@@ -89,6 +95,7 @@ export default function App() {
               </aside>
 
               <div className="content">
+                {route === 'ask' && <MissMinusPanel measurements={measurements} />}
                 {route === 'proportions' && <ProportionPanel profile={profile} assessment={petite} />}
                 {route === 'bras' && <BraPanel result={bras} />}
                 {route === 'bottoms' && <BottomsPanel result={bottoms} />}

@@ -1,6 +1,7 @@
-export type Route = 'home' | 'proportions' | 'bras' | 'bottoms' | 'lookbook'
+export type Route = 'home' | 'ask' | 'proportions' | 'bras' | 'bottoms' | 'lookbook'
 
 export const NAV: { id: Exclude<Route, 'home'>; label: string }[] = [
+  { id: 'ask', label: 'Ask Miss Minus' },
   { id: 'proportions', label: 'Proportion Profile' },
   { id: 'bras', label: 'Bras' },
   { id: 'bottoms', label: 'Bottoms' },

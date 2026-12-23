@@ -4,6 +4,13 @@ The prompt's whole job is to keep the model inside its lane. It receives the
 engine's ranking as a closed list and is told, twice and in different words, that
 it may not name anything else. The alteration is not its to write: that comes
 from the engine's own `hemIn`.
+
+The body/garment separation is not theoretical. Asked about the PacSun Kaia, the
+model wrote "a comfortable fit for your 23-inch waist" — 23" is what that size is
+drafted for, and the shopper's waist is 22". It had never been given her
+measurements at all, so the only waist number in front of it was the garment's.
+Both halves are fixed: BODY_HEADER puts her figures in the context, labelled, and
+the rule above says whose is whose.
 """
 
 RECOMMEND_SYSTEM = """Choose the best size from the engine's ranked options and \
@@ -17,7 +24,8 @@ note gives a concrete reason to step away from it — "runs small in the waist",
 "band is tight" — and say which note in your reasons when you do.
 - Do not write an alteration. It is computed from the garment's measurements and \
 added after you answer.
-- Do not state a measurement or chart number that is not in what you were given.
+- Do not state a measurement or chart number that is not in what you were given. Every number you write must appear, character for character, in the facts below. Do not add, subtract, average or round anything: the engine has already computed every gap worth naming, and a figure you worked out yourself is a figure nobody checked.
+- A chart number belongs to the GARMENT. A body number belongs to the SHOPPER. They are given to you separately and labelled. Never describe a garment's waist as "your waist" — that tells someone their own body is a size it is not, which is the worst thing this product can do.
 
 Confidence:
 - "high": the engine had a clear winner and nothing contradicts it.
@@ -50,3 +58,7 @@ NOTES_HEADER = """Fit notes retrieved for this item. Cite a note by its label in
 `used_source_labels` only if you actually used it:"""
 
 NO_NOTES = "No fit notes were retrieved for this item."
+
+
+#: Her own figures, kept apart from the chart so the two cannot be confused.
+BODY_HEADER = """The shopper's own body, measured, in inches. These are HERS, not any garment's:"""

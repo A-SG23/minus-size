@@ -1788,3 +1788,407 @@ button.large {
 .fit-critical .fit-icon {
   color: var(--critical);
 }
+
+/* --------------------------------------------------------- Ask Miss Minus */
+
+/*
+ * The conversational page. It reuses .panel, .hero, .confidence, .chart-table,
+ * .reasons, .note and .hint, so only what is genuinely new lives here.
+ *
+ * The one deliberate addition is a primary button: the rest of the site is read
+ * rather than submitted, so nothing needed one until now. It is scoped under
+ * .ask-panel so no existing control changes shape.
+ */
+
+.ask-panel button[type='submit'],
+.ask-panel .feedback-button {
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--page);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  padding: 8px 18px;
+  cursor: pointer;
+}
+
+.ask-panel button[type='submit'] {
+  background: var(--ink);
+  color: var(--surface);
+  border-color: var(--ink);
+  font-weight: 550;
+}
+
+.ask-panel button[type='submit']:disabled {
+  background: var(--surface-2);
+  color: var(--ink-muted);
+  border-color: var(--line-strong);
+  cursor: not-allowed;
+}
+
+.ask-form {
+  display: grid;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+}
+
+.ask-form label {
+  font-size: 14px;
+}
+
+.ask-form textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: var(--page);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.ask-form textarea:focus-visible,
+.ask-question input:focus-visible,
+.fit-feedback input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.ask-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ask-examples .brand-chip {
+  font-size: 12.5px;
+  padding: 6px 10px;
+}
+
+.ask-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+/* The measurement summary sits beside the button, not under it: it is the
+ * thing to read before pressing, not after. */
+.ask-actions .hint {
+  margin: 0;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.ask-working {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 14px;
+  font-style: italic;
+}
+
+/* ------------------------------------------------------ Clarifying question */
+
+.ask-question {
+  display: grid;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+}
+
+.ask-count {
+  margin: 0;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.ask-question h3 {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1.4;
+  margin: 0;
+  max-width: 62ch;
+}
+
+.ask-why {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--ink-muted);
+  max-width: 66ch;
+}
+
+.ask-field {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 7px;
+}
+
+.ask-field legend {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+  padding: 0;
+}
+
+.ask-field input[type='text'] {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: var(--page);
+  color: var(--ink);
+  font: inherit;
+}
+
+.ask-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ask-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--page);
+  padding: 8px 12px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.ask-choice:hover {
+  border-color: var(--accent);
+}
+
+/* Chosen is never colour-alone: the radio stays visible and carries it too. */
+.ask-choice.chosen {
+  border-color: var(--accent);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-weight: 550;
+}
+
+.ask-choice input {
+  accent-color: var(--accent);
+}
+
+/* ------------------------------------------------------------- The answer */
+
+.answer {
+  display: grid;
+  gap: 22px;
+}
+
+.answer h4 {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 400;
+  margin: 0 0 10px;
+}
+
+.answer-plain {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  gap: 8px;
+}
+
+.answer-plain p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+/* Confidence in an *answer*, which is not the same scale as confidence in a
+ * stored number — see the comment in RecommendationCard. */
+.conf-high {
+  border-color: var(--good);
+  color: var(--good);
+}
+
+.conf-medium {
+  border-color: var(--warning);
+  color: var(--ink-2);
+}
+
+.conf-low {
+  border-color: var(--line-strong);
+  color: var(--ink-muted);
+}
+
+.answer-alteration {
+  font-size: 14px;
+}
+
+.answer-alteration .hint {
+  display: inline;
+  margin: 0;
+  font-size: 12.5px;
+}
+
+.answer-chart .note {
+  margin-top: 12px;
+}
+
+.answer-chart .chart-table {
+  max-width: 420px;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.answer-sources ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 7px;
+}
+
+.answer-sources li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 9px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+
+.source-kind {
+  flex: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+
+/* A measured garment is the strongest thing the corpus holds, and a recorded
+ * outcome is the only observation in it. Both earn a mark. */
+.kind-fit_record,
+.kind-fit_note {
+  border-color: var(--frame);
+  color: var(--ink-2);
+}
+
+.answer-stale {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--warning);
+  background: var(--surface-2);
+  border-radius: 0 8px 8px 0;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+
+.answer-error {
+  margin: 0;
+  padding: 12px 14px;
+  border-left: 3px solid var(--critical);
+  background: var(--surface-2);
+  border-radius: 0 8px 8px 0;
+  font-size: 14px;
+  color: var(--ink-2);
+  display: grid;
+  gap: 6px;
+}
+
+.answer-error p {
+  margin: 0;
+}
+
+.answer-error code {
+  font-size: 12.5px;
+  background: var(--page);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.answer-meta {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* --------------------------------------------------------------- Did it fit */
+
+.fit-feedback {
+  display: grid;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+
+.fit-feedback h4 {
+  margin: 0;
+}
+
+.fit-feedback .hint {
+  margin: 0;
+  max-width: 64ch;
+}
+
+.feedback-note {
+  display: grid;
+  gap: 5px;
+  max-width: 420px;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+.feedback-note input {
+  padding: 7px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: var(--page);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+}
+
+.feedback-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ask-panel .feedback-button:hover {
+  border-color: var(--accent);
+}
+
+.ask-panel .feedback-button.chosen {
+  border-color: var(--accent);
+  background: var(--surface-2);
+  font-weight: 550;
+}
+
+.ask-panel .feedback-button:disabled {
+  color: var(--ink-muted);
+  cursor: not-allowed;
+}
+
+.feedback-thanks {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-2);
+  max-width: 64ch;
+}

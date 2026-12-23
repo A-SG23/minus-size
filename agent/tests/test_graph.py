@@ -490,3 +490,46 @@ def test_an_estimated_chart_row_triggers_retrieval() -> None:
     )
     assert retrieval_reason(s) == "chart_estimated"
     assert route_before_recommend(s) == "retrieve"
+
+
+class TestBodyAndGarmentAreKeptApart:
+    """A garment number described as the shopper's body is the worst failure here.
+
+    Found live: asked about the PacSun Kaia, the model answered "a comfortable
+    fit for your 23-inch waist". 23" is what size 22 is drafted for; her waist is
+    22". The model had never been given her measurements, so the only waist in
+    front of it was the garment's.
+    """
+
+    def test_her_measurements_reach_the_model(self):
+        from agent.nodes.recommend import _body_block
+
+        block = _body_block({"measurements": {"waistIn": 22, "hipIn": 30, "underbustIn": 28}})
+
+        assert 'waist 22"' in block
+        assert 'hip 30"' in block
+        assert 'rib cage 28"' in block
+
+    def test_an_unnamed_measurement_is_left_out_rather_than_shown_raw(self):
+        from agent.nodes.recommend import _body_block
+
+        block = _body_block({"measurements": {"waistIn": 22, "armscyeIn": 11.5}})
+
+        # Better one fewer fact than "armscyeIn 11.5" in a reason.
+        assert "armscye" not in block
+        assert 'waist 22"' in block
+
+    def test_no_measurements_means_no_block_at_all(self):
+        from agent.nodes.recommend import _body_block
+
+        assert _body_block({}) == ""
+        assert _body_block({"measurements": {"bandFit": "relaxed"}}) == ""
+
+    def test_the_prompt_says_whose_number_is_whose(self):
+        from agent.prompts.recommend import BODY_HEADER, RECOMMEND_SYSTEM
+
+        assert "HERS" in BODY_HEADER
+        assert "GARMENT" in RECOMMEND_SYSTEM
+        # The arithmetic ban matters as much as the labelling: the same answer
+        # also claimed "2.5 inches more hip drop" from a 33.5" vs 30" gap.
+        assert "subtract" in RECOMMEND_SYSTEM
