@@ -87,7 +87,15 @@ export default function RecommendationCard({
   latencyMs,
   stale,
 }: Props) {
-  const { size, confidence, alteration, reasons, sources, chart_row: chartRow } = recommendation
+  const {
+    size,
+    confidence,
+    alteration,
+    reasons,
+    sources,
+    chart_row: chartRow,
+    size_note: sizeNote,
+  } = recommendation
 
   return (
     <article className="answer">
@@ -117,6 +125,13 @@ export default function RecommendationCard({
           )}
         </div>
       </div>
+
+      {/*
+        * Above the reasons, not among them. She asked about a particular size;
+        * if the answer is about a different one, that is the headline, not a
+        * footnote to it.
+        */}
+      {sizeNote && <p className="answer-size-note">{sizeNote}</p>}
 
       <section>
         <h4>Why</h4>

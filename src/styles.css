@@ -2192,3 +2192,17 @@ button.large {
   color: var(--ink-2);
   max-width: 64ch;
 }
+
+/* She named a size and got a different one. That is the first thing to read,
+ * so it sits between the hero and the reasons and carries its own rule. */
+.answer-size-note {
+  margin: 0;
+  padding: 12px 14px;
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+  border-radius: 0 8px 8px 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink);
+  max-width: 70ch;
+}

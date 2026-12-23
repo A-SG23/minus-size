@@ -40,6 +40,11 @@ export interface Recommendation {
   alteration?: string | null
   reasons: string[]
   sources: Source[]
+  /**
+   * Set when she named a size and it is not the one recommended. Computed by
+   * the service from the brand's own label list, never written by the model.
+   */
+  size_note?: string | null
   /** The engine's own size row. Its shape differs by category. */
   chart_row?: Record<string, unknown> | null
 }

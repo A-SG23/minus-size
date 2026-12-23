@@ -22,6 +22,7 @@ elastane, "high" for knits and ribbed fabric. Null if the material is not stated
 or implied.
 - `fit_intent`: how they want it to sit, if they say — "fitted", "relaxed", \
 "oversized", or "true_to_size". Null if they do not say.
+- `requested_size`: if they name a size — "000L", "size 22", "a 32A" — copy the label exactly as they wrote it, letters and all. Do NOT normalise it, do not drop a length letter, and do not correct what looks like a mistake. Null if they name no size. Getting this wrong means answering a question they did not ask.
 - Pull the item name from a link's slug when a link is all you have."""
 
 BRAND_LIST_HEADER = "Known brand ids (use these exactly, or null):"

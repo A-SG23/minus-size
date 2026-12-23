@@ -533,3 +533,63 @@ class TestBodyAndGarmentAreKeptApart:
         # The arithmetic ban matters as much as the labelling: the same answer
         # also claimed "2.5 inches more hip drop" from a 33.5" vs 30" gap.
         assert "subtract" in RECOMMEND_SYSTEM
+
+
+class TestTheRecommendationAccountsForTheSizeSheNamed:
+    def test_the_brands_own_label_list_is_what_gets_compared(self):
+        from agent.nodes.recommend import _available_labels
+        from agent.schemas import ParsedRequest
+
+        state = {
+            "request": ParsedRequest(brand_id="aeropostale"),
+            "engine_result": {
+                "bottoms": {
+                    "matches": [
+                        {
+                            "brand": {"id": "aeropostale", "sizeLabels": ["000R", "00R", "0R"]},
+                            "size": {"label": "000R"},
+                        }
+                    ]
+                }
+            },
+        }
+
+        assert _available_labels(state, ["000R"]) == ["000R", "00R", "0R"]
+
+    def test_a_bra_match_falls_back_to_the_ranking_rather_than_inventing_labels(self):
+        from agent.nodes.recommend import _available_labels
+        from agent.schemas import ParsedRequest
+
+        # Bra matches carry no sizeLabels. Narrower is fine; made up is not.
+        state = {
+            "request": ParsedRequest(brand_id="artclass"),
+            "engine_result": {
+                "bras": {"matches": [{"brand": {"id": "artclass"}, "size": {"label": "32A"}}]}
+            },
+        }
+
+        assert _available_labels(state, ["32A", "32AA"]) == ["32A", "32AA"]
+
+    def test_the_note_survives_onto_the_recommendation(self):
+        from agent.schemas import Recommendation
+        from agent.sizing import reconcile
+
+        note = reconcile("000L", "000R", ["000R", "00R"])
+        recommendation = Recommendation(
+            size="000R", confidence="medium", reasons=["because"], size_note=note
+        )
+
+        assert recommendation.size_note is not None
+        assert "000L" in recommendation.size_note
+
+    def test_no_named_size_leaves_the_field_empty(self):
+        from agent.schemas import Recommendation
+
+        assert Recommendation(size="000R", confidence="high", reasons=["x"]).size_note is None
+
+    def test_the_parse_prompt_forbids_normalising_the_label(self):
+        from agent.prompts.parse import PARSE_SYSTEM
+
+        # "000L" must not come back as "000" or be corrected to "000R".
+        assert "requested_size" in PARSE_SYSTEM
+        assert "length letter" in PARSE_SYSTEM

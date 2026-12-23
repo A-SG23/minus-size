@@ -27,6 +27,7 @@ from agent.prompts.recommend import (
     RECOMMEND_SYSTEM,
 )
 from agent.schemas import ModelAnswer, Recommendation, Source
+from agent.sizing import reconcile
 from agent.state import AgentState
 
 log = structlog.get_logger(__name__)
@@ -144,6 +145,25 @@ def describe_alteration(hem_in: float | None) -> str | None:
     return f"hem {inches} inch{'es' if rounded != 1 else ''}"
 
 
+def _available_labels(state: AgentState, ranked: list[str]) -> list[str]:
+    """Every label this brand carries, as the engine reports it.
+
+    Bottoms matches carry `brand.sizeLabels`; bra matches do not. Where it is
+    missing the ranked candidates stand in — narrower, but still the engine's
+    list rather than one made up here.
+    """
+    result = state.get("engine_result") or {}
+    request = state.get("request")
+    brand_id = request.brand_id if request else None
+
+    for group in ("bottoms", "bras"):
+        for match in (result.get(group) or {}).get("matches", []):
+            brand = match.get("brand") or {}
+            if brand.get("id") == brand_id and brand.get("sizeLabels"):
+                return [str(label) for label in brand["sizeLabels"]]
+    return ranked
+
+
 def _chart_row(state: AgentState) -> dict | None:
     """The size-chart row behind the pick, for user story 4."""
     result = state.get("engine_result") or {}
@@ -198,6 +218,15 @@ async def recommend_node(state: AgentState) -> dict:
         f"Brand: {request.brand_name or request.brand_id}" if request else "",
         f"Item: {request.item_name}" if request and request.item_name else "",
         f"Fit they want: {request.fit_intent}" if request and request.fit_intent else "",
+        (
+            f"They asked about size {request.requested_size} by name. The "
+            f"difference between that and your pick is explained for them "
+            f"separately, so do NOT narrate the swap in your reasons — give the "
+            f"fit facts. Just never write as though {request.requested_size} is "
+            f"the size you are recommending."
+            if request and request.requested_size
+            else ""
+        ),
         f"{BODY_HEADER}\n{_body_block(state)}" if _body_block(state) else "",
         f"{OPTIONS_HEADER}\n{_options_block(state, ranked)}",
         f"{NOTES_HEADER}\n{notes_block}" if notes else NO_NOTES,
@@ -237,6 +266,14 @@ async def recommend_node(state: AgentState) -> dict:
         reasons=answer.reasons,
         sources=sources,
         chart_row=_chart_row(state),
+        # Guard 4: she named a size, so the answer owes her an account of it.
+        # Computed here rather than asked of the model, because the failure this
+        # fixes was the model quietly swapping 000L for 000R and saying nothing.
+        size_note=reconcile(
+            request.requested_size if request else None,
+            size,
+            _available_labels(state, ranked),
+        ),
     )
 
     log.info(

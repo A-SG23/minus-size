@@ -40,6 +40,10 @@ Good: "Their 000 is a 22.5-inch waist against your 22, so it sits close with no 
 Good: "The rise lands between your waist and hip, which is where a low rise should sit."
 Bad:  "This should fit you well." (no fact)
 Bad:  "Size 000 is the recommended match for your measurements." (restates the answer)
+Bad:  "Caution: drafted for 2 inches more hip drop." (a label copied out of the facts)
+Bad:  "000R is the top ranked match in the available options." (the ranking is not hers to see)
+
+The facts are given to you tagged — "caution:", "their chart:", and so on. Those tags are for you. Strip them and write the sentence.
 
 Never mention the engine, the maths, the system, the ranking, or this process. \
 The shopper asked about jeans, not about how you work. Speak only about their \

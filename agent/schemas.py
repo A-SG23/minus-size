@@ -36,6 +36,12 @@ class ParsedRequest(BaseModel):
     brand_name: str | None = Field(None, description="Brand as the shopper wrote it")
     brand_id: str | None = Field(None, description="Matched id from src/data/*Brands.ts")
     item_name: str | None = Field(None, description="The product, as named by the shopper")
+    #: A size she named herself, verbatim, e.g. "000L". Captured because asking
+    #: "will 000L fit?" is a question about 000L — answering with a different
+    #: label and no comment silently rewrites what she asked.
+    requested_size: str | None = Field(
+        None, description="A size label the shopper named, copied exactly as written"
+    )
     category: Category | None = None
     fabric_stretch: FabricStretch | None = None
     fit_intent: FitIntent | None = Field(None, description="How they want it to sit")
@@ -74,6 +80,11 @@ class Recommendation(BaseModel):
         ..., min_length=1, description="Why this size, in the shopper's terms"
     )
     sources: list[Source] = Field(default_factory=list)
+
+    #: What happened to the size she named, when she named one and it is not the
+    #: one being recommended. Computed in `agent.sizing`, never by the model:
+    #: a rule that fires only when the model remembers it is not a rule.
+    size_note: str | None = None
 
     #: Carried through so the UI can show the chart row behind the pick
     #: (user story 4) without a second call.
