@@ -38,7 +38,7 @@ export default function BlockChart({ profile }: { profile: ProportionProfile }) 
       />
 
       <BlockScatter
-        title="And on girth?"
+        title="Girth"
         xTitle="Waist"
         yTitle="Bust"
         xDomain={[18, 37]}

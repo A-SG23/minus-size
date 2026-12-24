@@ -92,15 +92,15 @@ const ROOTS: { value: RootWidth; label: string }[] = [
 ]
 
 const FOOTPRINTS: { value: NonNullable<Measurements['breastFootprint']>; label: string }[] = [
-  { value: 'small', label: 'Small — cups usually cover easily' },
+  { value: 'small', label: 'Small (cups usually cover easily)' },
   { value: 'medium', label: 'Medium' },
-  { value: 'large', label: 'Large — cups of the right volume still do not cover' },
+  { value: 'large', label: 'Large (cups of the right volume still do not cover)' },
 ]
 
 const BAND_FITS: { value: NonNullable<Measurements['bandFit']>; label: string }[] = [
-  { value: 'snug', label: 'Snug — band at your rib cage measurement' },
-  { value: 'standard', label: 'Standard — about 2" above it' },
-  { value: 'relaxed', label: 'Relaxed — about 4" above it' },
+  { value: 'snug', label: 'Tight (band = ribcage measurement)' },
+  { value: 'standard', label: 'Standard (band = ribcage + 2")' },
+  { value: 'relaxed', label: 'Relaxed (band = ribcage + 4")' },
 ]
 
 const RISES: { value: NonNullable<Measurements['risePreference']>; label: string }[] = [
@@ -113,7 +113,7 @@ const RISES: { value: NonNullable<Measurements['risePreference']>; label: string
 interface FieldProps {
   id: keyof Measurements
   label: string
-  hint: string
+  hint?: string
   value: number | undefined
   optional?: boolean
   unit: 'in' | 'cm'
@@ -147,7 +147,7 @@ function Field({ id, label, hint, value, optional, unit, onChange }: FieldProps)
         />
         <span className="suffix">{unit}</span>
       </div>
-      <p className="hint">{hint}</p>
+      {hint && <p className="hint">{hint}</p>}
     </div>
   )
 }
@@ -190,7 +190,7 @@ export default function MeasurementForm({ value, unit, onUnitChange, onChange }:
 
       <fieldset>
         <legend>Frame</legend>
-        <Field id="heightIn" label="Height" hint="Barefoot." value={value.heightIn} unit={unit} onChange={setNum('heightIn')} />
+        <Field id="heightIn" label="Height" value={value.heightIn} unit={unit} onChange={setNum('heightIn')} />
         <Field
           id="inseamIn"
           label="Inseam"
@@ -202,7 +202,6 @@ export default function MeasurementForm({ value, unit, onUnitChange, onChange }:
         <Field
           id="waistToFloorIn"
           label="Waist to floor"
-          hint="Natural waist to floor, barefoot."
           value={value.waistToFloorIn}
           optional
           unit={unit}
@@ -215,14 +214,14 @@ export default function MeasurementForm({ value, unit, onUnitChange, onChange }:
         <Field
           id="underbustIn"
           label="Underbust"
-          hint="Snug around the rib cage, directly under the bust."
+          hint="Directly under the bust."
           value={value.underbustIn}
           unit={unit}
           onChange={setNum('underbustIn')}
         />
-        <Field id="bustIn" label="Bust" hint="Fullest point, standing, unpadded." value={value.bustIn} unit={unit} onChange={setNum('bustIn')} />
-        <Field id="waistIn" label="Waist" hint="Natural waist — the narrowest point." value={value.waistIn} unit={unit} onChange={setNum('waistIn')} />
-        <Field id="hipIn" label="Hip" hint="Fullest point of the hip and seat." value={value.hipIn} unit={unit} onChange={setNum('hipIn')} />
+        <Field id="bustIn" label="Bust" value={value.bustIn} unit={unit} onChange={setNum('bustIn')} />
+        <Field id="waistIn" label="Waist" hint="Narrowest point of your natural waist." value={value.waistIn} unit={unit} onChange={setNum('waistIn')} />
+        <Field id="hipIn" label="Hip" hint="Fullest point of the seat." value={value.hipIn} unit={unit} onChange={setNum('hipIn')} />
       </fieldset>
 
       <fieldset>
@@ -245,7 +244,7 @@ export default function MeasurementForm({ value, unit, onUnitChange, onChange }:
 
       <fieldset>
         <legend>Shape hints</legend>
-        <p className="hint">Optional, and only used for bra matching. Standard bra-fitting vocabulary.</p>
+        <p className="hint">Used for bra matching!</p>
         <div className="field">
           <label htmlFor="breastShape">Breast shape</label>
           <select
@@ -277,7 +276,7 @@ export default function MeasurementForm({ value, unit, onUnitChange, onChange }:
           </select>
         </div>
         <div className="field">
-          <label htmlFor="breastFootprint">Footprint</label>
+          <label htmlFor="breastFootprint">Footprint (Breast surface area)</label>
           <select
             id="breastFootprint"
             value={value.breastFootprint ?? ''}

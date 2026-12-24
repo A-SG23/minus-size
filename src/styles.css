@@ -2032,21 +2032,21 @@ button.large {
   line-height: 1.55;
 }
 
-/* Confidence in an *answer*, which is not the same scale as confidence in a
- * stored number — see the comment in RecommendationCard. */
-.conf-high {
-  border-color: var(--good);
-  color: var(--good);
+/* The size is the answer, so it sits centred in the card, label above it. */
+.answer-hero {
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  padding: 26px 22px;
 }
 
-.conf-medium {
-  border-color: var(--warning);
-  color: var(--ink-2);
+.answer-hero .hero-figure {
+  justify-items: center;
 }
 
-.conf-low {
-  border-color: var(--line-strong);
-  color: var(--ink-muted);
+.answer-hero .hero-label {
+  margin: 0 0 8px;
 }
 
 .answer-alteration {
@@ -2059,8 +2059,15 @@ button.large {
   font-size: 12.5px;
 }
 
-.answer-chart .note {
-  margin-top: 12px;
+.answer-chart summary {
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 17px;
+  width: fit-content;
+}
+
+.answer-chart[open] summary {
+  margin-bottom: 10px;
 }
 
 .answer-chart .chart-table {

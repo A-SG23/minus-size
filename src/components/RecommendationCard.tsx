@@ -1,5 +1,5 @@
 import FitFeedback from './FitFeedback'
-import type { AnswerConfidence, LengthName, Recommendation } from '../api/missMinus'
+import type { LengthName, Recommendation } from '../api/missMinus'
 
 /*
  * R4 and user story 4: the answer, and the working behind it.
@@ -9,22 +9,11 @@ import type { AnswerConfidence, LengthName, Recommendation } from '../api/missMi
  * looks wrong, it is wrong in `src/engine/*`, not here.
  */
 
-/**
- * The agent's confidence scale is not the engine's.
- *
- * `src/engine/types.ts` grades a stored *number* — verified / sourced /
- * estimated. This grades a whole *answer*, and the two are independent: a
- * verified chart can still produce a low-confidence answer when the row that
- * fits a petite frame is a size the brand stocks but does not publish, which is
- * exactly what PacSun 22 and Aeropostale 000R both are.
+/*
+ * The service still grades every answer low / medium / high, and stores it with
+ * the recommendation. The card does not show it: in use it read "medium" on
+ * nearly every answer, so it said nothing a shopper could act on.
  */
-const ICON: Record<AnswerConfidence, string> = { low: '?', medium: '~', high: '✓' }
-
-const CONFIDENCE_COPY: Record<AnswerConfidence, string> = {
-  low: 'Graded from the sizes either side rather than measured. A starting point — tell us how it fit.',
-  medium: 'Backed by a measured garment or a published row, with something still left to assume.',
-  high: 'Measured, and it agrees with what the engine ranked.',
-}
 
 /** The size row's keys, in the order a person would read them. */
 const ROW_LABEL: Record<string, string> = {
@@ -66,9 +55,11 @@ function ChartRow({ row }: { row: Record<string, unknown> }) {
   const keys = ROW_ORDER.filter((k) => k in row)
   if (keys.length === 0) return null
 
+  // Collapsed under the reasons: there for anyone who wants the chart figures,
+  // out of the way for everyone else.
   return (
-    <section className="answer-chart">
-      <h4>The row this came from</h4>
+    <details className="answer-chart">
+      <summary>The row this came from</summary>
       <table className="chart-table">
         <tbody>
           {keys.map((key) => (
@@ -79,14 +70,7 @@ function ChartRow({ row }: { row: Record<string, unknown> }) {
           ))}
         </tbody>
       </table>
-
-      {row.riseIsGraded === true && (
-        <p className="note">
-          The rise here is graded from the brand&apos;s chart, not measured off this garment. On the
-          two sizes that fit a petite frame that gap has run as wide as four inches.
-        </p>
-      )}
-    </section>
+    </details>
   )
 }
 
@@ -105,7 +89,6 @@ export default function RecommendationCard({
 }: Props) {
   const {
     size,
-    confidence,
     alteration,
     reasons,
     sources,
@@ -126,26 +109,19 @@ export default function RecommendationCard({
         </p>
       )}
 
-      <div className="hero">
+      <div className="hero answer-hero">
         <div className="hero-figure">
+          <span className="hero-label">Miss Minus says</span>
           <span className="hero-value">{size}</span>
           {styleName && <span className="hero-style">{styleName}</span>}
           {length && <span className="hero-length">{length}</span>}
-          <span className="hero-label">Miss Minus says</span>
         </div>
-        <div className="hero-body">
-          <span className={`confidence conf-${confidence}`} title={CONFIDENCE_COPY[confidence]}>
-            <span aria-hidden="true">{ICON[confidence]}</span>
-            {confidence} confidence
-          </span>
-          <p className="hero-sub">{CONFIDENCE_COPY[confidence]}</p>
-          {alteration && (
-            <p className="answer-alteration">
-              <strong>Then alter it:</strong> {alteration}.{' '}
-              <span className="hint">The engine&apos;s number, not the model&apos;s.</span>
-            </p>
-          )}
-        </div>
+        {alteration && (
+          <p className="answer-alteration">
+            <strong>Then alter it:</strong> {alteration}.{' '}
+            <span className="hint">The engine&apos;s number, not the model&apos;s.</span>
+          </p>
+        )}
       </div>
 
       {/*

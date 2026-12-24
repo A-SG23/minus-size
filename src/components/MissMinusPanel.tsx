@@ -32,6 +32,12 @@ const EXAMPLES = [
 
 type Phase = 'idle' | 'working' | 'waking' | 'question' | 'answered' | 'said' | 'error'
 
+/**
+ * A warm answer on the hosted service takes 9 to 13 seconds, and waking it adds
+ * about a minute. Twenty seconds clears the first and still catches the second.
+ */
+const SLOW_AFTER_MS = 20_000
+
 interface Conversation {
   threadId: string
   /** The measurements the question was asked with, so a later edit shows as stale. */
@@ -82,6 +88,17 @@ export default function MissMinusPanel({ measurements }: { measurements: Measure
   }, [])
 
   const busy = phase === 'working' || phase === 'waking'
+
+  // A hosted service that has been asleep does not always fail the first
+  // question: Render can hold it open while the service starts, so it just
+  // looks slow. Past SLOW_AFTER_MS, say why.
+  const [slow, setSlow] = useState(false)
+  useEffect(() => {
+    setSlow(false)
+    if (phase !== 'working' || isLocalAgent()) return
+    const timer = setTimeout(() => setSlow(true), SLOW_AFTER_MS)
+    return () => clearTimeout(timer)
+  }, [phase])
 
   const measurementKey = JSON.stringify(measurements)
   const stale = convo.askedWith !== '' && convo.askedWith !== measurementKey
@@ -195,7 +212,9 @@ export default function MissMinusPanel({ measurements }: { measurements: Measure
 
       {phase === 'working' && (
         <p className="ask-working" aria-live="polite">
-          Reading the brand&apos;s chart, then the fit notes…
+          {slow
+            ? "Taking a little longer than usual. Miss Minus naps after 15 quiet minutes and takes about a minute to wake up, so your answer is on its way."
+            : "Reading the brand's chart, then the fit notes…"}
         </p>
       )}
 

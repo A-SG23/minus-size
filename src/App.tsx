@@ -107,8 +107,8 @@ export default function App() {
 
           <footer className="site-footer">
             <p>
-              A prototype. Real women&apos;s sizing data continues to be collected. Made for real people, powered by
-              real people. Figures are for adults, 18 and over.
+              Real women&apos;s sizing data continues to be collected. Made for real people :) Figures are for
+              adults 18 and over.
             </p>
           </footer>
         </main>
