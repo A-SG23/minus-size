@@ -240,3 +240,39 @@ class TestAReasonCarriesNoCopiedLabel:
 
         text = "Their chart gives a 22.5-inch waist, so treat the gap caution lightly."
         assert _clean_reason(text) == text
+
+
+class TestAReasonIsNotSaidTwice:
+    def test_a_restatement_with_no_new_figure_is_dropped(self):
+        from agent.nodes.recommend import _drop_repeats
+
+        reasons = [
+            'Their 32AA is drafted for a 32" bust, 2.0" fuller than your 30" bust.',
+            'Your rib cage is 28" and their band stretches to a 28" underbust.',
+            'Their closest size is drafted for a 32" bust, 2.0" fuller than yours.',
+        ]
+        assert _drop_repeats(reasons) == reasons[:2]
+
+    def test_a_reason_with_a_new_figure_stays(self):
+        from agent.nodes.recommend import _drop_repeats
+
+        reasons = [
+            "Their chart gives a 22.5-inch waist against your 22-inch waist.",
+            "Their chart gives a 32.5-inch hip against your 30-inch hip.",
+        ]
+        assert _drop_repeats(reasons) == reasons
+
+    def test_reasons_that_share_a_figure_but_say_different_things_stay(self):
+        from agent.nodes.recommend import _drop_repeats
+
+        reasons = [
+            "The 31-inch regular inseam matches your 31-inch inseam outright.",
+            "Sold in a 31-inch short too.",
+        ]
+        assert _drop_repeats(reasons) == reasons
+
+    def test_a_reason_without_figures_is_never_dropped(self):
+        from agent.nodes.recommend import _drop_repeats
+
+        reasons = ["Fits a shallow breast.", "Fits a shallow breast well."]
+        assert _drop_repeats(reasons) == reasons

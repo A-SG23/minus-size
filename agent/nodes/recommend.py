@@ -186,6 +186,35 @@ def _clean_reason(reason: str) -> str:
     return stripped[:1].upper() + stripped[1:] if stripped else reason.strip()
 
 
+_NUMBER = re.compile(r"\d+(?:\.\d+)?")
+_WORD = re.compile(r"[a-z0-9.]+")
+
+
+def _drop_repeats(reasons: list[str]) -> list[str]:
+    """Drop a reason that only restates an earlier one.
+
+    Found live, three runs running: an Auden answer gave "Their 32AA is drafted
+    for a 32" bust, 2.0" fuller than your 30" bust" and then "Their closest size
+    is drafted for a 32" bust, 2.0" fuller than yours". Conservative on purpose:
+    a later reason goes only if every figure in it is already in an earlier one
+    and most of its words are too, so a reason with a new number always stays.
+    """
+    kept: list[str] = []
+    for reason in reasons:
+        numbers = set(_NUMBER.findall(reason))
+        words = set(_WORD.findall(reason.lower()))
+        repeat = False
+        for earlier in kept:
+            earlier_words = set(_WORD.findall(earlier.lower()))
+            overlap = len(words & earlier_words) / max(1, len(words | earlier_words))
+            if numbers and numbers <= set(_NUMBER.findall(earlier)) and overlap >= 0.5:
+                repeat = True
+                break
+        if not repeat:
+            kept.append(reason)
+    return kept
+
+
 def _join_notes(*notes: str | None) -> str | None:
     present = [note for note in notes if note]
     return " ".join(present) if present else None
@@ -328,7 +357,7 @@ async def recommend_node(state: AgentState) -> dict:
         confidence=answer.confidence,
         # Guard 2: the alteration is the engine's number, not the model's.
         alteration=describe_alteration(state.get("hem_in")),
-        reasons=[_clean_reason(reason) for reason in answer.reasons],
+        reasons=_drop_repeats([_clean_reason(reason) for reason in answer.reasons]),
         sources=sources,
         chart_row=_chart_row(state),
         # Guard 4: she named a size, so the answer owes her an account of it.
