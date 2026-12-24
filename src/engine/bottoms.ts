@@ -86,6 +86,46 @@ function judgeRise(
   return { riseClass: best, excess: frontRiseIn - targets[best], sits: RISE_SITS[best] }
 }
 
+/**
+ * A style's front rise at a given size.
+ *
+ * Ungraded unless the style says where its rise was measured and how it
+ * grades; then each size step above that one adds `perSizeIn`.
+ */
+export function styleRiseAt(brand: BottomBrand, style: GarmentStyle, label: string): number {
+  if (!style.riseGrade) return style.frontRiseIn
+  const from = brand.sizeLabels.indexOf(style.riseGrade.fromLabel)
+  if (from < 0) {
+    throw new Error(`${brand.id} / ${style.name}: riseGrade.fromLabel ${style.riseGrade.fromLabel} is not in sizeLabels`)
+  }
+  const at = brand.sizeLabels.indexOf(label)
+  if (at < 0) throw new Error(`${brand.id}: size ${label} is not in sizeLabels`)
+  return style.frontRiseIn + (at - from) * style.riseGrade.perSizeIn
+}
+
+/**
+ * How much of your waist-to-hip drop still lies between this waistband and
+ * your hip, 0 to 1.
+ *
+ * The gap rule compares the chart's waist-to-hip drop with yours, and that is
+ * the right comparison only for a band at the natural waist. A lower band sits
+ * where the body is already wider than the waist, so less of the drop lies
+ * below it, and a chart drafted for a curvier drop has less room to gap.
+ *
+ * Verified fit records broke the unscaled rule. Aeropostale's 000 is charted
+ * with 2" more drop than its wearer has, yet its 6" super low rise shows no gap
+ * at all. PacSun's 22 is charted with 2.5" more, and the 7" Kaia fits her well,
+ * because a low-rise band rests at the high hip.
+ *
+ * Linear between your two rise targets: 1 at a true high rise and above, 0 at
+ * the low-rise line and below, where the band sits at the hip.
+ */
+export function bandDropFraction(frontRiseIn: number, profile: ProportionProfile): number {
+  const { high, low } = riseTargets(profile)
+  if (high <= low) return 1
+  return Math.min(1, Math.max(0, (frontRiseIn - low) / (high - low)))
+}
+
 function pickSize(profile: ProportionProfile, brand: BottomBrand, chart: SizeRow[]): SizeRow {
   const { waistIn, hipIn } = profile.measurements
   // Weight the hip harder than the waist: a waistband can be taken in, a hip
@@ -154,12 +194,14 @@ function scoreBrand(
 
   // A style's own measured rise beats the brand-level average, which describes
   // no actual garment.
-  const frontRiseIn = style ? style.frontRiseIn : size.frontRiseIn
+  const frontRiseIn = style ? styleRiseAt(brand, style, size.label) : size.frontRiseIn
   const { riseClass, excess: riseExcessIn, sits: riseSits } = judgeRise(frontRiseIn, profile)
 
   const userDrop = profile.hipDropIn
   const brandDrop = size.hipIn - size.waistIn
-  const waistGapIn = brandDrop - userDrop
+  const dropMismatchIn = brandDrop - userDrop
+  const bandDrop = bandDropFraction(frontRiseIn, profile)
+  const waistGapIn = dropMismatchIn * bandDrop
 
   const targetInseam = profile.measurements.inseamIn
   const inseamOptions = style ? style.inseamOptions : brand.inseamOptions
@@ -223,12 +265,28 @@ function scoreBrand(
     )
   }
 
+  // Said in terms of where the band sits, because the chart's drop and the
+  // gap it predicts are different numbers once the band is below the waist.
+  const drop = `${Math.abs(dropMismatchIn).toFixed(1)}" ${dropMismatchIn > 0 ? 'more' : 'less'} hip drop than you have`
+  const bandAt = bandDrop === 0 ? 'at your hip' : 'below your waist'
   if (Math.abs(waistGapIn) <= 0.75) {
-    reasons.push('Their waist-to-hip grade matches your hip drop, so the waistband should close where the hip fits')
+    if (Math.abs(dropMismatchIn) > 0.75) {
+      reasons.push(
+        `Drafted for ${drop}, but at a ${frontRiseIn.toFixed(1)}" rise the waistband sits ${bandAt}, past where that difference shows, so it should close where the hip fits`,
+      )
+    } else {
+      reasons.push('Their waist-to-hip grade matches your hip drop, so the waistband should close where the hip fits')
+    }
+  } else if (bandDrop < 1) {
+    cautions.push(
+      waistGapIn > 0
+        ? `Drafted for ${drop}. At a ${frontRiseIn.toFixed(1)}" rise the waistband sits below your waist, so expect about ${waistGapIn.toFixed(1)}" of back gap rather than the full ${Math.abs(dropMismatchIn).toFixed(1)}"`
+        : `Drafted for ${drop}. At a ${frontRiseIn.toFixed(1)}" rise the waistband sits below your waist, but the hip may still bind about ${Math.abs(waistGapIn).toFixed(1)}" before it closes`,
+    )
   } else if (waistGapIn > 0.75) {
-    cautions.push(`Drafted for ${waistGapIn.toFixed(1)}" more hip drop than you have — expect a back waistband gap at this size`)
+    cautions.push(`Drafted for ${drop} — expect a back waistband gap at this size`)
   } else {
-    cautions.push(`Drafted for ${Math.abs(waistGapIn).toFixed(1)}" less hip drop than you have — the hip will bind before the waist closes`)
+    cautions.push(`Drafted for ${drop} — the hip will bind before the waist closes`)
   }
 
   if (hemIn <= 0.5) {
@@ -277,6 +335,8 @@ function scoreBrand(
     note: shortNote({ riseExcessIn, riseClass, waistGapIn, hemIn, bestInseam, chartEstimated, size }),
     chartEstimated,
     score: Math.max(0, Math.min(100, Math.round(score))),
+    frontRiseIn,
+    dropMismatchIn,
     waistGapIn,
     riseClass,
     riseExcessIn,

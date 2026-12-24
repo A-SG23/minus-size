@@ -222,6 +222,7 @@ export const BRA_BRANDS: BraBrand[] = [
     notes: [
       'Their chart starts at 32AA, for a 27-28" rib cage and a 32" bust. Below that bust, 32AA is the closest they make.',
       'Bralettes and camis run alpha: 32A and 32B are an XS, 32C and 34A an S.',
+      'The band, not the cup, decides how the wire sits: a band up carries a wider wire. Their 34 band starts at 34A, so there is no 34AA, the sister of a 32A, to go up to.',
     ],
     petiteRelevance:
       'Charts down to a 32AA, which is further than most mainstream ranges, but stops there: a bust under 32" is off the bottom of the chart.',
@@ -353,7 +354,11 @@ export const BRA_BRANDS: BraBrand[] = [
     // From their Bliss Perfect chart (data/size_charts/natori.json), which
     // runs 28 to 44. Replaces an unconfirmed 30 to 40.
     bandRange: [28, 44],
-    cupRange: [1, 7],
+    // AA to DD. Their chart names no cups, so the wearer's rule sets them:
+    // standard cup sizing on the bust over the band number, half an inch a
+    // cup, +0.5" an AA, +1" an A, +1.5" a B. Across the chart's bust ranges
+    // that runs from AA (bands 28 to 36) to DD (bands 42 and 44).
+    cupRange: [0, 5],
     bandRunsIn: 0,
     cupRunsSteps: 0,
     wireWidth: 'average',
@@ -361,12 +366,13 @@ export const BRA_BRANDS: BraBrand[] = [
     suitsShapes: ['average', 'full-on-top'],
     notes: [
       'Mid-range grading, no petite-specific engineering.',
-      'Their Bliss Perfect chart maps a 27-28" rib cage to a 32 band (XS), 25-26" to a 30 and 23-24" to a 28 (both XXS). It names no cups.',
+      'Their Bliss Perfect chart maps a 27-28" rib cage to a 32 band (XS), 25-26" to a 30 and 23-24" to a 28 (both XXS). The wearer confirms the rib-to-band reading: a 28" rib cage is a 32.',
+      'Cups go up half an inch at a time from just over the band: a 32AA is cut for a 32.5" bust, a 32A for 33", a 32B for 33.5". A bust under the band number is below their smallest cup.',
     ],
-    petiteRelevance: 'Charts a 28 band, for a 23-24" rib cage, which few mainstream ranges reach. Cups start at A.',
+    petiteRelevance: 'Charts a 28 band, for a 23-24" rib cage, which few mainstream ranges reach. Cups start at AA.',
     confidence: 'sourced',
     sourceNote:
-      'Band range transcribed from Natori\'s Bliss Perfect chart, which gives band, alpha size, bust and rib cage but no cup. The cup range is ESTIMATED.',
+      'Band range transcribed from Natori\'s Bliss Perfect chart, which gives band, alpha size, bust and rib cage but no cup. The cup range applies the wearer\'s rule (half an inch a cup over the band) to the chart\'s bust ranges.',
     source: 'https://www.natori.com',
   },
   {

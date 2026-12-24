@@ -258,6 +258,13 @@ export interface GarmentStyle {
    * stated, rather than inferred from the order of the inseams.
    */
   lengths?: Partial<Record<LengthLetter, number>>
+  /**
+   * Where `frontRiseIn` was measured, and how much the rise climbs per size
+   * step above it. Without this the style's rise applies to every size, which
+   * is fine for one measured garment and wrong across a range: Aeropostale's
+   * Super Low-Rise is 6" at 000 and listed at 7.75" at size 6.
+   */
+  riseGrade?: { fromLabel: string; perSizeIn: number }
   confidence: Confidence
   note?: string
 }
@@ -332,7 +339,21 @@ export interface BottomMatch {
   /** The wearer marked this brand as one that fits them. */
   trusted: boolean
   score: number
-  /** Positive = waistband gaps at the back when the hip fits. Inches. */
+  /**
+   * The front rise the engine scored on: the style's, graded to this size where
+   * the style grades, else the brand chart's.
+   */
+  frontRiseIn: number
+  /**
+   * The chart's waist-to-hip drop minus yours. Positive = drafted for a curvier
+   * drop than you have. A fact about the chart, not yet a prediction.
+   */
+  dropMismatchIn: number
+  /**
+   * Positive = waistband gaps at the back when the hip fits. Inches. The drop
+   * mismatch, scaled by how far above the hip this waistband sits: all of it at
+   * a true high rise, none at the low-rise line and below.
+   */
   waistGapIn: number
   /** Which rise class this garment reads as on this body. */
   riseClass: Exclude<RiseClass, 'any'>

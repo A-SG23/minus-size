@@ -118,8 +118,16 @@ def _options_block(state: AgentState, ranked: list[str]) -> str:
         if match.get("chartEstimated"):
             facts.append("this chart row is estimated, not published")
 
-        if isinstance(match.get("waistGapIn"), (int, float)) and match["waistGapIn"]:
-            facts.append(f"waistband sits {match['waistGapIn']}\" off your waist")
+        # The engine's predicted gap, already scaled for where the band sits.
+        # Not "off your waist": a low band does not sit at the waist, and that
+        # wording is how a Revice answer came to say its waistband stood 2"
+        # off her body. The engine's own reason or caution says why.
+        gap = match.get("waistGapIn")
+        if isinstance(gap, (int, float)) and abs(gap) >= 0.05:
+            if gap > 0:
+                facts.append(f"predicted back-waistband gap {gap:.1f}\"")
+            else:
+                facts.append(f"predicted to bind at the hip {abs(gap):.1f}\" before the waistband closes")
         if match.get("riseSits"):
             facts.append(f"rise lands {match['riseSits']}")
         if isinstance(match.get("bestInseam"), (int, float)):

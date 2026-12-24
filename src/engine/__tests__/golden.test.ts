@@ -19,7 +19,7 @@ import { describe, expect, it } from 'vitest'
 import { PRESETS } from '../../components/MeasurementForm'
 import { BOTTOM_BRANDS } from '../../data/bottomBrands'
 import { BRA_BRANDS } from '../../data/braBrands'
-import { buildChart, recommendBottoms } from '../bottoms'
+import { bandDropFraction, buildChart, recommendBottoms, riseTargets, styleRiseAt } from '../bottoms'
 import {
   computeBraSize,
   cupIndexFromLabel,
@@ -333,8 +333,8 @@ describe('the charts received 2026-12-23', () => {
   it('never treats a Revice waist as published, because Revice publishes none', () => {
     const { bottom } = matchFor(reference, 'revice')
     expect(bottom!.chartEstimated).toBe(true)
-    // The smallest they make, and a 34" leg on a 31" inseam.
-    expect(bottom!.size.label).toBe('23')
+    // The 22 she says would fit perfectly, and a 34" leg on a 31" inseam.
+    expect(bottom!.size.label).toBe('22')
     expect(bottom!.hemIn).toBe(3)
   })
 
@@ -344,3 +344,108 @@ describe('the charts received 2026-12-23', () => {
     expect(bottom!.chartEstimated).toBe(false)
   })
 })
+
+/*
+ * The gap rule, fixed 2026-12-23 at the wearer's request. It compared the
+ * chart's waist-to-hip drop with hers as if every waistband sat at the natural
+ * waist, and so warned of a 2" back gap on the one jean she wears with none.
+ */
+describe('the waistband gap depends on where the band sits', () => {
+  const profile = computeProfile(reference)
+  const only = (brandId: string, styleName: string) => {
+    const brand = BOTTOM_BRANDS.find((b) => b.id === brandId)!
+    const style = brand.styles!.find((s) => s.name === styleName)!
+    return recommendBottoms(profile, [{ ...brand, styles: [style] }]).matches[0]
+  }
+
+  it('scales from all of the drop at a true high rise to none at the low-rise line', () => {
+    const { high, low } = riseTargets(profile)
+    expect(bandDropFraction(high, profile)).toBe(1)
+    expect(bandDropFraction(high + 2, profile)).toBe(1)
+    expect(bandDropFraction(low, profile)).toBe(0)
+    expect(bandDropFraction(low - 1, profile)).toBe(0)
+    expect(bandDropFraction((high + low) / 2, profile)).toBeCloseTo(0.5)
+  })
+
+  it('predicts no gap on her 000R super low rise, which has none', () => {
+    const m = only('aeropostale', 'Super Low-Rise')
+    expect(m.size.label).toBe('000R')
+    // The chart's drop still differs from hers by 2"; the band just sits below it.
+    expect(m.dropMismatchIn).toBe(2)
+    expect(m.waistGapIn).toBe(0)
+    expect(m.note).not.toMatch(/gap/)
+    expect(m.cautions.join(' ')).not.toMatch(/back waistband gap|back gap/)
+    expect(m.reasons.join(' ')).toMatch(/waistband sits at your hip/)
+  })
+
+  it('predicts under the caution line on the 7" Kaia, which fits her well', () => {
+    const m = only('pacsun', 'Kaia Ultimate Low Rise')
+    expect(m.dropMismatchIn).toBe(2.5)
+    expect(m.waistGapIn).toBeGreaterThan(0)
+    expect(m.waistGapIn).toBeLessThan(0.75)
+    expect(m.cautions.join(' ')).not.toMatch(/back gap|waistband gap/)
+  })
+
+  it('keeps the full rule for a high rise, where the band is at the waist', () => {
+    const m = only('pacsun', 'Light High Waisted Straight Leg')
+    expect(m.waistGapIn).toBe(m.dropMismatchIn)
+    expect(m.cautions.join(' ')).toMatch(/expect a back waistband gap/)
+  })
+
+  it('says how much of the drop is left between the two', () => {
+    const m = only('pacsun', 'Casey Low Rise Baggy')
+    expect(m.waistGapIn).toBeGreaterThan(0.75)
+    expect(m.waistGapIn).toBeLessThan(m.dropMismatchIn)
+    expect(m.cautions.join(' ')).toMatch(
+      new RegExp(`expect about ${m.waistGapIn.toFixed(1)}" of back gap rather than the full 2\\.5"`),
+    )
+  })
+
+  it('scores the super low rise higher than when every band was read at the waist', () => {
+    // 85 before the fix, with a 14-point gap penalty it did not earn.
+    expect(only('aeropostale', 'Super Low-Rise').score).toBeGreaterThan(95)
+  })
+})
+
+describe('a style rise grades with the size where the source says it does', () => {
+  const aero = BOTTOM_BRANDS.find((b) => b.id === 'aeropostale')!
+  const jean = aero.styles!.find((s) => s.name === 'Super Low-Rise')!
+  const baggy = aero.styles!.find((s) => s.name === 'Super Low-Rise Baggy Wide Leg')!
+
+  it('is the measured 6" at 000 and the listed 7.75" at size 6', () => {
+    expect(styleRiseAt(aero, jean, '000R')).toBe(6)
+    expect(styleRiseAt(aero, jean, '6R')).toBeCloseTo(7.75)
+  })
+
+  it('grades the baggy down from the size 6 it was published at', () => {
+    expect(styleRiseAt(aero, baggy, '6R')).toBe(9.75)
+    expect(styleRiseAt(aero, baggy, '000R')).toBeCloseTo(8)
+  })
+
+  it('leaves an ungraded style at its one figure', () => {
+    const pacsun = BOTTOM_BRANDS.find((b) => b.id === 'pacsun')!
+    const kaia = pacsun.styles!.find((s) => s.name === 'Kaia Ultimate Low Rise')!
+    expect(styleRiseAt(pacsun, kaia, '29')).toBe(7)
+  })
+
+  it('refuses a grade measured at a size the brand does not list', () => {
+    const broken = { ...jean, riseGrade: { fromLabel: '000S', perSizeIn: 0.35 } }
+    expect(() => styleRiseAt(aero, broken, '000R')).toThrow(/000S/)
+  })
+
+  it('every graded style names a size its brand lists', () => {
+    for (const brand of BOTTOM_BRANDS) {
+      for (const style of brand.styles ?? []) {
+        if (style.riseGrade) expect(brand.sizeLabels, `${brand.id} / ${style.name}`).toContain(style.riseGrade.fromLabel)
+      }
+    }
+  })
+})
+
+describe('Natori', () => {
+  it("puts a 28\" rib cage on the 32 band, as Natori's own chart does", () => {
+    const { bra } = matchFor(reference, 'natori')
+    expect(bra!.size.band).toBe(32)
+  })
+})
+

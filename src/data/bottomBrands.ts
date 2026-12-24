@@ -38,7 +38,7 @@ const AERO_SIZES = ['000R', '00R', '0R', '2R', '4R', '6R', '8R', '10R', '12R']
  */
 const AERO_PUBLISHED = AERO_SIZES
 const DENIM_SIZES = ['23', '24', '25', '26', '27', '28', '29', '30', '31', '32']
-const REVICE_SIZES = ['23', '24', '25', '26', '27', '28', '29', '30', '31', '32', '33', '34', '35', '36']
+const REVICE_SIZES = ['22', '23', '24', '25', '26', '27', '28', '29', '30', '31', '32', '33', '34', '35', '36']
 const ALPHA_SIZES = ['00', '0', '2', '4', '6', '8', '10', '12', '14']
 
 export const BOTTOM_BRANDS: BottomBrand[] = [
@@ -137,7 +137,11 @@ export const BOTTOM_BRANDS: BottomBrand[] = [
     styles: [
       {
         name: 'Super Low-Rise',
+        // Measured 6" on an owned 000R. Aeropostale lists 7.75" at size 6, five
+        // sizes up, and the wearer confirms the rise climbs with size: 0.35" a
+        // size joins the two.
         frontRiseIn: 6,
+        riseGrade: { fromLabel: '000R', perSizeIn: 0.35 },
         // Worn lengths, which outrank the listing: the regular is sold as 32.5"
         // and washes down to 31" on the wearer's own pairs. Long 33" is hers;
         // short 29" applies the listing's 2" step to her regular.
@@ -148,14 +152,19 @@ export const BOTTOM_BRANDS: BottomBrand[] = [
       },
       {
         name: 'Super Low-Rise Skater Jorts',
+        // Cut on the jean's block, so it grades the same way.
         frontRiseIn: 6,
+        riseGrade: { fromLabel: '000R', perSizeIn: 0.35 },
         inseamOptions: [15.5],
         confidence: 'verified',
         note: 'Measured off an owned pair in size 22. Identical to the super low-rise jean at the waist, hip and rise; only the inseam differs at 15.5". Within this block the waist, hip and rise hold across the line and only length changes.',
       },
       {
         name: 'Super Low-Rise Baggy Wide Leg',
+        // Published at a size 6. The jean's 0.35" a size is ASSUMED here too, so
+        // a 000 is graded to 8" rather than handed the size 6's 9.75".
         frontRiseIn: 9.75,
+        riseGrade: { fromLabel: '6R', perSizeIn: 0.35 },
         inseamOptions: [29.5],
         confidence: 'verified',
         note: 'Published product spec: 9.75" rise measured on a size 6, with a 29.5" regular inseam at size 000. Baggy wide-leg cuts run a much taller rise than the fitted super low-rise.',
@@ -428,8 +437,9 @@ export const BOTTOM_BRANDS: BottomBrand[] = [
     stretchIn: 0,
     fitNotes: [
       'Every size comes in one length, a 34" inseam.',
-      'The smallest size, 23, has a 34" hip and a 30" waistband. Their chart gives no body waist.',
+      'Their chart starts at 23, with a 34" hip and a 30" top opening. The wearer reports a 22 too, with a 29" opening, so the 22 here is graded.',
       'Rise is graded by size: 8" at a 23, up 0.25" a size to 11.25" at a 36.',
+      'What Revice calls the waist is the top opening of a super low jean, which sits below the navel, not at the natural waist. Size these by the hip.',
     ],
     confidence: 'estimated',
     sourceNote:

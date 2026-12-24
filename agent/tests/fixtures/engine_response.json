@@ -285,27 +285,27 @@
           "label": "0R",
           "waistIn": 24.5,
           "hipIn": 34.5,
-          "frontRiseIn": 9.75,
-          "riseIsGraded": false
+          "frontRiseIn": 8.7,
+          "riseIsGraded": true
         },
         "chartEstimated": false,
         "trusted": false,
-        "score": 90,
-        "waistGapIn": 1,
+        "score": 100,
+        "dropMismatchIn": 1,
+        "waistGapIn": 0.5596590909090903,
         "riseClass": "mid",
-        "riseExcessIn": 0.7739999999999991,
+        "riseExcessIn": -0.2760000000000016,
         "riseSits": "between your waist and hip",
         "bestInseam": 29.5,
         "hemIn": 0,
-        "note": "Rise runs 0.8\" high for you",
+        "note": "True mid rise with a 29.5\" inseam",
         "reasons": [
+          "8.7\" front rise reads as a true mid rise on you — it will sit between your waist and hip",
+          "Drafted for 1.0\" more hip drop than you have, but at a 8.7\" rise the waistband sits below your waist, past where that difference shows, so it should close where the hip fits",
           "Sells a 29.5\" inseam, within half an inch of yours",
           "Runs a dedicated petite/short line rather than just hemming the standard block"
         ],
-        "cautions": [
-          "9.8\" front rise is 0.8\" above where a mid rise lands on you — it will sit higher than the style intends",
-          "Drafted for 1.0\" more hip drop than you have — expect a back waistband gap at this size"
-        ]
+        "cautions": []
       },
       {
         "brand": {
@@ -350,8 +350,9 @@
         },
         "chartEstimated": false,
         "trusted": false,
-        "score": 90,
-        "waistGapIn": 1,
+        "score": 92,
+        "dropMismatchIn": 1,
+        "waistGapIn": 0.8082386363636359,
         "riseClass": "mid",
         "riseExcessIn": 0.7739999999999991,
         "riseSits": "between your waist and hip",
@@ -364,7 +365,75 @@
         ],
         "cautions": [
           "9.8\" front rise is 0.8\" above where a mid rise lands on you — it will sit higher than the style intends",
-          "Drafted for 1.0\" more hip drop than you have — expect a back waistband gap at this size"
+          "Drafted for 1.0\" more hip drop than you have. At a 9.8\" rise the waistband sits below your waist, so expect about 0.8\" of back gap rather than the full 1.0\""
+        ]
+      },
+      {
+        "brand": {
+          "id": "pacsun",
+          "name": "PacSun",
+          "confidence": "verified",
+          "sourceNote": "Waist and hip transcribed from PacSun's published chart (sizes 23 and up; data/size_charts/pacsun.json). The Casey rise, leg opening and three lengths, and the Kaia's short and long, are REAL published product specs. The Kaia Ultimate Low Rise and Low Rise are MEASURED off owned pairs in size 22 (7\" and 8.5\" front rise, 33.25\" regular inseam). The mid-rise figure remains a first-hand wearer report. Size 22 is stocked but sits below the published chart.",
+          "source": "https://www.pacsun.com/sizechart-womens-jeans.html",
+          "url": "https://www.pacsun.com/womens/jeans/",
+          "sizeSystem": "denim-numeric",
+          "petiteLine": false,
+          "stretchIn": 1.25,
+          "sizeLabels": [
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "30",
+            "31",
+            "32"
+          ],
+          "publishedLabels": [
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "30",
+            "31",
+            "32"
+          ]
+        },
+        "style": {
+          "name": "Low Rise",
+          "frontRiseIn": 8.5,
+          "confidence": "verified"
+        },
+        "size": {
+          "label": "23",
+          "waistIn": 24,
+          "hipIn": 34.5,
+          "frontRiseIn": 8.5,
+          "riseIsGraded": false
+        },
+        "chartEstimated": false,
+        "trusted": false,
+        "score": 90,
+        "dropMismatchIn": 1.5,
+        "waistGapIn": 0.7684659090909085,
+        "riseClass": "mid",
+        "riseExcessIn": -0.47600000000000087,
+        "riseSits": "between your waist and hip",
+        "bestInseam": 31,
+        "hemIn": 1,
+        "note": "Waistband may gap 0.8\" at the back",
+        "reasons": [
+          "8.5\" front rise reads as a true mid rise on you — it will sit between your waist and hip"
+        ],
+        "cautions": [
+          "Drafted for 1.5\" more hip drop than you have. At a 8.5\" rise the waistband sits below your waist, so expect about 0.8\" of back gap rather than the full 1.5\"",
+          "Shortest inseam is 31\" — a 1.0\" hem, which most shapes survive"
         ]
       },
       {
@@ -412,8 +481,9 @@
         },
         "chartEstimated": false,
         "trusted": false,
-        "score": 89,
-        "waistGapIn": -1,
+        "score": 90,
+        "dropMismatchIn": -1,
+        "waistGapIn": -0.8378314393939389,
         "riseClass": "mid",
         "riseExcessIn": 0.8989999999999991,
         "riseSits": "between your waist and hip",
@@ -426,79 +496,7 @@
         ],
         "cautions": [
           "9.9\" front rise is 0.9\" above where a mid rise lands on you — it will sit higher than the style intends",
-          "Drafted for 1.0\" less hip drop than you have — the hip will bind before the waist closes"
-        ]
-      },
-      {
-        "brand": {
-          "id": "pacsun",
-          "name": "PacSun",
-          "confidence": "verified",
-          "sourceNote": "Waist and hip transcribed from PacSun's published chart (sizes 23 and up; data/size_charts/pacsun.json). The Casey rise, leg opening and three lengths, and the Kaia's short and long, are REAL published product specs. The Kaia Ultimate Low Rise and Low Rise are MEASURED off owned pairs in size 22 (7\" and 8.5\" front rise, 33.25\" regular inseam). The mid-rise figure remains a first-hand wearer report. Size 22 is stocked but sits below the published chart.",
-          "source": "https://www.pacsun.com/sizechart-womens-jeans.html",
-          "url": "https://www.pacsun.com/womens/jeans/",
-          "sizeSystem": "denim-numeric",
-          "petiteLine": false,
-          "stretchIn": 1.25,
-          "sizeLabels": [
-            "22",
-            "23",
-            "24",
-            "25",
-            "26",
-            "27",
-            "28",
-            "29",
-            "30",
-            "31",
-            "32"
-          ],
-          "publishedLabels": [
-            "23",
-            "24",
-            "25",
-            "26",
-            "27",
-            "28",
-            "29",
-            "30",
-            "31",
-            "32"
-          ]
-        },
-        "style": {
-          "name": "Casey Low Rise Baggy",
-          "frontRiseIn": 9.25,
-          "confidence": "verified",
-          "lengths": {
-            "S": 31,
-            "R": 33,
-            "L": 35
-          }
-        },
-        "size": {
-          "label": "23",
-          "waistIn": 24,
-          "hipIn": 34.5,
-          "frontRiseIn": 9.25,
-          "riseIsGraded": false
-        },
-        "chartEstimated": false,
-        "trusted": false,
-        "score": 86,
-        "waistGapIn": 1.5,
-        "riseClass": "mid",
-        "riseExcessIn": 0.27399999999999913,
-        "riseSits": "between your waist and hip",
-        "bestInseam": 31,
-        "hemIn": 1,
-        "note": "Waistband may gap 1.5\" at the back",
-        "reasons": [
-          "9.3\" front rise reads as a true mid rise on you — it will sit between your waist and hip"
-        ],
-        "cautions": [
-          "Drafted for 1.5\" more hip drop than you have — expect a back waistband gap at this size",
-          "Shortest inseam is 31\" — a 1.0\" hem, which most shapes survive"
+          "Drafted for 1.0\" less hip drop than you have. At a 9.9\" rise the waistband sits below your waist, but the hip may still bind about 0.8\" before it closes"
         ]
       },
       {
@@ -547,6 +545,7 @@
         "chartEstimated": false,
         "trusted": false,
         "score": 83,
+        "dropMismatchIn": 0.5,
         "waistGapIn": 0.5,
         "riseClass": "mid",
         "riseExcessIn": 1.7739999999999991,

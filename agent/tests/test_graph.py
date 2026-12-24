@@ -314,6 +314,31 @@ def test_the_model_is_given_the_engines_numbers_not_just_size_labels() -> None:
     assert "31" in block
 
 
+def test_the_gap_is_stated_as_a_prediction_not_as_distance_from_her_waist() -> None:
+    """A low band does not sit at her waist, so "off your waist" was wrong.
+
+    Found live: a Revice answer said the waistband stood 2 inches off her body.
+    The engine's gap is now scaled for where the band sits, and arrives as an
+    unrounded figure like 0.4186.
+    """
+    from agent.nodes.recommend import _options_block
+
+    result = _engine_result_with_cautions()
+    match = result["bottoms"]["matches"][0]
+
+    match["waistGapIn"] = 0.41857
+    block = _options_block(state(engine_result=result), ["000"])
+    assert 'predicted back-waistband gap 0.4"' in block
+    assert "off your waist" not in block
+    assert "0.41857" not in block
+
+    match["waistGapIn"] = 0.0
+    assert "gap" not in _options_block(state(engine_result=result), ["000"]).split("caution")[0]
+
+    match["waistGapIn"] = -1.31
+    assert 'bind at the hip 1.3"' in _options_block(state(engine_result=result), ["000"])
+
+
 def test_cautions_reach_the_model_rather_than_being_filtered_out() -> None:
     """A back waistband gap is worth knowing before buying.
 

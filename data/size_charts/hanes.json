@@ -8,14 +8,38 @@
     {
       "product": "Hanes girls' strapless bra",
       "measures": "body",
-      "kept": ["rib cage", "alpha size", "band"],
+      "kept": [
+        "rib cage",
+        "alpha size",
+        "band"
+      ],
       "dropped": "Clothing size and weight. The wearer said only rib cage, alpha and numeric size matter, and children's weights have no place in an adults-only tool.",
       "rows": [
-        { "rib_cage_in": 26, "alpha": "S", "band": 30 },
-        { "rib_cage_in": 28, "alpha": "M", "band": 32 },
-        { "rib_cage_in": 30, "alpha": "L", "band": 34 },
-        { "rib_cage_in": 32, "alpha": "XL", "band": 36 },
-        { "rib_cage_in": 34, "alpha": null, "band": 38 }
+        {
+          "rib_cage_in": 26,
+          "alpha": "S",
+          "band": 30
+        },
+        {
+          "rib_cage_in": 28,
+          "alpha": "M",
+          "band": 32
+        },
+        {
+          "rib_cage_in": 30,
+          "alpha": "L",
+          "band": 34
+        },
+        {
+          "rib_cage_in": 32,
+          "alpha": "XL",
+          "band": 36
+        },
+        {
+          "rib_cage_in": 34,
+          "alpha": null,
+          "band": 38
+        }
       ],
       "reading": "Band is rib cage plus 4, at every size.",
       "engine_use": "Not a sizeTable: it carries no bust, and the engine's table matcher needs one. Recorded as a brand note, and it confirms the lower end of the band range at 30.",
@@ -26,13 +50,33 @@
     {
       "product": "Hanes girls' wire-free molded bra",
       "measures": "body",
-      "kept": ["alpha size", "bra size", "chest"],
+      "kept": [
+        "alpha size",
+        "bra size",
+        "chest"
+      ],
       "dropped": "Girls' numeric size, height and weight, on the wearer's instruction. Girls' sizes 7 (chest 26.5\") and 12 (chest 30\") are dropped too: they have no bra size, so there is nothing to buy.",
       "rows": [
-        { "alpha": "S", "size": "30A", "chest_in": 25.25 },
-        { "alpha": "M", "size": "32A", "chest_in": 27.5 },
-        { "alpha": "L", "size": "34A", "chest_in": 28.5 },
-        { "alpha": "XL", "size": "36A", "chest_in": 32 }
+        {
+          "alpha": "S",
+          "size": "30A",
+          "chest_in": 25.25
+        },
+        {
+          "alpha": "M",
+          "size": "32A",
+          "chest_in": 27.5
+        },
+        {
+          "alpha": "L",
+          "size": "34A",
+          "chest_in": 28.5
+        },
+        {
+          "alpha": "XL",
+          "size": "36A",
+          "chest_in": 32
+        }
       ],
       "reading": "One 'chest' figure per size. In wear it tracks the rib cage: a 28\" rib cage lands on 32A, which is what the wearer wears. Read as the bust, her 30\" would point to 34A-36A, which is wrong for her.",
       "engine_use": "Not a sizeTable: a single chest figure cannot be split into the rib cage and bust the matcher needs. Recorded as a brand note.",
@@ -40,5 +84,8 @@
         "Pay attention only to bra size and chest. This one is interesting because I have 28/30 for rib cage/bust but I wear a 32A. Important to note when considering these bras are made for non-petite people."
       ]
     }
+  ],
+  "wearer_notes_confirmed": [
+    "2026-12-23: between two sizes on these charts, round down."
   ]
 }

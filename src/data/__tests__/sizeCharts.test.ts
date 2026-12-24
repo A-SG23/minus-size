@@ -72,7 +72,9 @@ describe('Revice is read from the garment, and never as a body', () => {
   const graded = buildChart(bottom('revice'))
 
   it('carries every published hip and rise, at every size', () => {
-    expect(graded).toHaveLength(rows.length)
+    // The chart's rows, plus the 22 the wearer reports, which is graded.
+    const extra = chart('revice').extra_sizes.map((x: { size: string }) => x.size)
+    expect(graded.map((r) => r.label)).toEqual([...extra, ...rows.map((r: { size: string }) => r.size)])
     for (const row of rows) {
       const g = graded.find((r) => r.label === row.size)!
       expect(g.hipIn, `${row.size} hip`).toBe(row.hip_in)
@@ -96,6 +98,17 @@ describe('Revice is read from the garment, and never as a body', () => {
 
   it('publishes no body waist, so no size counts as published', () => {
     expect(bottom('revice').publishedLabels).toEqual([])
+  })
+
+  it('grades the 22 to the top opening the wearer reports', () => {
+    // 29" is her figure for a 22. Graded one size below the 23, the top
+    // circumference would be 29" too, which is what makes the graded hip and
+    // rise for the 22 believable.
+    const [extra] = chart('revice').extra_sizes
+    expect(extra.top_circumference_in).toBe(rows[0].top_circumference_in - 1)
+    const g = graded.find((r) => r.label === '22')!
+    expect(g.hipIn).toBe(33)
+    expect(g.frontRiseIn).toBe(7.75)
   })
 })
 
@@ -150,6 +163,21 @@ describe('bra tables and ranges agree with the charts', () => {
   it('Natori starts at the smallest band its chart lists', () => {
     const bands = chart('natori').size_tables[0].rows.map((r: { band: number }) => r.band)
     expect(bra('natori').bandRange).toEqual([Math.min(...bands), Math.max(...bands)])
+  })
+
+  it("Natori's cups are the wearer's rule applied to its bust ranges, AA to DD", () => {
+    const LETTERS = ['AA', 'A', 'B', 'C', 'D', 'DD', 'DDD', 'G']
+    const rows = chart('natori').size_tables[0].rows
+    const indices: number[] = []
+    for (const row of rows) {
+      for (const cup of row.cups_derived) {
+        // Half an inch a cup over the band number: +0.5 is AA.
+        const index = Math.round((cup.bust_in - row.band) * 2) - 1
+        expect(cup.size).toBe(`${row.band}${LETTERS[index]}`)
+        indices.push(index)
+      }
+    }
+    expect(bra('natori').cupRange).toEqual([Math.min(...indices), Math.max(...indices)])
   })
 
   it("Hanes starts at the girls' charts' 30 band", () => {

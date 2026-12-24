@@ -9,18 +9,263 @@
       "product": "Natori Bliss Perfect seamless t-shirt bra",
       "measures": "body",
       "rows": [
-        { "band": 28, "alpha": "XXS", "bust_in": [28.5, 29.5], "rib_cage_in": [23, 24] },
-        { "band": 30, "alpha": "XXS", "bust_in": [30.5, 31.5], "rib_cage_in": [25, 26] },
-        { "band": 32, "alpha": "XS", "bust_in": [32.5, 33.5], "rib_cage_in": [27, 28] },
-        { "band": 34, "alpha": "S", "bust_in": [34.5, 35.5], "rib_cage_in": [29, 32] },
-        { "band": 36, "alpha": "M", "bust_in": [36.5, 37.5], "rib_cage_in": [33, 34] },
-        { "band": 38, "alpha": "L", "bust_in": [39, 40.5], "rib_cage_in": [35, 38] },
-        { "band": 40, "alpha": "XL", "bust_in": [41, 42], "rib_cage_in": [39, 41] },
-        { "band": 42, "alpha": "2X", "bust_in": [43.5, 45], "rib_cage_in": [42] },
-        { "band": 44, "alpha": "3X", "bust_in": [45, 47], "rib_cage_in": [43, 45] }
+        {
+          "band": 28,
+          "alpha": "XXS",
+          "bust_in": [
+            28.5,
+            29.5
+          ],
+          "rib_cage_in": [
+            23,
+            24
+          ],
+          "cups_derived": [
+            {
+              "bust_in": 28.5,
+              "size": "28AA"
+            },
+            {
+              "bust_in": 29.0,
+              "size": "28A"
+            },
+            {
+              "bust_in": 29.5,
+              "size": "28B"
+            }
+          ]
+        },
+        {
+          "band": 30,
+          "alpha": "XXS",
+          "bust_in": [
+            30.5,
+            31.5
+          ],
+          "rib_cage_in": [
+            25,
+            26
+          ],
+          "cups_derived": [
+            {
+              "bust_in": 30.5,
+              "size": "30AA"
+            },
+            {
+              "bust_in": 31.0,
+              "size": "30A"
+            },
+            {
+              "bust_in": 31.5,
+              "size": "30B"
+            }
+          ]
+        },
+        {
+          "band": 32,
+          "alpha": "XS",
+          "bust_in": [
+            32.5,
+            33.5
+          ],
+          "rib_cage_in": [
+            27,
+            28
+          ],
+          "cups_derived": [
+            {
+              "bust_in": 32.5,
+              "size": "32AA"
+            },
+            {
+              "bust_in": 33.0,
+              "size": "32A"
+            },
+            {
+              "bust_in": 33.5,
+              "size": "32B"
+            }
+          ]
+        },
+        {
+          "band": 34,
+          "alpha": "S",
+          "bust_in": [
+            34.5,
+            35.5
+          ],
+          "rib_cage_in": [
+            29,
+            32
+          ],
+          "cups_derived": [
+            {
+              "bust_in": 34.5,
+              "size": "34AA"
+            },
+            {
+              "bust_in": 35.0,
+              "size": "34A"
+            },
+            {
+              "bust_in": 35.5,
+              "size": "34B"
+            }
+          ]
+        },
+        {
+          "band": 36,
+          "alpha": "M",
+          "bust_in": [
+            36.5,
+            37.5
+          ],
+          "rib_cage_in": [
+            33,
+            34
+          ],
+          "cups_derived": [
+            {
+              "bust_in": 36.5,
+              "size": "36AA"
+            },
+            {
+              "bust_in": 37.0,
+              "size": "36A"
+            },
+            {
+              "bust_in": 37.5,
+              "size": "36B"
+            }
+          ]
+        },
+        {
+          "band": 38,
+          "alpha": "L",
+          "bust_in": [
+            39,
+            40.5
+          ],
+          "rib_cage_in": [
+            35,
+            38
+          ],
+          "cups_derived": [
+            {
+              "bust_in": 39,
+              "size": "38A"
+            },
+            {
+              "bust_in": 39.5,
+              "size": "38B"
+            },
+            {
+              "bust_in": 40.0,
+              "size": "38C"
+            },
+            {
+              "bust_in": 40.5,
+              "size": "38D"
+            }
+          ]
+        },
+        {
+          "band": 40,
+          "alpha": "XL",
+          "bust_in": [
+            41,
+            42
+          ],
+          "rib_cage_in": [
+            39,
+            41
+          ],
+          "cups_derived": [
+            {
+              "bust_in": 41,
+              "size": "40A"
+            },
+            {
+              "bust_in": 41.5,
+              "size": "40B"
+            },
+            {
+              "bust_in": 42.0,
+              "size": "40C"
+            }
+          ]
+        },
+        {
+          "band": 42,
+          "alpha": "2X",
+          "bust_in": [
+            43.5,
+            45
+          ],
+          "rib_cage_in": [
+            42
+          ],
+          "cups_derived": [
+            {
+              "bust_in": 43.5,
+              "size": "42B"
+            },
+            {
+              "bust_in": 44.0,
+              "size": "42C"
+            },
+            {
+              "bust_in": 44.5,
+              "size": "42D"
+            },
+            {
+              "bust_in": 45.0,
+              "size": "42DD"
+            }
+          ]
+        },
+        {
+          "band": 44,
+          "alpha": "3X",
+          "bust_in": [
+            45,
+            47
+          ],
+          "rib_cage_in": [
+            43,
+            45
+          ],
+          "cups_derived": [
+            {
+              "bust_in": 45,
+              "size": "44A"
+            },
+            {
+              "bust_in": 45.5,
+              "size": "44B"
+            },
+            {
+              "bust_in": 46.0,
+              "size": "44C"
+            },
+            {
+              "bust_in": 46.5,
+              "size": "44D"
+            },
+            {
+              "bust_in": 47.0,
+              "size": "44DD"
+            }
+          ]
+        }
       ],
-      "reading": "A band-to-alpha chart with no cup. The bust range is the one that band's alpha size is cut for, so it says nothing about cup letters.",
-      "engine_use": "Not a sizeTable: with no cup there is no bra size to name. It confirms the band range at 28 to 44, which replaces an unconfirmed 30 to 40."
+      "reading": "A band-to-alpha chart with no cup printed. The cups in cups_derived apply the wearer's cup rule to each band's bust range.",
+      "engine_use": "Not a sizeTable. The table matcher weighs the bust above the rib cage, so on a 28\" rib cage and 30\" bust it would choose 30AA over the 32 band Natori's own rib-to-band reading gives. The engine keeps its derived band rule, and the chart sets bandRange 28 to 44 and cupRange AA to DD.",
+      "cup_rule": {
+        "source": "the wearer, 2026-12-23",
+        "rule": "Standard cup sizing on the bust over the band number, half an inch a cup: +0.5\" is AA, +1\" is A, +1.5\" is B, and so on.",
+        "rib_to_band": "Confirmed as charted: a 28\" rib cage goes to a 32 band."
+      }
     }
   ]
 }

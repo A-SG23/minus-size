@@ -96,12 +96,16 @@ function bottomMatch(m: BottomMatch) {
       label: m.size.label,
       waistIn: m.size.waistIn,
       hipIn: m.size.hipIn,
-      frontRiseIn: m.style ? m.style.frontRiseIn : m.size.frontRiseIn,
-      riseIsGraded: !m.style,
+      frontRiseIn: m.frontRiseIn,
+      // Graded when no style matched, or when the style's rise was measured
+      // at another size and graded to this one.
+      riseIsGraded: !m.style || (m.style.riseGrade !== undefined && m.style.riseGrade.fromLabel !== m.size.label),
     },
     chartEstimated: m.chartEstimated,
     trusted: m.trusted,
     score: m.score,
+    /* The chart's drop mismatch, and the gap it predicts at this rise. */
+    dropMismatchIn: m.dropMismatchIn,
     waistGapIn: m.waistGapIn,
     riseClass: m.riseClass,
     riseExcessIn: m.riseExcessIn,
