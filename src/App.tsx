@@ -107,8 +107,8 @@ export default function App() {
 
           <footer className="site-footer">
             <p>
-              Real women&apos;s sizing data continues to be collected. Made for real people :) Figures are for
-              adults 18 and over.
+              Real women&apos;s sizing data continues to be collected. Made for real people :){' '}
+              <span className="nowrap">Figures are for adults 18 and over.</span>
             </p>
           </footer>
         </main>

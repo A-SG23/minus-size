@@ -225,7 +225,7 @@ export default function MeasurementForm({ value, unit, onUnitChange, onChange }:
       </fieldset>
 
       <fieldset>
-        <legend>Preferences</legend>
+        <legend>Rise preference</legend>
         <div className="field">
           <label htmlFor="risePreference">Rise you actually wear</label>
           <select
@@ -243,8 +243,7 @@ export default function MeasurementForm({ value, unit, onUnitChange, onChange }:
       </fieldset>
 
       <fieldset>
-        <legend>Shape hints</legend>
-        <p className="hint">Used for bra matching!</p>
+        <legend>Bra metrics</legend>
         <div className="field">
           <label htmlFor="breastShape">Breast shape</label>
           <select

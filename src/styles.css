@@ -407,7 +407,11 @@ h4 {
 
 .site-footer p {
   margin: 0;
-  max-width: 76ch;
+}
+
+/* Kept whole: on a narrow screen it moves to its own line rather than splitting. */
+.nowrap {
+  white-space: nowrap;
 }
 
 code {
