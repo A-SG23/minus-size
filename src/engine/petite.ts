@@ -27,11 +27,15 @@ export const ADULT_ONLY_NOTE =
 
 /** Frame thresholds. A body is petite-framed on a criterion at or below its value. */
 export const PETITE_FRAME_CRITERIA = {
-  /** Size 0 in US jeans. */
-  waistIn: 24,
+  /**
+   * Raised from 24" on 2026-12-24. 26" is still a small girth, especially on a
+   * taller frame, and 24" excluded bodies the frame argument is about.
+   */
+  waistIn: 26,
   /** Rib cage circumference directly under the bust — the bra band measurement. */
   underbustIn: 32,
-  hipIn: 30,
+  /** Raised from 30" on 2026-12-24: almost no adult hip measures 30". */
+  hipIn: 34,
   /** Cup index: 0 = AA, 1 = A, 2 = B. B or below. */
   cupIndexMax: 2,
 } as const
@@ -54,7 +58,8 @@ export interface Criterion {
   meets: boolean
   /** Distance past the threshold, inches. Negative means inside it. */
   marginIn: number
-  note: string
+  /** A short gloss shown under the label, where one is needed. */
+  note?: string
 }
 
 export interface PetiteAssessment {
@@ -82,7 +87,6 @@ export function assessPetite(m: Measurements, braSize: BraSize): PetiteAssessmen
       value: inchStr(m.waistIn),
       meets: m.waistIn <= c.waistIn,
       marginIn: m.waistIn - c.waistIn,
-      note: 'Size 0 in US jeans',
     },
     {
       key: 'underbust',
@@ -91,7 +95,6 @@ export function assessPetite(m: Measurements, braSize: BraSize): PetiteAssessmen
       value: inchStr(m.underbustIn),
       meets: m.underbustIn <= c.underbustIn,
       marginIn: m.underbustIn - c.underbustIn,
-      note: 'Drives the bra band',
     },
     {
       key: 'hip',
@@ -100,7 +103,6 @@ export function assessPetite(m: Measurements, braSize: BraSize): PetiteAssessmen
       value: inchStr(m.hipIn),
       meets: m.hipIn <= c.hipIn,
       marginIn: m.hipIn - c.hipIn,
-      note: 'Fullest point of hip and seat',
     },
     {
       key: 'cup',

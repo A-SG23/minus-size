@@ -223,8 +223,11 @@ export interface GirthBlock {
  * outside every girth one. These ranges are assembled from the charts already
  * in the dataset rather than from any published spec:
  *
- *   Petite frame  the product's own criteria: waist ≤ 24", rib ≤ 32" with a
+ *   minus's petite frame
+ *                 the product's own criteria: waist ≤ 26", rib ≤ 32" with a
  *                 B cup or under, which puts the bust at roughly 34" and below.
+ *                 Named for minus. on purpose: the industry's "petite" is a
+ *                 height band, and this one is not.
  *   Junior / teen Aeropostale sizes 00–8 (23.5"–28.5" waist) and the teen bra
  *                 bands art class and Hanes grade, roughly a 30"–37" bust.
  *   Misses        Aeropostale sizes 4–18 (26.5"–36" waist) against the 34–40
@@ -236,9 +239,9 @@ export interface GirthBlock {
 export const GIRTH_BLOCKS: GirthBlock[] = [
   {
     id: 'petite-frame',
-    label: 'Petite frame',
-    short: 'Petite frame',
-    waistIn: [19, 24],
+    label: "minus's petite frame",
+    short: "minus's petite frame",
+    waistIn: [19, 26],
     bustIn: [27, 34],
     confidence: 'estimated',
     note: 'From this product\'s own frame criteria, not from any brand.',

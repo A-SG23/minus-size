@@ -15,9 +15,9 @@ axis. A body can be either, both, or neither.
 
 | Axis | Quantity | Threshold | Meaning | Confidence |
 |---|---|---|---|---|
-| Frame | Waist circumference | ≤ 24" | Size 0 in US jeans | product definition |
+| Frame | Waist circumference | ≤ 26" | Narrowest point of the natural waist | product definition |
 | Frame | Underbust (rib) circumference | ≤ 32" | Sets the bra band | product definition |
-| Frame | Hip circumference | ≤ 30" | Fullest point | product definition |
+| Frame | Hip circumference | ≤ 34" | Fullest point of the seat | product definition |
 | Frame | Cup index = round(bust − underbust) | ≤ 2 (B) | 1" of bust−band per letter | product definition |
 | Height | Stature | ≤ 61" (5'1") | Optional second axis | product definition |
 | Height | *Industry's* petite line, for contrast | ≤ 64" (5'4") | Ann Taylor: "5'4" and under". Madewell: 5'3" and under, inseam ≤ 29" | sourced |
@@ -30,21 +30,21 @@ height-based petite line misses entirely.
 | Measure | Value | Meets frame criterion |
 |---|---|---|
 | Height | 64.5" (5'4.5") | height axis: no (3.5" above 5'1") |
-| Waist | 22" | ✓ (≤24") |
-| Hip | 28" | ✓ (≤30") |
+| Waist | 22" | ✓ (≤26") |
+| Hip | 30" | ✓ (≤34") |
 | Underbust | 29" | ✓ (≤32") |
 | Bust | 31" → span 2" → **A** | ✓ (≤B) |
 | Inseam | 31" | leg share 0.481 vs ANSUR II 0.480 |
-| Hip drop | **6.0"** | vs ~10" that charts grade |
+| Hip drop | **8.0"** | vs ~10" that charts grade |
 | Armscye | 11–12" | tops model — not yet used |
 | Upper arm | 10" | tops model — not yet used |
 
 ### A conflict the data surfaces
 
-The waist ≤ 24" and hip ≤ 30" thresholds together imply a **6" hip drop**.
+The waist ≤ 26" and hip ≤ 34" thresholds together imply an **8" hip drop**.
 [Aeropostale's own chart](https://www.aeropostale.com/size-charts/womens-size-chart.html)
 pairs a 23.5–24.5" waist (size 00–0) with a 33.5–34.5" hip — a **~10" designed
-drop**. The reference wearer measures 22"/28", i.e. exactly the 6" drop, so the
+drop**. The reference wearer measures 22"/30", the same 8" drop, so the
 pairing plainly exists; what does not exist is a graded size for it. That is the
 finding, not a flaw in the criteria. Consequence: published hip columns are the
 least reliable part of any chart for this body, and anything sized to the waist

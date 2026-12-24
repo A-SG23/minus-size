@@ -13,9 +13,9 @@ Petite is better defined **horizontally** — by frame:
 
 | Measure | Threshold |
 |---|---|
-| Waist | ≤ 24" (size 0 in US jeans) |
+| Waist | ≤ 26" |
 | Rib cage / underbust | ≤ 32" |
-| Hip | ≤ 30" |
+| Hip (seat) | ≤ 34" |
 | Cup | ≤ B |
 
 A frame like that can arrive at any height. Petite **height** — 5'1" and under —

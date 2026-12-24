@@ -3,8 +3,8 @@
 Fit matching by frame and proportion rather than by height.
 
 The industry treats petite as a height band — a shortened block for 5'3"–5'4"
-and under. That is the wrong axis. **Petite is a frame**: a 24" waist, a 32" rib
-cage, a hip at or under the threshold, a B cup or under. It can arrive at any
+and under. That is the wrong axis. **Petite is a frame**: a 26" waist, a 32" rib
+cage, a 34" hip, a B cup or under, each at or under. It can arrive at any
 height. **Petite height** (5'1" and under) is a separate, optional axis. This
 tool measures both, keeps them apart, and ranks brands against your actual
 proportions.
