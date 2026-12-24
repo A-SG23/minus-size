@@ -1,5 +1,5 @@
 import FitFeedback from './FitFeedback'
-import type { AnswerConfidence, Recommendation } from '../api/missMinus'
+import type { AnswerConfidence, LengthName, Recommendation } from '../api/missMinus'
 
 /*
  * R4 and user story 4: the answer, and the working behind it.
@@ -38,6 +38,22 @@ const ROW_LABEL: Record<string, string> = {
 }
 
 const ROW_ORDER = ['label', 'band', 'cup', 'cupIndex', 'waistIn', 'hipIn', 'frontRiseIn']
+
+const LENGTH_COPY: Record<LengthName, string> = {
+  short: 'Short length',
+  regular: 'Regular length',
+  long: 'Long length',
+}
+
+/**
+ * "Regular length · 31″ inseam". The inseam alone when the brand does not name
+ * its lengths, and nothing at all for a bra.
+ */
+function lengthLine(inseam: number | null | undefined, name: LengthName | null | undefined) {
+  if (inseam === null || inseam === undefined) return null
+  const figure = `${inseam}″ inseam`
+  return name ? `${LENGTH_COPY[name]} · ${figure}` : figure
+}
 
 function formatCell(key: string, value: unknown): string {
   if (value === null || value === undefined) return '—'
@@ -95,7 +111,11 @@ export default function RecommendationCard({
     sources,
     chart_row: chartRow,
     size_note: sizeNote,
+    inseam_in: inseamIn,
+    length_name: lengthName,
+    style_name: styleName,
   } = recommendation
+  const length = lengthLine(inseamIn, lengthName)
 
   return (
     <article className="answer">
@@ -109,6 +129,8 @@ export default function RecommendationCard({
       <div className="hero">
         <div className="hero-figure">
           <span className="hero-value">{size}</span>
+          {styleName && <span className="hero-style">{styleName}</span>}
+          {length && <span className="hero-length">{length}</span>}
           <span className="hero-label">Miss Minus says</span>
         </div>
         <div className="hero-body">

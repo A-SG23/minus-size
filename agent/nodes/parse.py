@@ -15,7 +15,7 @@ from agent.config import PARSE_MODEL, get_settings
 from agent.prompts.parse import BRAND_LIST_HEADER, PARSE_SYSTEM
 from agent.schemas import ParsedRequest
 from agent.state import AgentState
-from agent.tools.engine import BrandCatalogue, fetch_brands
+from agent.tools.engine import Brand, BrandCatalogue, fetch_brands
 
 log = structlog.get_logger(__name__)
 
@@ -40,6 +40,13 @@ def _last_user_text(state: AgentState) -> str:
     return ""
 
 
+def _brand_line(brand: Brand) -> str:
+    line = f"- {brand.id} ({brand.name})"
+    if brand.styles:
+        line += " — styles: " + " | ".join(brand.styles)
+    return line
+
+
 async def parse_node(state: AgentState) -> dict:
     """Extract brand, item, category, fabric and fit intent."""
     text = _last_user_text(state)
@@ -47,9 +54,7 @@ async def parse_node(state: AgentState) -> dict:
         return {"request": ParsedRequest()}
 
     catalogue: BrandCatalogue = await fetch_brands()
-    brand_lines = "\n".join(
-        f"- {b.id} ({b.name})" for b in [*catalogue.bras, *catalogue.bottoms]
-    )
+    brand_lines = "\n".join(_brand_line(b) for b in [*catalogue.bras, *catalogue.bottoms])
 
     structured = _model().with_structured_output(ParsedRequest)
     request: ParsedRequest = await structured.ainvoke(
@@ -79,10 +84,23 @@ async def parse_node(state: AgentState) -> dict:
         if resolved:
             request = request.model_copy(update={"brand_id": resolved, "unknown_brand": False})
 
+    # The same rule for a style, against the brand as now resolved: an exact
+    # name of that brand's or nothing. A style the engine does not know would be
+    # refused by it; a near miss would answer about the wrong jean.
+    styles = catalogue.styles_for(request.brand_id)
+    if request.style_name not in styles:
+        resolved_style = catalogue.resolve_style(
+            request.brand_id, request.style_name
+        ) or catalogue.resolve_style(request.brand_id, request.requested_style)
+        if request.style_name:
+            log.info("parse.style_rejected", given=request.style_name, resolved=resolved_style)
+        request = request.model_copy(update={"style_name": resolved_style})
+
     log.info(
         "parse.done",
         brand_id=request.brand_id,
         category=request.category,
         unknown_brand=request.unknown_brand,
+        style_name=request.style_name,
     )
     return {"request": request}

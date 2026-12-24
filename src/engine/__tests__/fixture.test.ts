@@ -86,6 +86,61 @@ describe('engine endpoint', () => {
   })
 })
 
+describe('a named style', () => {
+  // Found live 2026-12-23: "the PacSun Kaia in the long" was answered with the
+  // numbers of PacSun's 8.5" Low Rise, the brand's best-scoring style.
+  it('scores only that style', async () => {
+    const res = await post({
+      measurements: SYNTHETIC,
+      brandId: 'pacsun',
+      styleName: 'Kaia Ultimate Low Rise',
+      category: 'bottoms',
+    })
+    expect(res.status).toBe(200)
+    const body = await res.json()
+    expect(body.bottoms.matches).toHaveLength(1)
+    expect(body.bottoms.matches[0].style.name).toBe('Kaia Ultimate Low Rise')
+    expect(body.bottoms.matches[0].style.lengths).toEqual({ S: 31, R: 33.25, L: 35 })
+  })
+
+  it('leaves the engine to pick when no style is named', async () => {
+    const res = await post({ measurements: SYNTHETIC, brandId: 'pacsun', category: 'bottoms' })
+    const body = await res.json()
+    expect(body.bottoms.matches).toHaveLength(1)
+  })
+
+  it('reports a style the brand does not have rather than answering for another', async () => {
+    const res = await post({
+      measurements: SYNTHETIC,
+      brandId: 'pacsun',
+      styleName: 'Kaia',
+      category: 'bottoms',
+    })
+    expect(res.status).toBe(404)
+    const body = await res.json()
+    expect(body.error).toBe('unknown styleName')
+    expect(body.knownStyles).toContain('Kaia Ultimate Low Rise')
+  })
+
+  it('needs a brand', async () => {
+    const res = await post({ measurements: SYNTHETIC, styleName: 'Low Rise' })
+    expect(res.status).toBe(422)
+  })
+
+  it('lists every style name in the catalogue the agent parses against, and records it', async () => {
+    const res = await handler(new Request('http://localhost/api/engine'))
+    const body = await res.json()
+    const pacsun = body.brands.bottoms.find((b: { id: string }) => b.id === 'pacsun')
+    expect(pacsun.styles).toContain('Kaia Ultimate Low Rise')
+    const revice = body.brands.bottoms.find((b: { id: string }) => b.id === 'revice')
+    expect(revice.styles).toEqual([])
+
+    // The agent's style resolver is tested against these real names, not a copy.
+    const out = resolve(__dirname, '../../../agent/tests/fixtures/engine_catalogue.json')
+    writeFileSync(out, JSON.stringify(body.brands, null, 2) + '\n')
+  })
+})
+
 describe('the waist rule', () => {
   const waist = (waistIn: number) => post({ measurements: { ...SYNTHETIC, waistIn } })
 

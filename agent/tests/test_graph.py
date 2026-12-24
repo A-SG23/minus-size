@@ -378,14 +378,15 @@ def test_an_unknown_brand_produces_no_ranking() -> None:
     Found live: "thinking about Revice jeans" parsed to unknown_brand=True with
     brand_id=None, and the engine was then called with no brand filter, which
     ranks every brand it knows. That reads as a ranking for Revice and is not
-    one. With nothing to choose from, the agent says so instead.
+    one. With nothing to choose from, the agent says so instead. Revice has a
+    chart now (2026-12-23), so Daze stands in for a brand with none.
     """
     import asyncio
 
     from agent.nodes.engine import engine_node
 
     s = state(
-        request=ParsedRequest(brand_name="Revice", category="bottoms", unknown_brand=True),
+        request=ParsedRequest(brand_name="Daze", category="bottoms", unknown_brand=True),
         measurements={
             "heightIn": 64.5,
             "underbustIn": 28,
@@ -397,11 +398,11 @@ def test_an_unknown_brand_produces_no_ranking() -> None:
     )
     result = asyncio.run(engine_node(s))
     assert result["ranked_sizes"] == []
-    assert "Revice" in result["engine_error"]
+    assert "Daze" in result["engine_error"]
 
 
 def test_no_ranking_means_the_router_goes_straight_to_the_answer() -> None:
-    s = state(engine_error="no size chart for Revice", ranked_sizes=[])
+    s = state(engine_error="no size chart for Daze", ranked_sizes=[])
     assert route_after_engine(s) == "recommend"
 
 
@@ -593,3 +594,93 @@ class TestTheRecommendationAccountsForTheSizeSheNamed:
         # "000L" must not come back as "000" or be corrected to "000R".
         assert "requested_size" in PARSE_SYSTEM
         assert "length letter" in PARSE_SYSTEM
+
+
+class TestAMeasuredGarmentAlwaysReachesTheAnswer:
+    """Once Aeropostale's chart published the 000, `chart_estimated` stopped
+    firing for it, and the measured 000R pair — the benchmark garment — would
+    have stopped being retrieved. A named brand now always searches."""
+
+    def test_a_named_brand_with_a_published_row_still_retrieves(self):
+        from agent.nodes.retrieve import retrieval_reason
+        from agent.schemas import ParsedRequest
+
+        state = {
+            "request": ParsedRequest(brand_id="aeropostale", category="bottoms"),
+            "chart_estimated": False,
+            "is_close_call": False,
+        }
+        assert retrieval_reason(state) == "named_brand"
+
+    def test_no_brand_and_a_clear_answer_still_skips(self):
+        from agent.nodes.retrieve import retrieval_reason
+        from agent.schemas import ParsedRequest
+
+        state = {"request": ParsedRequest(category="bottoms"), "chart_estimated": False}
+        assert retrieval_reason(state) == "none"
+
+    def test_the_older_triggers_keep_their_names(self):
+        # The reason is recorded in every trace; renaming one would orphan old
+        # traces from new ones.
+        from agent.nodes.retrieve import retrieval_reason
+        from agent.schemas import ParsedRequest
+
+        estimated = {"request": ParsedRequest(brand_id="pacsun"), "chart_estimated": True}
+        assert retrieval_reason(estimated) == "chart_estimated"
+
+
+class TestTheRecommendationNamesTheLengthToBuy:
+    @staticmethod
+    def _state(best_inseam: float, label: str = "000R") -> dict:
+        from agent.schemas import ParsedRequest
+
+        return {
+            "request": ParsedRequest(brand_id="aeropostale", requested_size="000L"),
+            "measurements": {"inseamIn": 31},
+            "engine_result": {
+                "bottoms": {
+                    "matches": [
+                        {
+                            "brand": {"id": "aeropostale", "sizeLabels": ["000R", "00R"]},
+                            "size": {"label": label, "waistIn": 22.5, "hipIn": 32.5},
+                            "bestInseam": best_inseam,
+                            "style": {"name": "Super Low-Rise", "lengths": {"S": 29, "R": 31, "L": 33}},
+                        }
+                    ]
+                }
+            },
+        }
+
+    def test_the_chart_row_is_labelled_as_the_tag_reads(self):
+        from agent.nodes.recommend import _chart_row
+
+        assert _chart_row(self._state(29))["label"] == "000S"
+        assert _chart_row(self._state(31))["label"] == "000R"
+
+    def test_relabelling_changes_no_figure_on_the_row(self):
+        from agent.nodes.recommend import _chart_row
+
+        row = _chart_row(self._state(29))
+        assert row["waistIn"] == 22.5 and row["hipIn"] == 32.5
+
+    def test_the_engine_row_itself_is_not_mutated(self):
+        from agent.nodes.recommend import _chart_row
+
+        state = self._state(29)
+        _chart_row(state)
+        assert state["engine_result"]["bottoms"]["matches"][0]["size"]["label"] == "000R"
+
+    def test_the_options_block_finds_a_short_picks_facts(self):
+        from agent.nodes.recommend import _options_block
+
+        block = _options_block(self._state(29), ["000S"])
+        assert "000S" in block
+        assert 'waist 22.5"' in block
+
+    def test_the_hint_names_a_length_asked_for_in_words(self):
+        from agent.nodes.recommend import _asked_hint
+        from agent.schemas import ParsedRequest
+
+        hint = _asked_hint(ParsedRequest(requested_size="22", requested_length="long"))
+        assert "size 22 in the long length" in hint
+        assert _asked_hint(ParsedRequest()) == ""

@@ -1,0 +1,142 @@
+{
+  "bras": [
+    {
+      "id": "halobliss",
+      "name": "Halobliss"
+    },
+    {
+      "id": "artclass",
+      "name": "art class (Target)"
+    },
+    {
+      "id": "hanes",
+      "name": "Hanes"
+    },
+    {
+      "id": "auden",
+      "name": "Auden (Target)"
+    },
+    {
+      "id": "pepper",
+      "name": "Pepper"
+    },
+    {
+      "id": "aerie",
+      "name": "Aerie"
+    },
+    {
+      "id": "thirdlove",
+      "name": "ThirdLove"
+    },
+    {
+      "id": "cuup",
+      "name": "CUUP"
+    },
+    {
+      "id": "littlewomen",
+      "name": "Little Women"
+    },
+    {
+      "id": "negative",
+      "name": "Negative Underwear"
+    },
+    {
+      "id": "natori",
+      "name": "Natori"
+    },
+    {
+      "id": "wacoal",
+      "name": "Wacoal"
+    },
+    {
+      "id": "skims",
+      "name": "SKIMS"
+    }
+  ],
+  "bottoms": [
+    {
+      "id": "pacsun",
+      "name": "PacSun",
+      "styles": [
+        "Kaia Ultimate Low Rise",
+        "Low Rise",
+        "Casey Low Rise Baggy",
+        "Mid rise",
+        "Light Mom Jean",
+        "Light High Waisted Straight Leg"
+      ]
+    },
+    {
+      "id": "aeropostale",
+      "name": "Aeropostale",
+      "styles": [
+        "Super Low-Rise",
+        "Super Low-Rise Skater Jorts",
+        "Super Low-Rise Baggy Wide Leg"
+      ]
+    },
+    {
+      "id": "madewell-petite",
+      "name": "Madewell Petite",
+      "styles": []
+    },
+    {
+      "id": "jcrew-petite",
+      "name": "J.Crew Petite",
+      "styles": []
+    },
+    {
+      "id": "anntaylor-petite",
+      "name": "Ann Taylor Petite",
+      "styles": []
+    },
+    {
+      "id": "abercrombie-curve-love",
+      "name": "Abercrombie Curve Love",
+      "styles": [
+        "Curve Love Ultra High Rise 90s Straight"
+      ]
+    },
+    {
+      "id": "reformation-petites",
+      "name": "Reformation Petites",
+      "styles": []
+    },
+    {
+      "id": "levis",
+      "name": "Levi's",
+      "styles": []
+    },
+    {
+      "id": "agolde",
+      "name": "AGOLDE",
+      "styles": []
+    },
+    {
+      "id": "everlane",
+      "name": "Everlane",
+      "styles": [
+        "The Low-Key Jean",
+        "The Mid-Way Jean",
+        "The Original Cheeky Jean",
+        "The Way-High Slim Jean",
+        "The Way-High Jean"
+      ]
+    },
+    {
+      "id": "uniqlo",
+      "name": "Uniqlo",
+      "styles": []
+    },
+    {
+      "id": "mott-and-bow",
+      "name": "Mott & Bow",
+      "styles": []
+    },
+    {
+      "id": "revice",
+      "name": "Revice",
+      "styles": []
+    }
+  ]
+}

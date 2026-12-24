@@ -33,6 +33,8 @@ export interface Source {
   kind: SourceKind
 }
 
+export type LengthName = 'short' | 'regular' | 'long'
+
 export interface Recommendation {
   size: string
   confidence: AnswerConfidence
@@ -45,6 +47,15 @@ export interface Recommendation {
    * the service from the brand's own label list, never written by the model.
    */
   size_note?: string | null
+  /**
+   * Bottoms only: the inseam the engine picked from the style's own lengths,
+   * and that length's name where the brand names them (S/R/L). Both are the
+   * engine's figures, relayed, never the model's.
+   */
+  inseam_in?: number | null
+  length_name?: LengthName | null
+  /** The style the answer is about, from the engine's match. Bottoms only. */
+  style_name?: string | null
   /** The engine's own size row. Its shape differs by category. */
   chart_row?: Record<string, unknown> | null
 }

@@ -18,6 +18,13 @@ export interface EngineRequest {
   measurements: Measurements
   /** Limit the answer to one brand, by `id`. Omitted means score every brand. */
   brandId?: string
+  /**
+   * Score only this one of the brand's styles, by its exact `name`. Needs
+   * `brandId`. Without it the engine represents a brand by its best-scoring
+   * style, so a question about PacSun's Kaia could be answered with the
+   * numbers of a different PacSun jean.
+   */
+  styleName?: string
   /** Brands the wearer has said fit them. Boosts their score, never invents one. */
   trustedIds?: string[]
   category?: Category
@@ -149,7 +156,7 @@ function assertEnum<T extends string>(value: unknown, allowed: readonly T[], fie
  * not as proof that a single field is in inches.
  */
 export function parseRequest(body: unknown): Required<Pick<EngineRequest, 'measurements' | 'category' | 'trustedIds'>> &
-  Pick<EngineRequest, 'brandId'> {
+  Pick<EngineRequest, 'brandId' | 'styleName'> {
   if (typeof body !== 'object' || body === null) throw new ValidationError('body must be a JSON object')
   const raw = body as Record<string, unknown>
 
@@ -213,7 +220,16 @@ export function parseRequest(body: unknown): Required<Pick<EngineRequest, 'measu
     brandId = raw.brandId
   }
 
+  let styleName: string | undefined
+  if (raw.styleName != null) {
+    if (typeof raw.styleName !== 'string' || !raw.styleName.trim()) {
+      throw new ValidationError('styleName must be a non-empty string')
+    }
+    if (!brandId) throw new ValidationError('styleName needs a brandId')
+    styleName = raw.styleName
+  }
+
   const category = raw.category == null ? 'both' : assertEnum(raw.category, CATEGORIES, 'category')
 
-  return { measurements: out as unknown as Measurements, trustedIds, brandId, category }
+  return { measurements: out as unknown as Measurements, trustedIds, brandId, styleName, category }
 }

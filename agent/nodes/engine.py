@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import structlog
 
+from agent.sizing import match_label
 from agent.state import AgentState
 from agent.tools.engine import (
     EngineError,
@@ -101,6 +102,7 @@ async def engine_node(state: AgentState) -> dict:
             Measurements(**measurements),
             brand_id=brand_id,
             category=_category_for_engine(category),  # type: ignore[arg-type]
+            style_name=request.style_name if request else None,
         )
     except UnknownBrandError as exc:
         # Reported, not guessed around. The agent says it has no chart for this
@@ -118,7 +120,10 @@ async def engine_node(state: AgentState) -> dict:
 
     payload = result.model_dump()
     matches = _matches(payload, category)
-    ranked = [m["size"]["label"] for m in matches if m.get("size", {}).get("label")]
+    # The label on the tag, not the engine's grading label: where the engine's
+    # inseam pick is Aeropostale's short, the allow-list says 000S, so the model
+    # can only ever name the size that is actually for sale at that length.
+    ranked = [label for label in (match_label(m) for m in matches) if label]
 
     # The alteration, from the engine. The brand the shopper named comes first;
     # with no brand there is no single garment to hem.

@@ -23,6 +23,16 @@ or implied.
 - `fit_intent`: how they want it to sit, if they say — "fitted", "relaxed", \
 "oversized", or "true_to_size". Null if they do not say.
 - `requested_size`: if they name a size — "000L", "size 22", "a 32A" — copy the label exactly as they wrote it, letters and all. Do NOT normalise it, do not drop a length letter, and do not correct what looks like a mistake. Null if they name no size. Getting this wrong means answering a question they did not ask.
+- `requested_length`: if they name a leg length in WORDS — "short", "regular", "long" ("tall" means long) — set it. A length letter inside a size label, like the L in "000L", is not this field: leave that in `requested_size` exactly as written. Do not read "petite" as a length; on this site it describes a frame.
+- `requested_style`: a style or product line they name — "the Kaia", "Casey", \
+"super low-rise", "Low-Key" — in their words. A description on its own is not a \
+style: "low rise jeans", "high waisted", "baggy", "straight leg" with no product \
+name leaves this null.
+- `style_name`: the exact style name, from that brand's styles in the list below, \
+that `requested_style` names. Null if their words fit none of the brand's styles \
+or fit more than one equally. Never pick the nearest-sounding one.
 - Pull the item name from a link's slug when a link is all you have."""
 
-BRAND_LIST_HEADER = "Known brand ids (use these exactly, or null):"
+BRAND_LIST_HEADER = (
+    "Known brand ids (use these exactly, or null), with each brand's known styles:"
+)

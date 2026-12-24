@@ -19,6 +19,7 @@ import httpx
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from agent.config import get_settings
+from agent.sizing import squash, style_needles
 
 BreastShape = Literal["shallow", "average", "full-on-top", "full-on-bottom"]
 RootWidth = Literal["narrow", "average", "wide"]
@@ -281,6 +282,7 @@ async def call_engine(
     brand_id: str | None = None,
     trusted_ids: list[str] | None = None,
     category: Category = "both",
+    style_name: str | None = None,
     client: httpx.AsyncClient | None = None,
 ) -> EngineResult:
     """Call the TypeScript engine and validate the response.
@@ -296,6 +298,9 @@ async def call_engine(
     }
     if brand_id:
         payload["brandId"] = brand_id
+        # Only with a brand: the engine refuses a style on its own.
+        if style_name:
+            payload["styleName"] = style_name
     if trusted_ids:
         payload["trustedIds"] = trusted_ids
 
@@ -334,6 +339,8 @@ class Brand(BaseModel):
 
     id: str
     name: str
+    #: Bottoms only: the exact names of the styles the engine has measured.
+    styles: list[str] = Field(default_factory=list)
 
 
 class BrandCatalogue(BaseModel):
@@ -365,6 +372,34 @@ class BrandCatalogue(BaseModel):
             bare = brand.name.lower().split("(")[0]
             if needle == "".join(bare.split()):
                 return brand.id
+        return None
+
+    def styles_for(self, brand_id: str | None) -> list[str]:
+        for brand in self.bottoms:
+            if brand.id == brand_id:
+                return list(brand.styles)
+        return []
+
+    def resolve_style(self, brand_id: str | None, text: str | None) -> str | None:
+        """Her words for a style, onto one exact style name of that brand.
+
+        As conservative as `resolve`. An exact name wins; otherwise the words
+        must sit inside exactly one style's name ("kaia" in "Kaia Ultimate Low
+        Rise"). Two candidates is no answer: "super low" is three Aeropostale
+        styles, and picking one would be a guess.
+        """
+        styles = self.styles_for(brand_id)
+        if not styles:
+            return None
+        for needle in style_needles(text or ""):
+            for style in styles:
+                if needle == squash(style):
+                    return style
+            candidates = [style for style in styles if needle in squash(style)]
+            if len(candidates) == 1:
+                return candidates[0]
+            if candidates:
+                return None  # several: a guess either way
         return None
 
 

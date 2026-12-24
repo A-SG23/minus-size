@@ -1,7 +1,9 @@
 """R3: the retrieve node, which does not always run.
 
 The PRD is explicit that fit notes are fetched only when the engine cannot pick
-a clear winner, or when the category has known quirks. That conditionality is
+a clear winner, or when the category has known quirks. In practice a named brand
+now always searches, because a measured garment outranks any chart; see the
+`named_brand` trigger. That conditionality is
 the point: retrieval costs a call and dilutes an answer the maths already
 settled. The decision lives in the router; this node does the search and records
 why it ran.
@@ -51,6 +53,16 @@ def retrieval_reason(state: AgentState) -> str:
     # in the corpus.
     if state.get("chart_estimated"):
         return "chart_estimated"
+    # A named brand is enough on its own. The corpus holds tape-measure readings
+    # of real garments, and those beat a published chart, not just a graded one:
+    # Aeropostale's chart puts a 000 at a 32.5" hip, and the measured pair says
+    # it wears with no gap on a 30" one. Until 2026-12-23 the 000 was off their
+    # chart, so `chart_estimated` happened to fetch that note; once the chart
+    # arrived with the 000 on it, the best evidence in the corpus would have
+    # stopped reaching the answer. The search is filtered by brand, so a brand
+    # with no notes costs one embedding and returns nothing.
+    if request and request.brand_id:
+        return "named_brand"
     return "none"
 
 

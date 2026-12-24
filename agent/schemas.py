@@ -21,6 +21,7 @@ Confidence = Literal["low", "medium", "high"]
 Category = Literal["bra", "bottoms", "shirt", "both"]
 FitIntent = Literal["true_to_size", "fitted", "relaxed", "oversized"]
 FabricStretch = Literal["none", "some", "high"]
+LengthName = Literal["short", "regular", "long"]
 
 
 class ParsedRequest(BaseModel):
@@ -36,11 +37,28 @@ class ParsedRequest(BaseModel):
     brand_name: str | None = Field(None, description="Brand as the shopper wrote it")
     brand_id: str | None = Field(None, description="Matched id from src/data/*Brands.ts")
     item_name: str | None = Field(None, description="The product, as named by the shopper")
+    #: A named style or product line ("the Kaia", "Casey"), in her words. The
+    #: pair mirrors brand_name / brand_id: the words she used, and the exact
+    #: style they resolve to. A brand is otherwise represented by its
+    #: best-scoring style, which answers a Kaia question with another jean's
+    #: numbers.
+    requested_style: str | None = Field(
+        None, description="A style or product line the shopper named, in their words"
+    )
+    style_name: str | None = Field(
+        None, description="Exact style name from the known styles for that brand, or null"
+    )
     #: A size she named herself, verbatim, e.g. "000L". Captured because asking
     #: "will 000L fit?" is a question about 000L — answering with a different
     #: label and no comment silently rewrites what she asked.
     requested_size: str | None = Field(
         None, description="A size label the shopper named, copied exactly as written"
+    )
+    #: A leg length named in words ("in the long"). A letter inside a label, like
+    #: the L in 000L, stays in `requested_size` and is split out in Python, where
+    #: it cannot be misread.
+    requested_length: LengthName | None = Field(
+        None, description="A leg length the shopper named in words: short, regular or long"
     )
     category: Category | None = None
     fabric_stretch: FabricStretch | None = None
@@ -85,6 +103,15 @@ class Recommendation(BaseModel):
     #: one being recommended. Computed in `agent.sizing`, never by the model:
     #: a rule that fires only when the model remembers it is not a rule.
     size_note: str | None = None
+
+    #: The inseam to buy, for bottoms: the engine's own `bestInseam`. With
+    #: `length_name` where the style names its lengths, so a PacSun answer can
+    #: say "the short" and not leave her to buy the regular by default.
+    inseam_in: float | None = None
+    length_name: LengthName | None = None
+    #: The style the answer is about, from the engine's match. Shown with the
+    #: size because "22" alone does not say which PacSun jean it is for.
+    style_name: str | None = None
 
     #: Carried through so the UI can show the chart row behind the pick
     #: (user story 4) without a second call.

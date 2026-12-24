@@ -1115,6 +1115,21 @@ figcaption {
   line-height: 1;
 }
 
+/* Which jean, and the length to buy, sit under the size: for a jean, the three
+   together are what she orders. */
+.hero-style {
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--ink);
+  margin-top: 8px;
+}
+
+.hero-length {
+  font-size: 13.5px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
 .hero-label {
   font-size: 12px;
   text-transform: uppercase;

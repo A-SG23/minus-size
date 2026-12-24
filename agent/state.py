@@ -20,7 +20,7 @@ from agent.schemas import ClarifyingQuestion, ParsedRequest, Recommendation
 #: Why the graph decided to retrieve. Recorded because R3 makes retrieval
 #: conditional, and "why did it search?" is the first question of any trace.
 RetrievalReason = Literal[
-    "close_call", "quirky_category", "chart_estimated", "unknown_brand", "none"
+    "close_call", "quirky_category", "chart_estimated", "named_brand", "unknown_brand", "none"
 ]
 
 

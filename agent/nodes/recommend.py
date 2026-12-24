@@ -13,6 +13,8 @@ Three guards sit between the model and the answer:
 
 from __future__ import annotations
 
+import re
+
 import structlog
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_google_genai import ChatGoogleGenerativeAI
@@ -27,7 +29,7 @@ from agent.prompts.recommend import (
     RECOMMEND_SYSTEM,
 )
 from agent.schemas import ModelAnswer, Recommendation, Source
-from agent.sizing import reconcile
+from agent.sizing import LENGTH_NAMES, length_letter_for, match_label, reconcile, style_note
 from agent.state import AgentState
 
 log = structlog.get_logger(__name__)
@@ -94,7 +96,9 @@ def _options_block(state: AgentState, ranked: list[str]) -> str:
 
     by_label: dict[str, dict] = {}
     for match in matches:
-        label = (match.get("size") or {}).get("label")
+        # The same label the engine node put on the allow-list, so a 000S pick
+        # finds its own facts rather than none.
+        label = match_label(match)
         if label and label not in by_label:
             by_label[label] = match
 
@@ -164,8 +168,23 @@ def _available_labels(state: AgentState, ranked: list[str]) -> list[str]:
     return ranked
 
 
-def _chart_row(state: AgentState) -> dict | None:
-    """The size-chart row behind the pick, for user story 4."""
+#: Section labels from the facts block that the model sometimes copies onto
+#: a reason. The prompt forbids it; this makes the rule hold when it forgets.
+_LABEL_PREFIX = re.compile(r"^\s*(?:caution|note|warning|reason)\s*:\s*", re.IGNORECASE)
+
+
+def _clean_reason(reason: str) -> str:
+    stripped = _LABEL_PREFIX.sub("", reason).strip()
+    return stripped[:1].upper() + stripped[1:] if stripped else reason.strip()
+
+
+def _join_notes(*notes: str | None) -> str | None:
+    present = [note for note in notes if note]
+    return " ".join(present) if present else None
+
+
+def _brand_match(state: AgentState) -> dict | None:
+    """The engine's match for the brand she named, if she named one."""
     result = state.get("engine_result") or {}
     request = state.get("request")
     brand_id = request.brand_id if request else None
@@ -174,8 +193,24 @@ def _chart_row(state: AgentState) -> dict | None:
     for group in ("bottoms", "bras"):
         for match in (result.get(group) or {}).get("matches", []):
             if match.get("brand", {}).get("id") == brand_id:
-                return match.get("size")
+                return match
     return None
+
+
+def _chart_row(state: AgentState) -> dict | None:
+    """The size-chart row behind the pick, for user story 4.
+
+    Labelled as the tag reads. 000S, 000R and 000L share every figure on this
+    row, so printing the length she should buy changes no number on it.
+    """
+    match = _brand_match(state)
+    if not match or not match.get("size"):
+        return None
+    row = dict(match["size"])
+    label = match_label(match)
+    if label:
+        row["label"] = label
+    return row
 
 
 def _no_chart_answer(state: AgentState) -> dict:
@@ -202,6 +237,26 @@ def _no_chart_answer(state: AgentState) -> dict:
     }
 
 
+def _asked_hint(request) -> str:
+    """Tell the model what she named, without letting it narrate the swap."""
+    if not request:
+        return ""
+    named = []
+    if request.requested_size:
+        named.append(f"size {request.requested_size}")
+    if request.requested_length:
+        named.append(f"the {request.requested_length} length")
+    if not named:
+        return ""
+    what = " in ".join(named)
+    return (
+        f"They asked about {what} by name. Any difference between that and your "
+        f"pick is explained for them separately, so do NOT narrate it in your "
+        f"reasons — give the fit facts. Never write as though what they named is "
+        f"what you are recommending."
+    )
+
+
 async def recommend_node(state: AgentState) -> dict:
     """Pick among the engine's sizes, explain it, and attach the alteration."""
     ranked = state.get("ranked_sizes") or []
@@ -218,15 +273,7 @@ async def recommend_node(state: AgentState) -> dict:
         f"Brand: {request.brand_name or request.brand_id}" if request else "",
         f"Item: {request.item_name}" if request and request.item_name else "",
         f"Fit they want: {request.fit_intent}" if request and request.fit_intent else "",
-        (
-            f"They asked about size {request.requested_size} by name. The "
-            f"difference between that and your pick is explained for them "
-            f"separately, so do NOT narrate the swap in your reasons — give the "
-            f"fit facts. Just never write as though {request.requested_size} is "
-            f"the size you are recommending."
-            if request and request.requested_size
-            else ""
-        ),
+        _asked_hint(request),
         f"{BODY_HEADER}\n{_body_block(state)}" if _body_block(state) else "",
         f"{OPTIONS_HEADER}\n{_options_block(state, ranked)}",
         f"{NOTES_HEADER}\n{notes_block}" if notes else NO_NOTES,
@@ -258,22 +305,49 @@ async def recommend_node(state: AgentState) -> dict:
             Source(label=f"{request.brand_name or request.brand_id} size chart", kind="size_chart")
         )
 
+    # The length the engine chose, named where the style names its lengths.
+    match = _brand_match(state) or {}
+    best_inseam = match.get("bestInseam")
+    style = match.get("style") or {}
+    lengths = style.get("lengths")
+    chosen_letter = length_letter_for(best_inseam, lengths)
+    brand_name = (match.get("brand") or {}).get("name") or (
+        request.brand_name if request else None
+    )
+
     recommendation = Recommendation(
         size=size,
         confidence=answer.confidence,
         # Guard 2: the alteration is the engine's number, not the model's.
         alteration=describe_alteration(state.get("hem_in")),
-        reasons=answer.reasons,
+        reasons=[_clean_reason(reason) for reason in answer.reasons],
         sources=sources,
         chart_row=_chart_row(state),
         # Guard 4: she named a size, so the answer owes her an account of it.
         # Computed here rather than asked of the model, because the failure this
         # fixes was the model quietly swapping 000L for 000R and saying nothing.
-        size_note=reconcile(
-            request.requested_size if request else None,
-            size,
-            _available_labels(state, ranked),
+        # The style first: if the answer is about a different jean, every
+        # figure after it is too.
+        size_note=_join_notes(
+            style_note(
+                request.requested_style if request else None,
+                request.style_name if request else None,
+                style.get("name"),
+                brand_name or "this brand",
+            ),
+            reconcile(
+                request.requested_size if request else None,
+                size,
+                _available_labels(state, ranked),
+                requested_length=request.requested_length if request else None,
+                lengths=lengths,
+                chosen_inseam=best_inseam,
+                wearer_inseam=(state.get("measurements") or {}).get("inseamIn"),
+            ),
         ),
+        inseam_in=best_inseam,
+        length_name=LENGTH_NAMES.get(chosen_letter) if chosen_letter else None,
+        style_name=style.get("name"),
     )
 
     log.info(

@@ -72,7 +72,17 @@ function bottomMatch(m: BottomMatch) {
       /* A published chart row and a stocked size are different things. */
       publishedLabels: m.brand.publishedLabels ?? m.brand.sizeLabels,
     },
-    style: m.style ? { name: m.style.name, frontRiseIn: m.style.frontRiseIn, confidence: m.style.confidence } : undefined,
+    style: m.style
+      ? {
+          name: m.style.name,
+          frontRiseIn: m.style.frontRiseIn,
+          confidence: m.style.confidence,
+          /* Which inseam is the short, regular and long, where the source says.
+           * Pure data: the engine still picks `bestInseam` on its own. The agent
+           * reads this to name the length and to answer "what about the long?" */
+          lengths: m.style.lengths,
+        }
+      : undefined,
     /* The chart row the engine actually used, for citation.
      *
      * `frontRiseIn` is the rise the engine SCORED on, which is the style's own
@@ -118,7 +128,13 @@ export default async function handler(req: Request): Promise<Response> {
       bottomBrands: BOTTOM_BRANDS.length,
       brands: {
         bras: BRA_BRANDS.map((b) => ({ id: b.id, name: b.name })),
-        bottoms: BOTTOM_BRANDS.map((b) => ({ id: b.id, name: b.name })),
+        // The style names too, for the same reason: "the Kaia" has to map onto
+        // an exact style or onto nothing, never onto a near miss.
+        bottoms: BOTTOM_BRANDS.map((b) => ({
+          id: b.id,
+          name: b.name,
+          styles: (b.styles ?? []).map((s) => s.name),
+        })),
       },
     })
   }
@@ -138,12 +154,32 @@ export default async function handler(req: Request): Promise<Response> {
     return json({ error: 'body must be valid JSON' }, 400)
   }
 
-  const { measurements, trustedIds, brandId, category } = parsed
+  const { measurements, trustedIds, brandId, styleName, category } = parsed
 
   const profile = computeProfile(measurements)
 
   const braBrands = brandId ? BRA_BRANDS.filter((b) => b.id === brandId) : BRA_BRANDS
-  const bottomBrands = brandId ? BOTTOM_BRANDS.filter((b) => b.id === brandId) : BOTTOM_BRANDS
+  let bottomBrands = brandId ? BOTTOM_BRANDS.filter((b) => b.id === brandId) : BOTTOM_BRANDS
+
+  // A named style narrows the brand to that style before it reaches the
+  // engine. This selects the input; the engine scores it exactly as it scores
+  // any style. Bras have no styles, so a bra request ignores it.
+  if (styleName && category !== 'bra') {
+    const brand = bottomBrands[0]
+    const style = brand?.styles?.find((s) => s.name === styleName)
+    if (!brand || !style) {
+      return json(
+        {
+          error: 'unknown styleName',
+          brandId,
+          styleName,
+          knownStyles: (brand?.styles ?? []).map((s) => s.name),
+        },
+        404,
+      )
+    }
+    bottomBrands = [{ ...brand, styles: [style] }]
+  }
 
   // An unknown brandId is reported rather than silently answered on no data.
   // The agent must be able to say "I have no chart for this brand" instead of

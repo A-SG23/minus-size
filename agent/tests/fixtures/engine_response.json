@@ -120,7 +120,7 @@
           "id": "hanes",
           "name": "Hanes",
           "confidence": "sourced",
-          "sourceNote": "The balconette fit and the teen line's S/M/L tiers are both first-hand wearer reports, the balconette backed by a verified fit record (32A, perfect). Band and cup ranges are ESTIMATED.",
+          "sourceNote": "The balconette fit and the teen line's S/M/L tiers are both first-hand wearer reports, the balconette backed by a verified fit record (32A, perfect). The 30-band floor and the rib-cage-plus-4 band rule are from Hanes's own girls' charts. The top of the band range and the cup range are ESTIMATED.",
           "source": "https://www.hanes.com",
           "url": "https://www.hanes.com",
           "petiteRelevance": "One of only two ranges found that grade coverage separately, and the tier sits on a mainstream t-shirt bra rather than a specialist product.",
@@ -143,6 +143,37 @@
           "Grades footprint separately from cup volume"
         ],
         "cautions": []
+      },
+      {
+        "brand": {
+          "id": "auden",
+          "name": "Auden (Target)",
+          "confidence": "verified",
+          "sourceNote": "Size table transcribed from Auden's own chart on the strapless bra page. Construction (wire, shape) is from one measured fit record, the 32A lightly lined strapless.",
+          "source": "https://www.target.com/s?searchTerm=auden+bra",
+          "url": "https://www.target.com/s?searchTerm=auden+bra",
+          "petiteRelevance": "Charts down to a 32AA, which is further than most mainstream ranges, but stops there: a bust under 32\" is off the bottom of the chart.",
+          "gradesFootprint": false
+        },
+        "size": {
+          "label": "32A",
+          "band": 32,
+          "cup": "A",
+          "cupIndex": 1
+        },
+        "available": true,
+        "trusted": false,
+        "score": 100,
+        "note": "Their own chart puts you in 32A",
+        "reasons": [
+          "Their own chart puts you in 32A on both measurements",
+          "Your band sits at the small end of their range, where the pattern is actually graded rather than scaled down",
+          "Cut suits average shape",
+          "Average wires match your root width"
+        ],
+        "cautions": [
+          "Their 32 band is drafted for a 27.5\" rib cage against your 30\""
+        ]
       },
       {
         "brand": {
@@ -199,34 +230,6 @@
           "Average wires match your root width"
         ],
         "cautions": []
-      },
-      {
-        "brand": {
-          "id": "negative",
-          "name": "Negative Underwear",
-          "confidence": "estimated",
-          "sourceNote": "Range and fit characteristics not confirmed.",
-          "source": "https://negativeunderwear.com",
-          "url": "https://negativeunderwear.com",
-          "petiteRelevance": "Low gore and shallow cups suit a short torso and a shallow root.",
-          "gradesFootprint": false
-        },
-        "size": {
-          "label": "32B",
-          "band": 32,
-          "cup": "B",
-          "cupIndex": 2
-        },
-        "available": true,
-        "trusted": false,
-        "score": 97,
-        "note": "Low centre gore suits a short torso",
-        "reasons": [
-          "Your band sits at the small end of their range, where the pattern is actually graded rather than scaled down",
-          "Cut suits average shape",
-          "Average wires match your root width"
-        ],
-        "cautions": []
       }
     ],
     "notes": [
@@ -244,7 +247,7 @@
           "id": "aeropostale",
           "name": "Aeropostale",
           "confidence": "verified",
-          "sourceNote": "Waist and hip for 00 and up transcribed from Aeropostale's own chart. The super low-rise style specs are measured from an owned garment. Other inseam options are ESTIMATED.",
+          "sourceNote": "Waist and hip for every listed size transcribed from Aeropostale's own chart, 000 included (data/size_charts/aeropostale.json). The Super Low-Rise rise is measured from an owned 000R; its three lengths are the wearer's worn figures. The brand-level inseam options are ESTIMATED and only apply to a style with no specs.",
           "source": "https://www.aeropostale.com/size-charts/womens-size-chart.html",
           "url": "https://www.aeropostale.com",
           "sizeSystem": "alpha-numeric",
@@ -262,6 +265,7 @@
             "12R"
           ],
           "publishedLabels": [
+            "000R",
             "00R",
             "0R",
             "2R",
@@ -430,7 +434,7 @@
           "id": "pacsun",
           "name": "PacSun",
           "confidence": "verified",
-          "sourceNote": "Waist and hip transcribed from PacSun's published chart (sizes 23 and up). The Casey rise and the three inseam lengths are REAL published product specs. The Kaia Ultimate Low Rise and Low Rise are MEASURED off owned pairs in size 22 (7\" and 8.5\" front rise, 33.25\" regular inseam). The mid-rise figure remains a first-hand wearer report. Size 22 is stocked but sits below the published chart.",
+          "sourceNote": "Waist and hip transcribed from PacSun's published chart (sizes 23 and up; data/size_charts/pacsun.json). The Casey rise, leg opening and three lengths, and the Kaia's short and long, are REAL published product specs. The Kaia Ultimate Low Rise and Low Rise are MEASURED off owned pairs in size 22 (7\" and 8.5\" front rise, 33.25\" regular inseam). The mid-rise figure remains a first-hand wearer report. Size 22 is stocked but sits below the published chart.",
           "source": "https://www.pacsun.com/sizechart-womens-jeans.html",
           "url": "https://www.pacsun.com/womens/jeans/",
           "sizeSystem": "denim-numeric",
@@ -464,28 +468,33 @@
         },
         "style": {
           "name": "Casey Low Rise Baggy",
-          "frontRiseIn": 9.125,
-          "confidence": "verified"
+          "frontRiseIn": 9.25,
+          "confidence": "verified",
+          "lengths": {
+            "S": 31,
+            "R": 33,
+            "L": 35
+          }
         },
         "size": {
           "label": "23",
           "waistIn": 24,
           "hipIn": 34.5,
-          "frontRiseIn": 9.125,
+          "frontRiseIn": 9.25,
           "riseIsGraded": false
         },
         "chartEstimated": false,
         "trusted": false,
-        "score": 87,
+        "score": 86,
         "waistGapIn": 1.5,
         "riseClass": "mid",
-        "riseExcessIn": 0.14899999999999913,
+        "riseExcessIn": 0.27399999999999913,
         "riseSits": "between your waist and hip",
         "bestInseam": 31,
         "hemIn": 1,
         "note": "Waistband may gap 1.5\" at the back",
         "reasons": [
-          "9.1\" front rise reads as a true mid rise on you — it will sit between your waist and hip"
+          "9.3\" front rise reads as a true mid rise on you — it will sit between your waist and hip"
         ],
         "cautions": [
           "Drafted for 1.5\" more hip drop than you have — expect a back waistband gap at this size",
