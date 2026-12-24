@@ -19,5 +19,5 @@ matching its rise measurement. Two PacSun styles both sold as low rise measure
 sitting at the hip bone and sitting at the navel. Answer about the named style,
 never about the brand's rise category.
 
-Waist and hip fit well on a 23" waist and 30" hip. Length again needed 2" off
+Waist and hip fit well on a 22" waist and 30" hip. Length again needed 2" off
 the 33.25" regular; the 31" short in this line avoids the alteration.

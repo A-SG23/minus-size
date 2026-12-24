@@ -119,7 +119,9 @@ export const BRA_BRANDS: BraBrand[] = [
     id: 'hanes',
     name: 'Hanes',
     url: 'https://www.hanes.com',
-    bandRange: [32, 44],
+    // The girls' strapless and wire-free molded charts both start at a 30
+    // band (data/size_charts/hanes.json). The top end is still unconfirmed.
+    bandRange: [30, 44],
     cupRange: [1, 5],
     bandRunsIn: 0,
     cupRunsSteps: 0,
@@ -156,13 +158,77 @@ export const BRA_BRANDS: BraBrand[] = [
       'Their teen lightly lined invisible t-shirt bra carries the same Small/Medium/Large coverage tier as art class. The womenswear range does not.',
       'Balconette styles are wide and shallow by construction, a horizontally cut cup that covers area without demanding projection.',
       'Cut, not size, is what makes those work: a full-coverage 32A and a balconette 32A hold the same volume in very different footprints.',
+      'Their girls\' strapless chart sets the band at rib cage plus 4: a 28" rib cage is a 32 (M), a 26" a 30 (S).',
+      'Their girls\' wire-free molded chart gives one "chest" figure per size, and in wear it tracks the rib cage rather than the bust: 27.5" is a 32A. Read as a bust, it sizes a petite frame two bands too big.',
     ],
     petiteRelevance:
       'One of only two ranges found that grade coverage separately, and the tier sits on a mainstream t-shirt bra rather than a specialist product.',
     confidence: 'sourced',
     sourceNote:
-      'The balconette fit and the teen line\'s S/M/L tiers are both first-hand wearer reports, the balconette backed by a verified fit record (32A, perfect). Band and cup ranges are ESTIMATED.',
+      'The balconette fit and the teen line\'s S/M/L tiers are both first-hand wearer reports, the balconette backed by a verified fit record (32A, perfect). The 30-band floor and the rib-cage-plus-4 band rule are from Hanes\'s own girls\' charts. The top of the band range and the cup range are ESTIMATED.',
     source: 'https://www.hanes.com',
+  },
+  {
+    id: 'auden',
+    name: 'Auden (Target)',
+    url: 'https://www.target.com/s?searchTerm=auden+bra',
+    bandRange: [32, 38],
+    // AA to G. Only the 32 band reaches AA; 34 and up start at A.
+    cupRange: [0, 7],
+    bandRunsIn: 0,
+    cupRunsSteps: 0,
+    // From the measured 32A strapless: the cup width covered the full
+    // footprint, so width is not marked as a problem. Left 'average' rather
+    // than 'wide' because one garment's cup is not a brand's wire.
+    wireWidth: 'average',
+    goreHeight: 'medium',
+    // The same garment's wire is drafted for a projected breast and stands
+    // away from a shallow one, gaping at the top. That is a shape judgement
+    // from a measured fit record, not a guess, so shallow is left out.
+    suitsShapes: ['average', 'full-on-top', 'full-on-bottom'],
+    // Their own chart, transcribed in data/size_charts/auden.json. Underbust is
+    // the midpoint of each band's printed range; overbust is as printed.
+    sizeTable: [
+      { label: '32AA', band: 32, underbustIn: 27.5, overbustIn: 32 },
+      { label: '32A', band: 32, underbustIn: 27.5, overbustIn: 33 },
+      { label: '32B', band: 32, underbustIn: 27.5, overbustIn: 34 },
+      { label: '32C', band: 32, underbustIn: 27.5, overbustIn: 35 },
+      { label: '32D', band: 32, underbustIn: 27.5, overbustIn: 36 },
+      { label: '32DD', band: 32, underbustIn: 27.5, overbustIn: 37 },
+      { label: '32DDD', band: 32, underbustIn: 27.5, overbustIn: 38 },
+      { label: '32G', band: 32, underbustIn: 27.5, overbustIn: 39 },
+      { label: '34A', band: 34, underbustIn: 29.5, overbustIn: 35 },
+      { label: '34B', band: 34, underbustIn: 29.5, overbustIn: 36 },
+      { label: '34C', band: 34, underbustIn: 29.5, overbustIn: 37 },
+      { label: '34D', band: 34, underbustIn: 29.5, overbustIn: 38 },
+      { label: '34DD', band: 34, underbustIn: 29.5, overbustIn: 39 },
+      { label: '34DDD', band: 34, underbustIn: 29.5, overbustIn: 40 },
+      { label: '34G', band: 34, underbustIn: 29.5, overbustIn: 41 },
+      { label: '36A', band: 36, underbustIn: 31.5, overbustIn: 37 },
+      { label: '36B', band: 36, underbustIn: 31.5, overbustIn: 38 },
+      { label: '36C', band: 36, underbustIn: 31.5, overbustIn: 39 },
+      { label: '36D', band: 36, underbustIn: 31.5, overbustIn: 40 },
+      { label: '36DD', band: 36, underbustIn: 31.5, overbustIn: 41 },
+      { label: '36DDD', band: 36, underbustIn: 31.5, overbustIn: 42 },
+      { label: '36G', band: 36, underbustIn: 31.5, overbustIn: 43 },
+      { label: '38A', band: 38, underbustIn: 33.5, overbustIn: 39 },
+      { label: '38B', band: 38, underbustIn: 33.5, overbustIn: 40 },
+      { label: '38C', band: 38, underbustIn: 33.5, overbustIn: 41 },
+      { label: '38D', band: 38, underbustIn: 33.5, overbustIn: 42 },
+      { label: '38DD', band: 38, underbustIn: 33.5, overbustIn: 43 },
+      { label: '38DDD', band: 38, underbustIn: 33.5, overbustIn: 44 },
+      { label: '38G', band: 38, underbustIn: 33.5, overbustIn: 45 },
+    ],
+    notes: [
+      'Their chart starts at 32AA, for a 27-28" rib cage and a 32" bust. Below that bust, 32AA is the closest they make.',
+      'Bralettes and camis run alpha: 32A and 32B are an XS, 32C and 34A an S.',
+    ],
+    petiteRelevance:
+      'Charts down to a 32AA, which is further than most mainstream ranges, but stops there: a bust under 32" is off the bottom of the chart.',
+    confidence: 'verified',
+    sourceNote:
+      'Size table transcribed from Auden\'s own chart on the strapless bra page. Construction (wire, shape) is from one measured fit record, the 32A lightly lined strapless.',
+    source: 'https://www.target.com/s?searchTerm=auden+bra',
   },
   {
     id: 'pepper',
@@ -284,17 +350,23 @@ export const BRA_BRANDS: BraBrand[] = [
     id: 'natori',
     name: 'Natori',
     url: 'https://www.natori.com',
-    bandRange: [30, 40],
+    // From their Bliss Perfect chart (data/size_charts/natori.json), which
+    // runs 28 to 44. Replaces an unconfirmed 30 to 40.
+    bandRange: [28, 44],
     cupRange: [1, 7],
     bandRunsIn: 0,
     cupRunsSteps: 0,
     wireWidth: 'average',
     goreHeight: 'medium',
     suitsShapes: ['average', 'full-on-top'],
-    notes: ['Mid-range grading, no petite-specific engineering.'],
-    petiteRelevance: 'Carries a 30 band but starts cups at A.',
-    confidence: 'estimated',
-    sourceNote: 'Range not confirmed.',
+    notes: [
+      'Mid-range grading, no petite-specific engineering.',
+      'Their Bliss Perfect chart maps a 27-28" rib cage to a 32 band (XS), 25-26" to a 30 and 23-24" to a 28 (both XXS). It names no cups.',
+    ],
+    petiteRelevance: 'Charts a 28 band, for a 23-24" rib cage, which few mainstream ranges reach. Cups start at A.',
+    confidence: 'sourced',
+    sourceNote:
+      'Band range transcribed from Natori\'s Bliss Perfect chart, which gives band, alpha size, bust and rib cage but no cup. The cup range is ESTIMATED.',
     source: 'https://www.natori.com',
   },
   {

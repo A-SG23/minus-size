@@ -1,0 +1,48 @@
+{
+  "brand_id": "aeropostale",
+  "brand": "Aeropostale",
+  "category": "bottoms",
+  "received": "2026-12-23",
+  "provided_by": "the wearer, copied from aeropostale.com",
+  "body_chart": {
+    "measures": "body",
+    "source": "Aeropostale women's bottoms size chart, as linked from the Super Low-Rise jean page",
+    "reading": "Each alpha size covers one or two numeric sizes. Where a row gives a range, the first value belongs to the first numeric size and the second to the second.",
+    "rows": [
+      { "alpha": "XXS", "numeric": ["000"], "waist_in": [22.5], "hip_in": [32.5], "curvy_hip_in": [34.5] },
+      { "alpha": "XS", "numeric": ["00", "0"], "waist_in": [23.5, 24.5], "hip_in": [33.5, 34.5], "curvy_hip_in": [35.5, 36.5] },
+      { "alpha": "S", "numeric": ["2", "4"], "waist_in": [25.5, 26.5], "hip_in": [35.5, 36.5], "curvy_hip_in": [37.5, 38.5] },
+      { "alpha": "M", "numeric": ["6", "8"], "waist_in": [27.5, 28.5], "hip_in": [37.5, 38.5], "curvy_hip_in": [39.5, 40.5] },
+      { "alpha": "L", "numeric": ["10", "12"], "waist_in": [30, 31.5], "hip_in": [40, 41], "curvy_hip_in": [42, 43] },
+      { "alpha": "XL", "numeric": ["14", "16"], "waist_in": [33, 34.5], "hip_in": [43, 44.5], "curvy_hip_in": [45, 46.5] },
+      { "alpha": "XXL", "numeric": ["18", "20"], "waist_in": [36, 38], "hip_in": [46, 49.5], "curvy_hip_in": [48, 49.5] }
+    ],
+    "footnotes": ["XXL carries an asterisk on the site. What it marks was not recorded."]
+  },
+  "styles": [
+    {
+      "name": "Super Low-Rise",
+      "engine_style": "Super Low-Rise",
+      "same_garment_as": "data/fit_notes/aeropostale-000r-super-low-rise.md (assumed: the wearer's owned 000R pair)",
+      "published": {
+        "measures": "garment",
+        "description": ["Sits low & loose on the hips", "Wide, slouchy leg", "Super low rise"],
+        "front_rise_in": 7.75,
+        "front_rise_at_size": "6",
+        "inseam_regular_in": 32.5,
+        "inseam_short_offset_in": -2,
+        "inseam_long_offset_in": 2
+      },
+      "worn": {
+        "measures": "garment",
+        "inseam_in": { "S": 29, "R": 31, "L": 33 },
+        "basis": "Regular 31 and long 33 are the wearer's. Short 29 applies the published 2-inch step to her regular."
+      },
+      "engine_uses": "worn",
+      "wearer_notes": [
+        "The description on the website says a 32.5\" regular inseam. When it's washed once I genuinely think it goes down to 31-31.5\" based on my own worn experience, which is what matters more.",
+        "In Aeropostale the L has inseam 33 and R has inseam 31."
+      ]
+    }
+  ]
+}

@@ -241,10 +241,23 @@ export interface BraResult {
 
 export type SizeSystem = 'denim-numeric' | 'alpha-numeric'
 
+/** Short, regular, long: the same size cut to three inseams. */
+export type LengthLetter = 'S' | 'R' | 'L'
+
 export interface GarmentStyle {
   name: string
   frontRiseIn: number
   inseamOptions: number[]
+  /**
+   * Which inseam is which named length, where the source says.
+   *
+   * The engine never reads this — it picks among `inseamOptions` as before. It
+   * exists so the agent can say "the long is a 33-inch inseam" when a shopper
+   * asks about 000L, and so a 29-inch pick on a short leg is printed 000S rather
+   * than as the 000R the label list holds. Left out wherever a length is not
+   * stated, rather than inferred from the order of the inseams.
+   */
+  lengths?: Partial<Record<LengthLetter, number>>
   confidence: Confidence
   note?: string
 }

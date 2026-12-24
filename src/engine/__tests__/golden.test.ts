@@ -252,14 +252,29 @@ describe('measured garment specs beat graded estimates', () => {
 
   it('keeps Aeropostale super low-rise at the measured 6 inches', () => {
     const aero = BOTTOM_BRANDS.find((b) => b.id === 'aeropostale')!
-    const style = aero.styles!.find((s) => s.name === 'Super low-rise regular')!
+    const style = aero.styles!.find((s) => s.name === 'Super Low-Rise')!
     expect(style.frontRiseIn).toBe(6)
-    expect(style.inseamOptions).toEqual([31])
+  })
+
+  it('sells the Aeropostale super low-rise in the lengths the wearer measured', () => {
+    // Confirmed by the wearer 2026-12-23: the regular washes down from the
+    // listed 32.5" to 31", and the long is 33". The listing's lengths are not
+    // what arrives at the ankle, and the worn figure is the one that matters.
+    const aero = BOTTOM_BRANDS.find((b) => b.id === 'aeropostale')!
+    const style = aero.styles!.find((s) => s.name === 'Super Low-Rise')!
+    expect(style.lengths).toEqual({ S: 29, R: 31, L: 33 })
+    expect(style.inseamOptions).toEqual([29, 31, 33])
+  })
+
+  it('matches the reference wearer to the regular, with nothing to hem', () => {
+    const { bottom } = matchFor(reference, 'aeropostale')
+    expect(bottom!.bestInseam).toBe(31)
+    expect(bottom!.hemIn).toBe(0)
   })
 
   it('shares the super low-rise block across the jorts, changing only length', () => {
     const aero = BOTTOM_BRANDS.find((b) => b.id === 'aeropostale')!
-    const jean = aero.styles!.find((s) => s.name === 'Super low-rise regular')!
+    const jean = aero.styles!.find((s) => s.name === 'Super Low-Rise')!
     const jorts = aero.styles!.find((s) => s.name === 'Super Low-Rise Skater Jorts')!
     expect(jorts.frontRiseIn).toBe(jean.frontRiseIn)
     expect(jorts.inseamOptions).toEqual([15.5])
@@ -271,7 +286,7 @@ describe('measured garment specs beat graded estimates', () => {
     const aero = BOTTOM_BRANDS.find((b) => b.id === 'aeropostale')!
     const chart = buildChart(aero)
     const graded = chart.find((r) => r.label === '000R')!
-    const style = aero.styles!.find((s) => s.name === 'Super low-rise regular')!
+    const style = aero.styles!.find((s) => s.name === 'Super Low-Rise')!
     expect(graded.frontRiseIn - style.frontRiseIn).toBeGreaterThan(4)
   })
 })
@@ -290,5 +305,42 @@ describe('brands are named the way their shoppers find them', () => {
     const pacsun = BOTTOM_BRANDS.find((b) => b.id === 'pacsun')!
     expect(pacsun.sizeLabels).toContain('22')
     for (const label of pacsun.sizeLabels) expect(label).toMatch(/^\d+$/)
+  })
+})
+
+describe('the charts received 2026-12-23', () => {
+  it('puts the reference wearer in Auden 32AA, the size she says would have fit', () => {
+    // She owns the 32A and said 32AA would have fit better. Auden's own chart
+    // agrees: 32AA is drafted for a 32" bust, 32A for 33", and hers is 30".
+    const { bra } = matchFor(reference, 'auden')
+    expect(bra!.size.label).toBe('32AA')
+    expect(bra!.available).toBe(true)
+  })
+
+  it('says plainly that Auden does not go small enough, rather than pretending it does', () => {
+    // A table can report that a brand stops short of a body; a formula cannot.
+    const { bra } = matchFor(reference, 'auden')
+    expect(bra!.cautions.join(' ')).toMatch(/32" bust, 2\.0" fuller than yours/)
+  })
+
+  it('reads Revice from its own rise column', () => {
+    const revice = BOTTOM_BRANDS.find((b) => b.id === 'revice')!
+    const chart = buildChart(revice)
+    expect(chart.find((r) => r.label === '23')!.frontRiseIn).toBe(8)
+    expect(chart.find((r) => r.label === '36')!.frontRiseIn).toBe(11.25)
+  })
+
+  it('never treats a Revice waist as published, because Revice publishes none', () => {
+    const { bottom } = matchFor(reference, 'revice')
+    expect(bottom!.chartEstimated).toBe(true)
+    // The smallest they make, and a 34" leg on a 31" inseam.
+    expect(bottom!.size.label).toBe('23')
+    expect(bottom!.hemIn).toBe(3)
+  })
+
+  it('counts Aeropostale 000 as published now that the chart shows it', () => {
+    const { bottom } = matchFor(reference, 'aeropostale')
+    expect(bottom!.size.label).toBe('000R')
+    expect(bottom!.chartEstimated).toBe(false)
   })
 })

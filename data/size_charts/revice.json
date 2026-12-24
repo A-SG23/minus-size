@@ -1,0 +1,36 @@
+{
+  "brand_id": "revice",
+  "brand": "Revice",
+  "category": "bottoms",
+  "received": "2026-12-23",
+  "provided_by": "the wearer, copied from Revice's size chart",
+  "garment_chart": {
+    "measures": "garment",
+    "source": "Revice size chart",
+    "reading": "Every row is a measurement of the jean, not of a body. 'Top jean circumference' is the waistband all the way round; rise runs from the crotch to that waistband. Revice publishes no body waist at all.",
+    "unconfirmed": "Whether HIP is the garment's hip or the body hip the size is cut for. The chart does not say.",
+    "rows": [
+      { "size": "23", "top_circumference_in": 30, "front_rise_in": 8, "hip_in": 34, "inseam_in": 34 },
+      { "size": "24", "top_circumference_in": 31, "front_rise_in": 8.25, "hip_in": 35, "inseam_in": 34 },
+      { "size": "25", "top_circumference_in": 32, "front_rise_in": 8.5, "hip_in": 36, "inseam_in": 34 },
+      { "size": "26", "top_circumference_in": 33, "front_rise_in": 8.75, "hip_in": 37, "inseam_in": 34 },
+      { "size": "27", "top_circumference_in": 34, "front_rise_in": 9, "hip_in": 38, "inseam_in": 34 },
+      { "size": "28", "top_circumference_in": 35, "front_rise_in": 9.25, "hip_in": 39, "inseam_in": 34 },
+      { "size": "29", "top_circumference_in": 36, "front_rise_in": 9.5, "hip_in": 40, "inseam_in": 34 },
+      { "size": "30", "top_circumference_in": 37, "front_rise_in": 9.75, "hip_in": 41, "inseam_in": 34 },
+      { "size": "31", "top_circumference_in": 38, "front_rise_in": 10, "hip_in": 42, "inseam_in": 34 },
+      { "size": "32", "top_circumference_in": 39, "front_rise_in": 10.25, "hip_in": 43, "inseam_in": 34 },
+      { "size": "33", "top_circumference_in": 40, "front_rise_in": 10.5, "hip_in": 44, "inseam_in": 34 },
+      { "size": "34", "top_circumference_in": 41, "front_rise_in": 10.75, "hip_in": 45, "inseam_in": 34 },
+      { "size": "35", "top_circumference_in": 42, "front_rise_in": 11, "hip_in": 46, "inseam_in": 34 },
+      { "size": "36", "top_circumference_in": 43, "front_rise_in": 11.25, "hip_in": 47, "inseam_in": 34 }
+    ]
+  },
+  "engine_mapping": {
+    "frontRiseIn": "from the chart, graded 0.25\" per size exactly as published",
+    "hipIn": "from the chart",
+    "inseamOptions": "from the chart: one length, 34\"",
+    "waistIn": "ESTIMATED as size + 1\", the rule both other denim-numeric brands here publish. Not the top circumference: that is a waistband, and writing it into a body waist would tell a 22\" waist it is a 30\".",
+    "publishedLabels": "none, so the engine treats every waist as an estimate and damps the waist-gap figure accordingly"
+  }
+}

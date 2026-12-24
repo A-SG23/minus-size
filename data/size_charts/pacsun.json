@@ -1,0 +1,65 @@
+{
+  "brand_id": "pacsun",
+  "brand": "PacSun",
+  "category": "bottoms",
+  "received": "2026-12-23",
+  "provided_by": "the wearer, copied from pacsun.com (the same chart appears on both the Kaia and Casey pages)",
+  "body_chart": {
+    "measures": "body",
+    "source": "PacSun standard sizes chart",
+    "rows": [
+      { "size": "23", "waist_in": 24, "hip_in": 34.5 },
+      { "size": "24", "waist_in": 25, "hip_in": 35.5 },
+      { "size": "25", "waist_in": 26, "hip_in": 36.5 },
+      { "size": "26", "waist_in": 27, "hip_in": 37.5 },
+      { "size": "27", "waist_in": 28, "hip_in": 38.5 },
+      { "size": "28", "waist_in": 29, "hip_in": 39.5 },
+      { "size": "29", "waist_in": 30, "hip_in": 40.5 },
+      { "size": "30", "waist_in": 31.5, "hip_in": 42 },
+      { "size": "31", "waist_in": 33, "hip_in": 43.5 },
+      { "size": "32", "waist_in": 34.5, "hip_in": 45 },
+      { "size": "33", "waist_in": 36, "hip_in": 46.5 }
+    ],
+    "footnotes": [
+      "One-inch steps through size 29, then 1.5-inch steps. The engine grades linearly, so it matches this chart exactly through 29 and runs up to 1.5\" small above it — all of which is outside the 30\" waist scope.",
+      "Size 22 is stocked but not on the chart."
+    ]
+  },
+  "styles": [
+    {
+      "name": "Kaia Ultimate Low Rise",
+      "engine_style": "Kaia Ultimate Low Rise",
+      "published": {
+        "measures": "garment",
+        "description": ["Ultra low-rise", "Sits low on the waist", "Baggy fit", "Wide leg openings", "Ultra-slouchy relaxed full-length leg", "Relaxed slouchy fit throughout"],
+        "front_rise_in": 7.5,
+        "front_rise_at_size": null,
+        "leg_opening_in": 22.5,
+        "inseam_in": { "S": 31, "R": 33, "L": 35 }
+      },
+      "measured": {
+        "measures": "garment",
+        "front_rise_in": 7,
+        "inseam_regular_in": 33.25,
+        "at_size": "22",
+        "basis": "data/fit_notes/pacsun-22-kaia-ultimate-low-rise.md"
+      },
+      "engine_uses": "measured rise and regular inseam; published short and long",
+      "wearer_notes": ["Long inseam is 35."]
+    },
+    {
+      "name": "Casey Low Rise",
+      "engine_style": "Casey Low Rise Baggy",
+      "published": {
+        "measures": "garment",
+        "description": ["Low-rise", "Baggy fit", "Wide leg opening", "Ultra-slouchy relaxed full-length leg", "Relaxed slouchy fit throughout"],
+        "front_rise_in": 9.25,
+        "front_rise_at_size": null,
+        "leg_opening_in": 22.25,
+        "inseam_in": { "S": 31, "R": 33, "L": 35 }
+      },
+      "engine_uses": "published",
+      "wearer_notes": ["Long inseam is 35."]
+    }
+  ]
+}

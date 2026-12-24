@@ -1,0 +1,26 @@
+{
+  "brand_id": "natori",
+  "brand": "Natori",
+  "category": "bra",
+  "received": "2026-12-23",
+  "provided_by": "the wearer, copied from natori.com",
+  "size_tables": [
+    {
+      "product": "Natori Bliss Perfect seamless t-shirt bra",
+      "measures": "body",
+      "rows": [
+        { "band": 28, "alpha": "XXS", "bust_in": [28.5, 29.5], "rib_cage_in": [23, 24] },
+        { "band": 30, "alpha": "XXS", "bust_in": [30.5, 31.5], "rib_cage_in": [25, 26] },
+        { "band": 32, "alpha": "XS", "bust_in": [32.5, 33.5], "rib_cage_in": [27, 28] },
+        { "band": 34, "alpha": "S", "bust_in": [34.5, 35.5], "rib_cage_in": [29, 32] },
+        { "band": 36, "alpha": "M", "bust_in": [36.5, 37.5], "rib_cage_in": [33, 34] },
+        { "band": 38, "alpha": "L", "bust_in": [39, 40.5], "rib_cage_in": [35, 38] },
+        { "band": 40, "alpha": "XL", "bust_in": [41, 42], "rib_cage_in": [39, 41] },
+        { "band": 42, "alpha": "2X", "bust_in": [43.5, 45], "rib_cage_in": [42] },
+        { "band": 44, "alpha": "3X", "bust_in": [45, 47], "rib_cage_in": [43, 45] }
+      ],
+      "reading": "A band-to-alpha chart with no cup. The bust range is the one that band's alpha size is cut for, so it says nothing about cup letters.",
+      "engine_use": "Not a sizeTable: with no cup there is no bra size to name. It confirms the band range at 28 to 44, which replaces an unconfirmed 30 to 40."
+    }
+  ]
+}

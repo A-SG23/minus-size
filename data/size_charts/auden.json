@@ -1,0 +1,69 @@
+{
+  "brand_id": "auden",
+  "brand": "Auden (Target)",
+  "category": "bra",
+  "received": "2026-12-23",
+  "provided_by": "the wearer, copied from the Auden strapless bra page on target.com",
+  "size_tables": [
+    {
+      "product": "Auden strapless bra",
+      "measures": "body",
+      "reading": "The rib cage range sets the band; the bust then sets the cup, one inch per letter. Only the 32 band goes down to AA.",
+      "engine_use": "sizeTable, one row per bra size: underbust at the midpoint of its band's range, overbust as printed",
+      "bands": [
+        {
+          "band": 32, "underbust_in": [27, 28],
+          "rows": [
+            { "bust_in": 32, "size": "32AA", "bralette": null },
+            { "bust_in": 33, "size": "32A", "bralette": "XS" },
+            { "bust_in": 34, "size": "32B", "bralette": "XS" },
+            { "bust_in": 35, "size": "32C", "bralette": "S" },
+            { "bust_in": 36, "size": "32D", "bralette": null },
+            { "bust_in": 37, "size": "32DD", "bralette": null },
+            { "bust_in": 38, "size": "32DDD", "bralette": null },
+            { "bust_in": 39, "size": "32G", "bralette": null }
+          ]
+        },
+        {
+          "band": 34, "underbust_in": [29, 30],
+          "rows": [
+            { "bust_in": 35, "size": "34A", "bralette": "S" },
+            { "bust_in": 36, "size": "34B", "bralette": "S" },
+            { "bust_in": 37, "size": "34C", "bralette": "M" },
+            { "bust_in": 38, "size": "34D", "bralette": "M" },
+            { "bust_in": 39, "size": "34DD", "bralette": null },
+            { "bust_in": 40, "size": "34DDD", "bralette": null },
+            { "bust_in": 41, "size": "34G", "bralette": null }
+          ]
+        },
+        {
+          "band": 36, "underbust_in": [31, 32],
+          "rows": [
+            { "bust_in": 37, "size": "36A", "bralette": "S" },
+            { "bust_in": 38, "size": "36B", "bralette": "M" },
+            { "bust_in": 39, "size": "36C", "bralette": "M" },
+            { "bust_in": 40, "size": "36D", "bralette": "L" },
+            { "bust_in": 41, "size": "36DD", "bralette": null },
+            { "bust_in": 42, "size": "36DDD", "bralette": null },
+            { "bust_in": 43, "size": "36G", "bralette": null }
+          ]
+        },
+        {
+          "band": 38, "underbust_in": [33, 34],
+          "rows": [
+            { "bust_in": 39, "size": "38A", "bralette": "M/L" },
+            { "bust_in": 40, "size": "38B", "bralette": "M/L" },
+            { "bust_in": 41, "size": "38C", "bralette": "L" },
+            { "bust_in": 42, "size": "38D", "bralette": "L" },
+            { "bust_in": 43, "size": "38DD", "bralette": "XL" },
+            { "bust_in": 44, "size": "38DDD", "bralette": "XXL" },
+            { "bust_in": 45, "size": "38G", "bralette": null }
+          ]
+        }
+      ],
+      "wearer_notes": [
+        "Honestly this is a great size chart, because clearly 32AA for this one would have fit me better."
+      ]
+    }
+  ]
+}

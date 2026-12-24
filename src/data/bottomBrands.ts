@@ -25,14 +25,20 @@ const PACSUN_PUBLISHED = ['23', '24', '25', '26', '27', '28', '29', '30', '31', 
  * "22" on their site, so the engine must not name one. PacSun is the opposite
  * and labels purely by inches.
  *
- * The R here is the regular length, which is the length every measured garment
- * in data/fit_notes is. Short and long exist; their specs are not recorded, so
- * the engine does not claim them.
+ * The letter is a length, not a size: 000S, 000R and 000L share a waist, hip
+ * and rise and differ only in inseam. The engine grades sizes, so the list holds
+ * the R; which length to buy comes from a style's `lengths`, and the agent
+ * prints 000S or 000L when the engine's inseam pick is one of those.
  */
 const AERO_SIZES = ['000R', '00R', '0R', '2R', '4R', '6R', '8R', '10R', '12R']
-/** What their chart actually publishes. 000R is stocked but not on the chart. */
-const AERO_PUBLISHED = ['00R', '0R', '2R', '4R', '6R', '8R', '10R', '12R']
+/**
+ * Every listed size is on their chart. 000 was once thought missing; the chart
+ * received 2026-12-23 publishes it at 22.5" waist, 32.5" hip, which is exactly
+ * what the grade below had estimated. See data/size_charts/aeropostale.json.
+ */
+const AERO_PUBLISHED = AERO_SIZES
 const DENIM_SIZES = ['23', '24', '25', '26', '27', '28', '29', '30', '31', '32']
+const REVICE_SIZES = ['23', '24', '25', '26', '27', '28', '29', '30', '31', '32', '33', '34', '35', '36']
 const ALPHA_SIZES = ['00', '0', '2', '4', '6', '8', '10', '12', '14']
 
 export const BOTTOM_BRANDS: BottomBrand[] = [
@@ -44,7 +50,10 @@ export const BOTTOM_BRANDS: BottomBrand[] = [
     sizeLabels: PACSUN_SIZES,
     publishedLabels: PACSUN_PUBLISHED,
     // Published chart: size 23 = 24" waist / 34.5" hip, size 24 = 25" / 35.5".
-    // Waist runs one inch above the size label, a clean 1" grade to size 29.
+    // Waist runs one inch above the size label, a clean 1" grade to size 29,
+    // which this grade reproduces exactly. From 30 up the chart steps 1.5", so
+    // the graded 30–32 run up to 1.5" small, all past the 30" waist scope.
+    // See data/size_charts/pacsun.json.
     anchor: { label: '24', waistIn: 25.0, hipIn: 35.5, frontRiseIn: 10.0 },
     grade: { waistIn: 1.0, hipIn: 1.0, frontRiseIn: 0.125 },
     inseamOptions: [31, 33.25, 35],
@@ -53,8 +62,11 @@ export const BOTTOM_BRANDS: BottomBrand[] = [
         name: 'Kaia Ultimate Low Rise',
         frontRiseIn: 7,
         inseamOptions: [31, 33.25, 35],
+        // Regular is the measured 33.25"; the listing says 33". Short and long
+        // are the listing's.
+        lengths: { S: 31, R: 33.25, L: 35 },
         confidence: 'verified',
-        note: 'Measured off an owned pair in size 22: 7" front rise, 33.25" regular inseam, 26" waistband, 32" hip. The lowest rise PacSun sells, and still an inch above a true super low.',
+        note: 'Measured off an owned pair in size 22: 7" front rise, 33.25" regular inseam, 26" waistband, 32" hip. The listing gives a 7.5" rise, a 22.5" leg opening and 31" short, 33" regular, 35" long. Baggy, ultra-slouchy leg. The lowest rise PacSun sells, and still an inch above a true super low.',
       },
       {
         name: 'Low Rise',
@@ -65,10 +77,11 @@ export const BOTTOM_BRANDS: BottomBrand[] = [
       },
       {
         name: 'Casey Low Rise Baggy',
-        frontRiseIn: 9.125,
-        inseamOptions: [31, 33.25, 35],
+        frontRiseIn: 9.25,
+        inseamOptions: [31, 33, 35],
+        lengths: { S: 31, R: 33, L: 35 },
         confidence: 'verified',
-        note: 'Published product spec: 9.125" rise measured at size 26, in 31" short, 33" regular and 35" long. Baggy cuts run a taller rise than fitted low-rise styles.',
+        note: 'Published product spec: 9.25" rise, 22.25" leg opening, in 31" short, 33" regular and 35" long. Baggy, ultra-slouchy leg. Baggy cuts run a taller rise than fitted low-rise styles.',
       },
       {
         name: 'Mid rise',
@@ -81,6 +94,7 @@ export const BOTTOM_BRANDS: BottomBrand[] = [
         name: 'Light Mom Jean',
         frontRiseIn: 11.0,
         inseamOptions: [24.5, 26.5, 28.5],
+        lengths: { S: 24.5, R: 26.5, L: 28.5 },
         confidence: 'verified',
         note: 'Published product spec: 11" rise, relaxed and tapered, in 24.5" short, 26.5" regular and 28.5" long.',
       },
@@ -88,6 +102,7 @@ export const BOTTOM_BRANDS: BottomBrand[] = [
         name: 'Light High Waisted Straight Leg',
         frontRiseIn: 12.0,
         inseamOptions: [25, 27, 29],
+        lengths: { S: 25, R: 27, L: 29 },
         confidence: 'verified',
         note: 'Published product spec: 12" rise, in 25" short, 27" regular and 29" long.',
       },
@@ -101,7 +116,7 @@ export const BOTTOM_BRANDS: BottomBrand[] = [
     ],
     confidence: 'verified',
     sourceNote:
-      'Waist and hip transcribed from PacSun\'s published chart (sizes 23 and up). The Casey rise and the three inseam lengths are REAL published product specs. The Kaia Ultimate Low Rise and Low Rise are MEASURED off owned pairs in size 22 (7" and 8.5" front rise, 33.25" regular inseam). The mid-rise figure remains a first-hand wearer report. Size 22 is stocked but sits below the published chart.',
+      'Waist and hip transcribed from PacSun\'s published chart (sizes 23 and up; data/size_charts/pacsun.json). The Casey rise, leg opening and three lengths, and the Kaia\'s short and long, are REAL published product specs. The Kaia Ultimate Low Rise and Low Rise are MEASURED off owned pairs in size 22 (7" and 8.5" front rise, 33.25" regular inseam). The mid-rise figure remains a first-hand wearer report. Size 22 is stocked but sits below the published chart.',
     source: 'https://www.pacsun.com/sizechart-womens-jeans.html',
   },
   {
@@ -110,19 +125,26 @@ export const BOTTOM_BRANDS: BottomBrand[] = [
     url: 'https://www.aeropostale.com',
     sizeSystem: 'alpha-numeric',
     sizeLabels: AERO_SIZES,
-    // Their chart: 00–0 = 23.5–24.5" waist / 33.5–34.5" hip; 2–4 = 25.5–26.5 /
-    // 35.5–36.5; 6–8 = 27.5–28.5 / 37.5–38.5. One inch per size at the small end.
+    // Their chart: 000 = 22.5" waist / 32.5" hip; 00–0 = 23.5–24.5 / 33.5–34.5;
+    // 2–4 = 25.5–26.5 / 35.5–36.5; 6–8 = 27.5–28.5 / 37.5–38.5. One inch per
+    // size from 000 to 8, which this grade reproduces exactly. From 10 up the
+    // chart steps 1.5" in the waist, so the graded 10R and 12R run 0.5–1" small;
+    // both are at or past the 30" waist scope.
     anchor: { label: '0R', waistIn: 24.5, hipIn: 34.5, frontRiseIn: 10.5 },
     grade: { waistIn: 1.0, hipIn: 1.0, frontRiseIn: 0.125 },
     inseamOptions: [26, 28, 30, 31],
     publishedLabels: AERO_PUBLISHED,
     styles: [
       {
-        name: 'Super low-rise regular',
+        name: 'Super Low-Rise',
         frontRiseIn: 6,
-        inseamOptions: [31],
+        // Worn lengths, which outrank the listing: the regular is sold as 32.5"
+        // and washes down to 31" on the wearer's own pairs. Long 33" is hers;
+        // short 29" applies the listing's 2" step to her regular.
+        inseamOptions: [29, 31, 33],
+        lengths: { S: 29, R: 31, L: 33 },
         confidence: 'verified',
-        note: 'Measured off an owned pair: 6" front rise, 31" inseam, 26" waistband and 31.25" hip, the band sitting at the hip and pelvic bone. The reference fit for a petite frame — no alteration of any kind.',
+        note: 'Measured off an owned 000R pair: 6" front rise, 31" inseam, 26" waistband and 31.25" hip, the band sitting at the hip and pelvic bone. The reference fit for a petite frame — no alteration of any kind. The listing gives a 7.75" rise at size 6 and a 32.5" regular inseam that washes down to 31".',
       },
       {
         name: 'Super Low-Rise Skater Jorts',
@@ -143,12 +165,13 @@ export const BOTTOM_BRANDS: BottomBrand[] = [
     stretchIn: 1.5,
     fitNotes: [
       'Their published chart pairs a size 0 waist of 24.5" with a 34.5" hip — a 10" designed drop, which is the number to check your own hip drop against.',
-      'Labels by size and length letter (000R is a size 000 regular), never by waist inches. Stocks a 000R on essentially every jean. Their chart simply does not publish a waist and hip for it, and a verified fit record says the graded estimate for its hip runs several inches too generous.',
+      'Labels by size and length letter (000R is a size 000 regular), never by waist inches. The letter is the inseam: on the Super Low-Rise the short is 29", the regular 31" and the long 33", all at the same waist and hip.',
+      'Their chart puts a 000 at a 32.5" hip, and a verified fit record says it wears well on a 30" hip with no gap at all. A super low-rise waistband sits on the hip, so the chart\'s waist-to-hip drop overstates the gap on this cut.',
       'Also publishes a separate curvy-fit hip column, roughly an inch fuller at the same waist.',
     ],
     confidence: 'verified',
     sourceNote:
-      'Waist and hip for 00 and up transcribed from Aeropostale\'s own chart. The super low-rise style specs are measured from an owned garment. Other inseam options are ESTIMATED.',
+      'Waist and hip for every listed size transcribed from Aeropostale\'s own chart, 000 included (data/size_charts/aeropostale.json). The Super Low-Rise rise is measured from an owned 000R; its three lengths are the wearer\'s worn figures. The brand-level inseam options are ESTIMATED and only apply to a style with no specs.',
     source: 'https://www.aeropostale.com/size-charts/womens-size-chart.html',
   },
   {
@@ -379,5 +402,38 @@ export const BOTTOM_BRANDS: BottomBrand[] = [
     confidence: 'estimated',
     sourceNote: 'Not confirmed.',
     source: 'https://mottandbow.com',
+  },
+  {
+    id: 'revice',
+    name: 'Revice',
+    // No confirmed official URL yet, so a search rather than a guessed domain.
+    url: 'https://duckduckgo.com/?q=Revice+Denim',
+    sizeSystem: 'denim-numeric',
+    sizeLabels: REVICE_SIZES,
+    // Revice publishes garment measurements only: hip, rise and inseam, plus a
+    // "top jean circumference" that is the waistband laid round (30" on a 23).
+    // There is no body waist on the chart at all, so every size is marked as an
+    // estimate and the engine damps its waist-gap figure to match.
+    publishedLabels: [],
+    // waistIn is ESTIMATED at size + 1", the rule PacSun and Madewell both
+    // publish. It is deliberately not the 30" top circumference: that is a
+    // garment figure, and a 22" waist told it is a 30" is the error this
+    // project exists to avoid. Hip and rise are as published, and the rise is
+    // graded by size on their own chart, 8" at a 23 rising 0.25" a size.
+    anchor: { label: '23', waistIn: 24, hipIn: 34, frontRiseIn: 8 },
+    grade: { waistIn: 1.0, hipIn: 1.0, frontRiseIn: 0.25 },
+    inseamOptions: [34],
+    petiteLine: false,
+    // Unknown. Zero claims no give it may not have.
+    stretchIn: 0,
+    fitNotes: [
+      'Every size comes in one length, a 34" inseam.',
+      'The smallest size, 23, has a 34" hip and a 30" waistband. Their chart gives no body waist.',
+      'Rise is graded by size: 8" at a 23, up 0.25" a size to 11.25" at a 36.',
+    ],
+    confidence: 'estimated',
+    sourceNote:
+      'Hip, rise and inseam transcribed from Revice\'s own chart (data/size_charts/revice.json). The chart measures the garment; whether its hip is the garment\'s or the body\'s is unconfirmed. The body waist is ESTIMATED: Revice does not publish one.',
+    source: 'https://duckduckgo.com/?q=Revice+Denim+size+chart',
   },
 ]

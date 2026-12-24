@@ -12,9 +12,9 @@ around, taken just above the fullest point of the seat. Front rise, crotch seam
 to top of the waistband, is 7". Regular inseam is 33.25".
 
 Read the 26" waistband against where it actually sits, not against a natural
-waist. On a 23" waist and 30" hip this fits well, because a low-rise band rests
+waist. On a 22" waist and 30" hip this fits well, because a low-rise band rests
 at the high hip where the body is wider than at the waist. Comparing a 26" band
-to a 23" waist and calling it three inches too big is the standard way to get
+to a 22" waist and calling it four inches too big is the standard way to get
 low-rise sizing wrong.
 
 The rise is the one thing off. At 7" this is a low rise but not a super low

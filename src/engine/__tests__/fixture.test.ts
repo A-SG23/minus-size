@@ -77,7 +77,8 @@ describe('engine endpoint', () => {
   })
 
   it('reports an unknown brand rather than answering on no data', async () => {
-    const res = await post({ measurements: SYNTHETIC, brandId: 'revice' })
+    // Daze has no chart. Revice was the example here until its chart arrived.
+    const res = await post({ measurements: SYNTHETIC, brandId: 'daze' })
     expect(res.status).toBe(404)
     const body = await res.json()
     expect(body.error).toBe('unknown brandId')

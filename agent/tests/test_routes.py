@@ -119,12 +119,12 @@ def test_a_brand_with_no_chart_returns_a_message_not_a_size(client) -> None:
         {
             "recommendation": None,
             "questions_asked": 0,
-            "messages": [AIMessage(content="I don't have a size chart for Revice yet.")],
+            "messages": [AIMessage(content="I don't have a size chart for Daze yet.")],
         }
     )
-    body = api.post("/chat", json={"thread_id": "t4", "message": "revice jeans?"}).json()
+    body = api.post("/chat", json={"thread_id": "t4", "message": "daze jeans?"}).json()
     assert body["recommendation"] is None
-    assert "Revice" in body["message"]
+    assert "Daze" in body["message"]
     assert body["recommendation_id"] is None
 
 
