@@ -1,12 +1,14 @@
 import { ADULT_ONLY_NOTE } from '../engine/petite'
 import type { PetiteAssessment } from '../engine/petite'
 
+/** Display labels where the page wants more than the engine's name. */
+const DISPLAY_LABEL: Record<string, string> = { hip: 'Hip (seat)' }
+
 export default function PetitePanel({ assessment }: { assessment: PetiteAssessment }) {
   return (
     <section className="petite">
       <header className="petite-head">
-        <h3>Petite classification</h3>
-        <p className="petite-summary">{assessment.summary}</p>
+        <h3>minus. classification</h3>
       </header>
 
       <article
@@ -35,8 +37,8 @@ export default function PetitePanel({ assessment }: { assessment: PetiteAssessme
             {assessment.frame.map((c) => (
               <tr key={c.key} className={c.meets ? 'met' : 'unmet'}>
                 <th scope="row">
-                  {c.label}
-                  <span className="crit-note">{c.note}</span>
+                  {DISPLAY_LABEL[c.key] ?? c.label}
+                  {c.note && <span className="crit-note">{c.note}</span>}
                 </th>
                 <td>{c.threshold}</td>
                 <td>{c.value}</td>

@@ -45,8 +45,20 @@ export interface Silhouette {
     hip: number
   }
   maxHalf: number
-  /** Closed outline of torso + legs, in body coordinates (y up from floor). */
-  outline: Point[][]
+  /**
+   * The right half of the outline, in body coordinates (y up from the floor),
+   * as three chains the diagram mirrors and joins:
+   *
+   *   upper  neck to underbust
+   *   side   underbust down the outside of the body to the foot
+   *   inner  crotch down the inside of the leg to the foot
+   *
+   * `side` is one chain on purpose. Drawn as separate torso and leg curves it
+   * kinked at the join, and a curve that is free to overshoot swung past the
+   * hip and pinched back in at the crotch, so the hips stuck out of the legs.
+   * It is drawn with a curve that never passes outside its own points.
+   */
+  outline: { upper: Point[]; side: Point[]; inner: Point[] }
 }
 
 /** Depth ÷ width for each cross-section. Bodies are wider than they are deep. */
@@ -124,29 +136,37 @@ export function buildSilhouette(input: SilhouetteInput): Silhouette {
   // Legs stand slightly apart, so the inner edge moves outward on the way down
   // while the outer edge comes in. Widths are scaled off the hip so a wider
   // body gets proportionally wider legs.
-  // Legs stand slightly apart, so the inner edge moves outward on the way down
-  // while the outer edge comes in.
+  //
+  // The outer edge leaves the hip at nearly full width and narrows steadily:
+  // in a front view the top of the thigh is the hip, so nothing should step
+  // inward between the hip line and the crotch.
   const kneeY = crotchY * 0.52
   const ankleY = 0.035 * H
+  const thighOuter = hip * 0.97
   const kneeOuter = hip * 0.8
   const kneeInner = hip * 0.2
-  const ankleOuter = hip * 0.68
+  const ankleOuter = hip * 0.64
   const ankleInner = hip * 0.3
   const crotchGap = 0.5
 
-  // Right side of the torso, neck down to the outer thigh.
-  const torso: Point[] = [
+  const upper: Point[] = [
     p(neck, neckBaseY),
     p(shoulder, shoulderY),
     p(bust, bustY),
     p(underbust, underbustY),
-    p(waist, waistY),
-    p(hip, hipY),
-    p(hip * 0.94, crotchY),
   ]
 
-  const legOuter: Point[] = [p(hip * 0.94, crotchY), p(kneeOuter, kneeY), p(ankleOuter, ankleY), p(ankleOuter * 0.92, 0)]
-  const legInner: Point[] = [p(crotchGap, crotchY), p(kneeInner, kneeY), p(ankleInner, ankleY), p(ankleInner, 0)]
+  const side: Point[] = [
+    p(underbust, underbustY),
+    p(waist, waistY),
+    p(hip, hipY),
+    p(thighOuter, crotchY),
+    p(kneeOuter, kneeY),
+    p(ankleOuter, ankleY),
+    p(ankleOuter * 0.95, 0),
+  ]
+
+  const inner: Point[] = [p(crotchGap, crotchY), p(kneeInner, kneeY), p(ankleInner, ankleY), p(ankleInner, 0)]
 
   return {
     heightIn: H,
@@ -163,7 +183,7 @@ export function buildSilhouette(input: SilhouetteInput): Silhouette {
     headRy,
     half,
     maxHalf: Math.max(shoulder, hip, bust) + 1.5,
-    outline: [torso, legOuter, legInner],
+    outline: { upper, side, inner },
   }
 }
 

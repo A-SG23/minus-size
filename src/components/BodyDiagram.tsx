@@ -29,22 +29,66 @@ function curve(points: Point[], toSvg: (p: Point) => Point): string {
   return d
 }
 
+/**
+ * A curve through points ordered top to bottom (or bottom to top), treating x
+ * as a function of y, that never bulges past its own points.
+ *
+ * Monotone cubic Hermite interpolation (Fritsch–Carlson): where the outline
+ * turns, at the waist and at the hip, the tangent is vertical, so the widest
+ * point drawn is the hip measured and not a swing beyond it. Emitted as exact
+ * cubic beziers, which survive the affine flip into SVG coordinates.
+ */
+function monotoneCurve(points: Point[], toSvg: (p: Point) => Point): string {
+  const n = points.length
+  if (n < 2) return ''
+  const h: number[] = []
+  const delta: number[] = []
+  for (let i = 0; i < n - 1; i++) {
+    h.push(points[i + 1].y - points[i].y)
+    delta.push((points[i + 1].x - points[i].x) / h[i])
+  }
+  const m: number[] = new Array(n)
+  m[0] = delta[0]
+  m[n - 1] = delta[n - 2]
+  for (let i = 1; i < n - 1; i++) {
+    const a = delta[i - 1]
+    const b = delta[i]
+    if (a * b <= 0) {
+      m[i] = 0
+    } else {
+      // Fritsch–Butland weighted harmonic mean: stays between the two secants.
+      const w1 = 2 * h[i] + h[i - 1]
+      const w2 = h[i] + 2 * h[i - 1]
+      m[i] = (w1 + w2) / (w1 / a + w2 / b)
+    }
+  }
+  let d = ''
+  for (let i = 0; i < n - 1; i++) {
+    const step = h[i] / 3
+    const c1 = toSvg({ x: points[i].x + m[i] * step, y: points[i].y + step })
+    const c2 = toSvg({ x: points[i + 1].x - m[i + 1] * step, y: points[i + 1].y - step })
+    const end = toSvg(points[i + 1])
+    d += ` C ${f(c1.x)} ${f(c1.y)}, ${f(c2.x)} ${f(c2.y)}, ${f(end.x)} ${f(end.y)}`
+  }
+  return d
+}
+
 function outlinePath(s: Silhouette, toSvg: (p: Point) => Point): string {
-  const [torso, legOuter, legInner] = s.outline
-  const start = toSvg(mirror(torso)[0])
+  const { upper, side, inner } = s.outline
+  const start = toSvg(mirror(upper)[0])
   let d = `M ${f(start.x)} ${f(start.y)}`
-  d += curve(mirror(torso), toSvg)
-  d += curve(mirror(legOuter), toSvg)
-  const leftFoot = toSvg(mirror(legInner)[3])
+  d += curve(mirror(upper), toSvg)
+  d += monotoneCurve(mirror(side), toSvg)
+  const leftFoot = toSvg(mirror(inner)[inner.length - 1])
   d += ` L ${f(leftFoot.x)} ${f(leftFoot.y)}`
-  d += curve(mirror(reversed(legInner)), toSvg)
-  const crotch = toSvg(legInner[0])
+  d += curve(mirror(reversed(inner)), toSvg)
+  const crotch = toSvg(inner[0])
   d += ` L ${f(crotch.x)} ${f(crotch.y)}`
-  d += curve(legInner, toSvg)
-  const rightFoot = toSvg(legOuter[3])
+  d += curve(inner, toSvg)
+  const rightFoot = toSvg(side[side.length - 1])
   d += ` L ${f(rightFoot.x)} ${f(rightFoot.y)}`
-  d += curve(reversed(legOuter), toSvg)
-  d += curve(reversed(torso), toSvg)
+  d += monotoneCurve(reversed(side), toSvg)
+  d += curve(reversed(upper), toSvg)
   return `${d} Z`
 }
 
