@@ -88,8 +88,10 @@ Then set `ENGINE_BASE_URL=http://127.0.0.1:3000`. This serves the same
 `api/engine.ts` that Vercel runs — Vite compiles it per request, so an edit takes
 effect without a restart. It binds to loopback only.
 
-**Deployed:** push the `miss-minus` branch and Vercel builds a preview. Use that
-preview URL. The branch has no upstream yet, so this needs an explicit push.
+**Deployed:** the production site's engine, `https://minus-size.vercel.app`. Not
+a preview URL: previews sit behind Vercel's login, so a call from a server gets
+a redirect to the sign-in page instead of the engine. Hosting the agent itself
+is in [DEPLOY.md](DEPLOY.md).
 
 ## 4. Load the fit notes
 

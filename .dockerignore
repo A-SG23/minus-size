@@ -1,0 +1,27 @@
+# Build context for agent/Dockerfile is the repo root. The image only copies
+# agent/, but everything not listed here is still sent to the builder, so the
+# secrets and the private measurements are excluded at the source.
+
+# Secrets. Never in an image or a build context.
+.env
+.env.*
+!.env.example
+
+# Real body measurements (see .gitignore).
+evals/cases/private/
+evals/results/
+
+# Not needed by the agent, and large.
+node_modules/
+dist/
+.vercel/
+.venv/
+venv/
+.git/
+**/__pycache__/
+**/*.py[cod]
+.pytest_cache/
+.DS_Store
+
+# Tests ship with the repo, not the service.
+agent/tests/

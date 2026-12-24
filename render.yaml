@@ -1,8 +1,13 @@
-# Render blueprint for the Miss Minus agent.
+# Render blueprint for the Miss Minus agent. Steps: docs/DEPLOY.md.
 #
-# The React app stays on Vercel; this is only the Python service. Secrets are
-# NOT in this file: every one below is marked sync:false, so Render prompts for
-# it and stores it rather than reading it from the repo.
+# The React app and api/engine.ts stay on Vercel; this is only the Python
+# service. The four secrets are marked sync:false, so Render asks for them once,
+# when the Blueprint is created, and stores them rather than reading them from
+# the repo. Everything else here is configuration, not a secret, so it lives in
+# the file and changes with a commit.
+#
+# No `branch:` on purpose: the service deploys from whichever branch the
+# Blueprint was created from, which keeps the agent and the site on one commit.
 
 services:
   - type: web
@@ -10,23 +15,45 @@ services:
     runtime: docker
     dockerfilePath: ./agent/Dockerfile
     dockerContext: .
+    # 512 MB and 0.1 CPU; the agent idles at about 180 MB. It sleeps after 15
+    # minutes without traffic and takes about a minute to wake, which the panel
+    # handles (src/api/missMinus.ts, waitUntilAwake). A paid plan removes the
+    # sleep and the wait.
     plan: free
+    # Render only routes traffic to a new deploy once this answers, so a broken
+    # commit leaves the previous deploy serving.
     healthCheckPath: /health
-    autoDeploy: false
+    # Deploy on every push, the same as Vercel, so the agent never lags the site.
+    autoDeployTrigger: commit
     envVars:
+      # --- Secrets: Render prompts for these --------------------------------
       - key: GOOGLE_API_KEY
         sync: false
       - key: SUPABASE_URL
         sync: false
+      # Bypasses Row Level Security on every table. Server-side only.
       - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false
+      # Must be the SESSION POOLER (pooler.supabase.com:5432), which is reachable
+      # over IPv4. The direct db.<ref>.supabase.co host is IPv6-only on a free
+      # Supabase project and usually will not resolve from a host like Render.
       - key: DATABASE_URL
         sync: false
+
+      # --- Configuration -------------------------------------------------------
+      # The engine is the production site's /api/engine.
+      #
+      # Not a preview URL: previews sit behind Vercel's login, so a call from
+      # here gets a redirect to the sign-in page instead of the engine.
       - key: ENGINE_BASE_URL
-        sync: false
+        value: https://minus-size.vercel.app
+      # The pages allowed to call this service from a browser. Production, plus
+      # the miss-minus branch preview so a change can be tried before it merges.
+      # Never a wildcard: these endpoints carry body measurements.
       - key: CORS_ORIGINS
-        sync: false
-      - key: LANGSMITH_API_KEY
-        sync: false
+        value: https://minus-size.vercel.app,https://minus-size-git-miss-minus-aditi-s-team1.vercel.app
+      # POSTs to /chat and /feedback per hour, across all callers (agent/ratelimit.py).
+      - key: RATE_LIMIT_PER_HOUR
+        value: "120"
       - key: LOG_LEVEL
         value: INFO
