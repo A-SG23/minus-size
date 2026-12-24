@@ -13,7 +13,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import handler from '../../../api/engine'
+import { handler } from '../../../api/engine'
 
 /* Synthetic body, not anyone's measurements — the fixture is committed. */
 const SYNTHETIC = {

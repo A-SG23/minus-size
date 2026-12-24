@@ -55,7 +55,7 @@ const server = createHttpServer(async (req, res) => {
 
   try {
     // Loaded per request so an edit to the engine takes effect without a restart.
-    const { default: handler } = await vite.ssrLoadModule('/api/engine.ts')
+    const { handler } = await vite.ssrLoadModule('/api/engine.ts')
     const response = await handler(await toWebRequest(req))
 
     res.writeHead(response.status, Object.fromEntries(response.headers))

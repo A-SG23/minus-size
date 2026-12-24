@@ -10,7 +10,7 @@
  * run the same cases on both sides, so a drift here fails there.
  */
 
-import type { BandFit, BreastShape, Measurements, RiseClass, RootWidth } from '../src/engine/types'
+import type { BandFit, BreastShape, Measurements, RiseClass, RootWidth } from '../src/engine/types.js'
 
 export type Category = 'bra' | 'bottoms' | 'both'
 

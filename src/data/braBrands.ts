@@ -1,4 +1,4 @@
-import type { BraBrand } from '../engine/types'
+import type { BraBrand } from '../engine/types.js'
 
 /**
  * Bra brand data.

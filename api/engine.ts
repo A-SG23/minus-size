@@ -13,14 +13,14 @@
  * copy of the charts (plan §4).
  */
 
-import { BOTTOM_BRANDS } from '../src/data/bottomBrands'
-import { BRA_BRANDS } from '../src/data/braBrands'
-import { recommendBottoms } from '../src/engine/bottoms'
-import { recommendBras } from '../src/engine/bra'
-import { assessPetite } from '../src/engine/petite'
-import { computeProfile } from '../src/engine/proportions'
-import type { BottomMatch, BraMatch } from '../src/engine/types'
-import { ValidationError, parseRequest } from './_schema'
+import { BOTTOM_BRANDS } from '../src/data/bottomBrands.js'
+import { BRA_BRANDS } from '../src/data/braBrands.js'
+import { recommendBottoms } from '../src/engine/bottoms.js'
+import { recommendBras } from '../src/engine/bra.js'
+import { assessPetite } from '../src/engine/petite.js'
+import { computeProfile } from '../src/engine/proportions.js'
+import type { BottomMatch, BraMatch } from '../src/engine/types.js'
+import { ValidationError, parseRequest } from './_schema.js'
 
 const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8' }
 
@@ -119,7 +119,17 @@ function bottomMatch(m: BottomMatch) {
   }
 }
 
-export default async function handler(req: Request): Promise<Response> {
+/*
+ * Exported by HTTP method, never as a default.
+ *
+ * Vercel's Node runtime treats a default-exported function as a Node-style
+ * `(req, res)` handler: it would pass an IncomingMessage, which has no
+ * `.json()`, and ignore the Response this returns, so every call would hang
+ * until maxDuration. Named GET/POST exports take its web-standard path instead
+ * (see `compileUserCode` in @vercel/node). Any other method gets the runtime's
+ * own 405.
+ */
+export async function handler(req: Request): Promise<Response> {
   if (req.method === 'GET') {
     // A readiness probe the agent and the host can both use. It also returns the
     // brand ids and display names, because the agent's parse step has to map a
@@ -257,3 +267,6 @@ export default async function handler(req: Request): Promise<Response> {
       : null,
   })
 }
+
+export const GET = handler
+export const POST = handler

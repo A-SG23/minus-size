@@ -1,5 +1,5 @@
-import { POPULATION } from './reference'
-import type { ProportionProfile } from './types'
+import { POPULATION } from './reference.js'
+import type { ProportionProfile } from './types.js'
 
 /**
  * Turns measurements into a to-scale front-view silhouette.

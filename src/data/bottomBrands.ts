@@ -1,4 +1,4 @@
-import type { BottomBrand } from '../engine/types'
+import type { BottomBrand } from '../engine/types.js'
 
 /**
  * Bottoms brand data.

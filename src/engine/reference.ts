@@ -1,4 +1,4 @@
-import type { Confidence, Stat } from './types'
+import type { Confidence, Stat } from './types.js'
 
 export interface SourcedStat extends Stat {
   confidence: Confidence

@@ -1,5 +1,5 @@
-import { describeHeight } from './petite'
-import { POPULATION, RISE_CONTOUR_ALLOWANCE_IN, SIZING_BLOCKS } from './reference'
+import { describeHeight } from './petite.js'
+import { POPULATION, RISE_CONTOUR_ALLOWANCE_IN, SIZING_BLOCKS } from './reference.js'
 import type {
   BlockAssessment,
   BlockVerdict,
@@ -9,7 +9,7 @@ import type {
   Ratio,
   Stat,
   VerticalArchetype,
-} from './types'
+} from './types.js'
 
 const z = (value: number, stat: Stat) => (value - stat.mean) / stat.sd
 

@@ -1,5 +1,5 @@
-import { cupLetter } from './bra'
-import type { BraSize, Measurements } from './types'
+import { cupLetter } from './bra.js'
+import type { BraSize, Measurements } from './types.js'
 
 /**
  * Petite, defined horizontally.

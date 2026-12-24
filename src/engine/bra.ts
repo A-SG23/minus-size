@@ -7,7 +7,7 @@ import type {
   Measurements,
   ProportionProfile,
   VolumeTier,
-} from './types'
+} from './types.js'
 
 /** US cup letters by index. Index 0 = AA, and see cupIndexFromSpan for the steps. */
 export const CUP_LETTERS = ['AA', 'A', 'B', 'C', 'D', 'DD', 'DDD', 'G', 'H', 'I', 'J', 'K']

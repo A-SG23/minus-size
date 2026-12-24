@@ -1,4 +1,4 @@
-import { LOW_RISE_FRACTION, MID_RISE_FRACTION, RISE_CONTOUR_ALLOWANCE_IN } from './reference'
+import { LOW_RISE_FRACTION, MID_RISE_FRACTION, RISE_CONTOUR_ALLOWANCE_IN } from './reference.js'
 import type {
   BottomBrand,
   BottomMatch,
@@ -7,7 +7,7 @@ import type {
   ProportionProfile,
   RiseClass,
   SizeRow,
-} from './types'
+} from './types.js'
 
 type ConcreteRise = Exclude<RiseClass, 'any'>
 
