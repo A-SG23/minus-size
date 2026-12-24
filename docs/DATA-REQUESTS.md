@@ -28,7 +28,7 @@ Three ways round it, in order of effort:
 | Aeropostale | 2 of 2 (one measured off an owned pair) | ✅ sizes 00+ |
 | Abercrombie | 1 (Curve Love Ultra High Rise 90s Straight) | ❌ estimated |
 | Madewell, J.Crew, Ann Taylor | rise only, no styles modelled | ❌ estimated |
-| Levi's, AGOLDE, Uniqlo, Mott & Bow, Reformation | none | ❌ estimated |
+| Levi's, Uniqlo, Reformation | none | ❌ estimated |
 
 ## Request 1: garment specs per style
 
@@ -55,7 +55,7 @@ Priority order, highest first:
    tool name a product instead of a rise class.
 2. **Aeropostale** — the super low-rise *regular* (non-baggy). Yours measures a
    6" rise; the published spec would confirm it and give the inseam options.
-3. **Levi's, AGOLDE, Uniqlo, Mott & Bow, Reformation** — two or three styles
+3. **Levi's, Uniqlo, Reformation** — two or three styles
    each, spanning their rise range.
 4. **Gap, Old Navy, American Eagle, Hollister, Zara, H&M, LOFT, Brandy
    Melville** — not modelled at all yet.
@@ -89,7 +89,7 @@ grade rule approximates them adequately.
 brand | size label | waist (in) | hip (in)
 ```
 
-Needed for: Abercrombie, Everlane, Levi's, AGOLDE, Uniqlo, Mott & Bow,
+Needed for: Abercrombie, Everlane, Levi's, Uniqlo,
 Reformation, J.Crew, Ann Taylor.
 
 ## Request 4: bra brand ranges
