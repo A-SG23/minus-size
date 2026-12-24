@@ -23,6 +23,7 @@ from fastapi.responses import JSONResponse
 from agent.checkpointer import checkpointer_pool, ensure_tables
 from agent.config import get_settings
 from agent.graph import compile_graph
+from agent.ratelimit import SlidingWindow
 from agent.routes import chat as chat_routes
 from agent.routes import feedback as feedback_routes
 
@@ -107,6 +108,31 @@ async def catch_unhandled(request: Request, call_next: Any) -> Response:
     except Exception:
         log.exception("request.unhandled", path=request.url.path)
         return JSONResponse({"detail": "the service hit an unexpected error"}, status_code=500)
+
+
+#: Shared by every caller; see agent/ratelimit.py for why it is not per client.
+_limiter = SlidingWindow(get_settings().rate_limit_per_hour, 3600)
+
+#: The calls that spend the Google key or write a row. /health stays free, so
+#: the host's health check and the panel's wake-up call never count.
+LIMITED_PATHS = frozenset({"/chat", "/feedback"})
+
+
+@app.middleware("http")
+async def cap_requests(request: Request, call_next: Any) -> Response:
+    """429 once the hour's budget is spent. Inside CORS, so the browser can
+    read the status and the panel can say why rather than "offline"."""
+    if request.method == "POST" and request.url.path in LIMITED_PATHS and not _limiter.allow():
+        log.warning("request.rate_limited", path=request.url.path)
+        return JSONResponse(
+            {
+                "detail": "Miss Minus has answered a lot of questions in the last hour. "
+                "Try again in a few minutes."
+            },
+            status_code=429,
+            headers={"Retry-After": str(_limiter.retry_after_s())},
+        )
+    return await call_next(request)
 
 
 # Added last, so it is the outermost layer and every response — the 500 above

@@ -103,6 +103,10 @@ class Settings(BaseSettings):
     #: Origins allowed to call the agent. The deployed frontend, and localhost
     #: for development. Never "*": these endpoints read body measurements.
     cors_origins: str = Field("http://localhost:5173", alias="CORS_ORIGINS")
+    #: POSTs to /chat and /feedback answered per hour, across every caller. A
+    #: public URL takes requests from scripts as well as from the site, and each
+    #: one spends the Google key. See agent/ratelimit.py.
+    rate_limit_per_hour: int = Field(120, alias="RATE_LIMIT_PER_HOUR", ge=1)
 
     #: Tracing is opt-in: it is enabled only when this is set (R10).
     langsmith_api_key: SecretStr | None = Field(None, alias="LANGSMITH_API_KEY")
