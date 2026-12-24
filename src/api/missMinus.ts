@@ -24,6 +24,19 @@ export const AGENT_URL: string = (
   import.meta.env?.VITE_AGENT_URL?.trim() || 'http://127.0.0.1:8000'
 ).replace(/\/+$/, '')
 
+/**
+ * True when the service runs on this machine, where "unreachable" means "not
+ * started" rather than "asleep".
+ */
+export function isLocalAgent(url: string = AGENT_URL): boolean {
+  try {
+    const host = new URL(url).hostname
+    return host === 'localhost' || host === '127.0.0.1' || host === '[::1]'
+  } catch {
+    return false
+  }
+}
+
 export type AnswerConfidence = 'low' | 'medium' | 'high'
 export type SourceKind = 'size_chart' | 'fit_note' | 'fit_record' | 'engine'
 
@@ -230,4 +243,52 @@ export async function recordFeedback(
     },
     fetchImpl,
   )
+}
+
+/**
+ * Is the service up and its graph compiled? A GET to `/health`, which is also
+ * what wakes a hosted service that has gone to sleep.
+ *
+ * The hosted service runs on Render's free plan, which stops it after 15
+ * minutes without traffic and takes about a minute to start it again. Render
+ * shows browsers a loading page meanwhile, so a question asked in that minute
+ * can fail exactly like a service that is down. Never throws: a failure here
+ * only ever means "not yet".
+ */
+export async function wake(fetchImpl: Fetcher = fetch): Promise<boolean> {
+  try {
+    const response = await fetchImpl(`${AGENT_URL}/health`, { method: 'GET', cache: 'no-store' })
+    if (!response.ok) return false
+    const health = (await response.json()) as { ok?: unknown; graph?: unknown }
+    return health.ok === true && health.graph === true
+  } catch {
+    return false
+  }
+}
+
+export interface WaitOptions {
+  fetchImpl?: Fetcher
+  /** Long enough for a cold start, which Render puts at about a minute. */
+  timeoutMs?: number
+  intervalMs?: number
+  /** Injectable so the tests do not wait in real time. */
+  sleep?: (ms: number) => Promise<void>
+  now?: () => number
+}
+
+/** Poll `/health` until the service answers, or give up at the deadline. */
+export async function waitUntilAwake(options: WaitOptions = {}): Promise<boolean> {
+  const {
+    fetchImpl = fetch,
+    timeoutMs = 90_000,
+    intervalMs = 5_000,
+    sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)),
+    now = Date.now,
+  } = options
+  const deadline = now() + timeoutMs
+  for (;;) {
+    if (await wake(fetchImpl)) return true
+    if (now() + intervalMs > deadline) return false
+    await sleep(intervalMs)
+  }
 }

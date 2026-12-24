@@ -4,8 +4,11 @@ import {
   answer,
   ask,
   engineMeasurements,
+  isLocalAgent,
   newThreadId,
   recordFeedback,
+  waitUntilAwake,
+  wake,
 } from '../missMinus'
 import type { Measurements } from '../../engine/types'
 
@@ -173,5 +176,84 @@ describe('thread ids', () => {
     // key, so a reused id would carry the previous brand into the next answer.
     const ids = new Set(Array.from({ length: 50 }, newThreadId))
     expect(ids.size).toBe(50)
+  })
+})
+
+/** Replies to /health in turn from `replies`; a thrown Error stands for "unreachable". */
+function healthSequence(replies: (Error | { status: number; body: unknown })[]) {
+  const urls: string[] = []
+  const impl = (async (url: string | URL | Request) => {
+    urls.push(String(url))
+    const next = replies.shift() ?? new Error('no more replies')
+    if (next instanceof Error) throw new TypeError('Failed to fetch')
+    return {
+      ok: next.status >= 200 && next.status < 300,
+      status: next.status,
+      json: async () => next.body,
+    } as Response
+  }) as unknown as typeof fetch
+  return { impl, urls }
+}
+
+const UP = { status: 200, body: { ok: true, graph: true } }
+
+describe('waking a hosted service', () => {
+  it('only treats this machine as local', () => {
+    expect(isLocalAgent('http://127.0.0.1:8000')).toBe(true)
+    expect(isLocalAgent('http://localhost:8000')).toBe(true)
+    expect(isLocalAgent('https://miss-minus-agent.onrender.com')).toBe(false)
+    expect(isLocalAgent('not a url')).toBe(false)
+  })
+
+  it('calls the service up only when its graph is compiled', async () => {
+    expect(await wake(healthSequence([UP]).impl)).toBe(true)
+    // Up, but still starting: the lifespan has not compiled the graph yet.
+    expect(await wake(healthSequence([{ status: 200, body: { ok: true, graph: false } }]).impl)).toBe(false)
+    // Render's loading page, or a deploy in progress.
+    expect(await wake(healthSequence([{ status: 503, body: null }]).impl)).toBe(false)
+    expect(await wake(healthSequence([new Error()]).impl)).toBe(false)
+  })
+
+  it('asks /health, which is what starts a sleeping service', async () => {
+    const { impl, urls } = healthSequence([UP])
+    await wake(impl)
+    expect(urls).toHaveLength(1)
+    expect(urls[0]).toMatch(/\/health$/)
+  })
+
+  it('keeps asking until the service is up', async () => {
+    let t = 0
+    const slept: number[] = []
+    const { impl, urls } = healthSequence([new Error(), new Error(), UP])
+    const awake = await waitUntilAwake({
+      fetchImpl: impl,
+      intervalMs: 5000,
+      timeoutMs: 90_000,
+      now: () => t,
+      sleep: async (ms) => {
+        slept.push(ms)
+        t += ms
+      },
+    })
+    expect(awake).toBe(true)
+    expect(urls).toHaveLength(3)
+    expect(slept).toEqual([5000, 5000])
+  })
+
+  it('gives up at the deadline rather than waiting forever', async () => {
+    let t = 0
+    const { impl, urls } = healthSequence(Array.from({ length: 100 }, () => new Error()))
+    const awake = await waitUntilAwake({
+      fetchImpl: impl,
+      intervalMs: 5000,
+      timeoutMs: 20_000,
+      now: () => t,
+      sleep: async (ms) => {
+        t += ms
+      },
+    })
+    expect(awake).toBe(false)
+    // Asked at 0, 5, 10, 15 and 20 seconds, then stopped.
+    expect(urls).toHaveLength(5)
   })
 })

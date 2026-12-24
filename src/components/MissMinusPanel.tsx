@@ -1,7 +1,16 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import ClarifyingQuestion from './ClarifyingQuestion'
 import RecommendationCard from './RecommendationCard'
-import { AGENT_URL, AgentError, answer, ask, newThreadId } from '../api/missMinus'
+import {
+  AGENT_URL,
+  AgentError,
+  answer,
+  ask,
+  isLocalAgent,
+  newThreadId,
+  waitUntilAwake,
+  wake,
+} from '../api/missMinus'
 import type { ChatResponse, PendingQuestion, Recommendation } from '../api/missMinus'
 import type { Measurements } from '../engine/types'
 
@@ -21,7 +30,7 @@ const EXAMPLES = [
   'Do Aeropostale jorts come small enough?',
 ]
 
-type Phase = 'idle' | 'working' | 'question' | 'answered' | 'said' | 'error'
+type Phase = 'idle' | 'working' | 'waking' | 'question' | 'answered' | 'said' | 'error'
 
 interface Conversation {
   threadId: string
@@ -66,6 +75,14 @@ export default function MissMinusPanel({ measurements }: { measurements: Measure
   const [convo, setConvo] = useState<Conversation>(EMPTY)
   const [error, setError] = useState<AgentError | null>(null)
 
+  // A hosted service may be asleep. Start waking it the moment the panel opens,
+  // so it is usually up by the time a question has been typed.
+  useEffect(() => {
+    if (!isLocalAgent()) void wake()
+  }, [])
+
+  const busy = phase === 'working' || phase === 'waking'
+
   const measurementKey = JSON.stringify(measurements)
   const stale = convo.askedWith !== '' && convo.askedWith !== measurementKey
 
@@ -96,10 +113,29 @@ export default function MissMinusPanel({ measurements }: { measurements: Measure
     setPhase('error')
   }
 
+  /**
+   * One call to the service, retried once if a hosted service turns out to be
+   * asleep. Only an `offline` failure is retried: a 4xx or 5xx came from a
+   * service that was awake enough to answer, and asking again would not help.
+   */
+  const callAwake = async (call: () => Promise<ChatResponse>): Promise<ChatResponse> => {
+    try {
+      return await call()
+    } catch (caught) {
+      if (!(caught instanceof AgentError) || caught.kind !== 'offline' || isLocalAgent()) {
+        throw caught
+      }
+      setPhase('waking')
+      if (!(await waitUntilAwake())) throw caught
+      setPhase('working')
+      return call()
+    }
+  }
+
   const submitQuestion = async (event: React.FormEvent) => {
     event.preventDefault()
     const message = text.trim()
-    if (!message || phase === 'working') return
+    if (!message || busy) return
 
     // A fresh thread per question. The thread is the checkpointer's key, so
     // reusing it would carry the previous brand into this answer.
@@ -110,7 +146,7 @@ export default function MissMinusPanel({ measurements }: { measurements: Measure
     setConvo({ ...EMPTY, threadId, askedWith })
 
     try {
-      absorb(await ask({ threadId, message, measurements }), askedWith)
+      absorb(await callAwake(() => ask({ threadId, message, measurements })), askedWith)
     } catch (caught) {
       fail(caught)
     }
@@ -120,7 +156,7 @@ export default function MissMinusPanel({ measurements }: { measurements: Measure
     setPhase('working')
     setError(null)
     try {
-      absorb(await answer(convo.threadId, answers), convo.askedWith)
+      absorb(await callAwake(() => answer(convo.threadId, answers)), convo.askedWith)
     } catch (caught) {
       fail(caught)
     }
@@ -150,8 +186,8 @@ export default function MissMinusPanel({ measurements }: { measurements: Measure
         </div>
 
         <div className="ask-actions">
-          <button type="submit" disabled={!text.trim() || phase === 'working'}>
-            {phase === 'working' ? 'Thinking…' : 'Ask'}
+          <button type="submit" disabled={!text.trim() || busy}>
+            {phase === 'waking' ? 'Waking…' : phase === 'working' ? 'Thinking…' : 'Ask'}
           </button>
           <span className="hint">Asking with {summarize(measurements)}</span>
         </div>
@@ -163,10 +199,23 @@ export default function MissMinusPanel({ measurements }: { measurements: Measure
         </p>
       )}
 
+      {phase === 'waking' && (
+        <p className="ask-working" aria-live="polite">
+          Miss Minus was asleep. She sleeps after 15 quiet minutes and takes about a minute to
+          wake; your question is sent as soon as she&apos;s up.
+        </p>
+      )}
+
       {phase === 'error' && error && (
         <div className="answer-error" role="alert">
           <p>{error.message}</p>
-          {error.kind === 'offline' && (
+          {error.kind === 'offline' && !isLocalAgent() && (
+            <p className="hint">
+              She didn&apos;t wake within a minute and a half. She may be mid-deploy; try again in a
+              minute or two.
+            </p>
+          )}
+          {error.kind === 'offline' && isLocalAgent() && (
             <p className="hint">
               The agent service answers at <code>{AGENT_URL}</code>. Start it with{' '}
               <code>uvicorn agent.main:app --reload</code>, and the engine it calls with{' '}
