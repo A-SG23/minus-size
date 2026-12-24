@@ -132,7 +132,9 @@ export const SIZING_BLOCKS: SizingBlock[] = [
   {
     id: 'petite',
     label: 'Petite block',
-    short: 'Petite',
+    // The chart label. This is the industry's petite, a height band; the frame
+    // minus defines is on the girth chart, as "minus's petite frame".
+    short: 'Industry petite',
     heightIn: [58, 64],
     inseamIn: [24, 29],
     highRiseIn: [9.75, 10.75],
