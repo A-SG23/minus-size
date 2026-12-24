@@ -15,9 +15,24 @@ export function levelFor(score: number): FitLevel {
   return 'critical'
 }
 
-export default function FitScore({ score }: { score: number }) {
+/** The jeans list shows three levels, and hides the last (see BottomsPanel). */
+export const JEANS_LABELS: Record<FitLevel, string> = {
+  good: 'Strong match',
+  warning: 'Fair match',
+  serious: 'Weak match',
+  critical: 'Weak match',
+}
+
+export default function FitScore({
+  score,
+  labels,
+}: {
+  score: number
+  labels?: Record<FitLevel, string>
+}) {
   const level = levelFor(score)
-  const { icon, label } = LEVELS[level]
+  const { icon } = LEVELS[level]
+  const label = labels?.[level] ?? LEVELS[level].label
   return (
     <span className={`fit-score fit-${level}`}>
       <span aria-hidden="true" className="fit-icon">
