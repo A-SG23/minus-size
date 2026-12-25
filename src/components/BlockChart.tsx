@@ -25,7 +25,7 @@ export default function BlockChart({ profile }: { profile: ProportionProfile }) 
   return (
     <>
       <BlockScatter
-        title="Which block do you fall into?"
+        title="Height"
         xTitle="Inseam"
         yTitle="Height"
         xDomain={[23, 38]}
@@ -47,7 +47,7 @@ export default function BlockChart({ profile }: { profile: ProportionProfile }) 
         yTicks={[28, 32, 36, 40, 44]}
         regions={GIRTH_REGIONS}
         point={{ x: m.waistIn, y: m.bustIn }}
-        ariaLabel="Waist against bust, against the ranges brands actually grade"
+        ariaLabel="Waist against bust, against minus's petite frame"
       />
     </>
   )

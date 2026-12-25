@@ -218,25 +218,18 @@ export interface GirthBlock {
 }
 
 /**
- * The same three-block idea on the axes that actually decide petite fit.
+ * The frame minus defines, on the axes that actually decide petite fit.
  *
  * Height and inseam say nothing about girth, which is the whole argument this
- * product makes — so a body can sit comfortably inside a vertical block and
- * outside every girth one. These ranges are assembled from the charts already
- * in the dataset rather than from any published spec:
+ * product makes. The girth chart shows only minus's own frame: the product's
+ * criteria of waist ≤ 26" and rib ≤ 32" with a B cup or under, which puts the
+ * bust at roughly 34" and below. Named for minus. on purpose: the industry's
+ * "petite" is a height band, and this one is not.
  *
- *   minus's petite frame
- *                 the product's own criteria: waist ≤ 26", rib ≤ 32" with a
- *                 B cup or under, which puts the bust at roughly 34" and below.
- *                 Named for minus. on purpose: the industry's "petite" is a
- *                 height band, and this one is not.
- *   Junior / teen Aeropostale sizes 00–8 (23.5"–28.5" waist) and the teen bra
- *                 bands art class and Hanes grade, roughly a 30"–37" bust.
- *   Misses        Aeropostale sizes 4–18 (26.5"–36" waist) against the 34–40
- *                 bands mainstream bra ranges are built around.
+ * Junior / teen and standard (misses) rectangles used to sit beside it. They
+ * were removed so the chart does not sort bodies into the industry's moulds.
  *
- * Estimated, and the softest data in the project. The lower bounds especially
- * are drawn for the plot rather than measured.
+ * Estimated. The lower bounds are drawn for the plot rather than measured.
  */
 export const GIRTH_BLOCKS: GirthBlock[] = [
   {
@@ -247,24 +240,6 @@ export const GIRTH_BLOCKS: GirthBlock[] = [
     bustIn: [27, 34],
     confidence: 'estimated',
     note: 'From this product\'s own frame criteria, not from any brand.',
-  },
-  {
-    id: 'junior',
-    label: 'Junior and teen ranges',
-    short: 'Junior / teen',
-    waistIn: [23.5, 28.5],
-    bustIn: [30, 37],
-    confidence: 'estimated',
-    note: 'Aeropostale sizes 00–8 and the teen bra bands art class and Hanes grade.',
-  },
-  {
-    id: 'misses',
-    label: 'Standard / misses block',
-    short: 'Standard',
-    waistIn: [26.5, 36],
-    bustIn: [34, 44],
-    confidence: 'estimated',
-    note: 'Aeropostale sizes 4–18 against the 34–40 bands mainstream bra ranges centre on.',
   },
 ]
 

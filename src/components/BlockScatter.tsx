@@ -79,7 +79,7 @@ export default function BlockScatter({
         ))}
 
         {/* Fills first, then every label, so an overlapping region cannot paint
-            over its neighbour's name. The girth blocks genuinely overlap. */}
+            over its neighbour's name. */}
         {regions.map((r) => (
           <g key={r.id} className="block-region">
             <title>{r.label}</title>
