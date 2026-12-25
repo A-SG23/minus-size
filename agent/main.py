@@ -144,7 +144,8 @@ app.add_middleware(
     allow_origins=get_settings().cors_origin_list,
     allow_credentials=False,
     allow_methods=["GET", "POST"],
-    allow_headers=["content-type"],
+    # authorization carries an opted-in shopper's Supabase access token.
+    allow_headers=["content-type", "authorization"],
 )
 
 app.include_router(chat_routes.router, tags=["chat"])

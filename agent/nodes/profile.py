@@ -20,6 +20,42 @@ log = structlog.get_logger(__name__)
 #: The six the engine requires. Anything else is an optional refinement.
 REQUIRED_FIELDS = ("heightIn", "underbustIn", "bustIn", "waistIn", "hipIn", "inseamIn")
 
+#: `user_profiles` column -> engine field. The browser writes the same row
+#: through the same mapping (src/api/profileStore.ts); keep the two in step.
+PROFILE_COLUMNS: dict[str, str] = {
+    "height_in": "heightIn",
+    "underbust_in": "underbustIn",
+    "bust_in": "bustIn",
+    "waist_in": "waistIn",
+    "hip_in": "hipIn",
+    "inseam_in": "inseamIn",
+    "waist_to_floor_in": "waistToFloorIn",
+    "breast_shape": "breastShape",
+    "root_width": "rootWidth",
+    "breast_footprint": "breastFootprint",
+    "band_fit": "bandFit",
+    "rise_preference": "risePreference",
+    "armscye_in": "armscyeIn",
+    "upper_arm_in": "upperArmIn",
+}
+
+_NUMERIC_COLUMNS = {c for c in PROFILE_COLUMNS if c.endswith("_in")}
+
+
+def measurements_from_row(row: dict) -> dict:
+    """A `user_profiles` row as the engine's measurements, unset fields dropped.
+
+    Postgres `numeric` can arrive as a string from some clients, so inch columns
+    are coerced to float rather than trusted to be numbers already.
+    """
+    out: dict = {}
+    for column, field in PROFILE_COLUMNS.items():
+        value = row.get(column)
+        if value is None:
+            continue
+        out[field] = float(value) if column in _NUMERIC_COLUMNS else value
+    return out
+
 
 def has_required_measurements(measurements: dict | None) -> bool:
     if not measurements:
@@ -39,19 +75,21 @@ async def profile_node(state: AgentState) -> dict:
         log.info("profile.anonymous")
         return {"measurements_from_profile": False}
 
+    # The table has one column per measurement, not a single JSON column; an
+    # earlier version selected "measurements" and would have failed here.
     response = (
         service_client()
         .table("user_profiles")
-        .select("measurements")
+        .select(",".join(PROFILE_COLUMNS))
         .eq("user_id", user_id)
         .limit(1)
         .execute()
     )
     rows = response.data or []
-    if not rows or not rows[0].get("measurements"):
+    measurements = measurements_from_row(rows[0]) if rows else {}
+    if not has_required_measurements(measurements):
         log.info("profile.none_saved", user_id=user_id)
         return {"measurements_from_profile": False}
 
-    measurements = rows[0]["measurements"]
     log.info("profile.loaded", fields=sorted(measurements.keys()))
     return {"measurements": measurements, "measurements_from_profile": True}

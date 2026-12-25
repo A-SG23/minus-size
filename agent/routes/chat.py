@@ -5,10 +5,10 @@ shopper's message; a reply to a clarifying question carries the same thread_id
 and an `answers` map. LangGraph's checkpointer holds the suspended run, so the
 second request resumes inside the ask node rather than restarting the graph.
 
-Measurements arrive in the request body rather than being read from a session.
-Auth is not wired up yet, so a client cannot assert whose profile it is; passing
-`user_id` is therefore accepted only as a hint and the profile lookup is the
-only thing that uses it.
+Measurements arrive in the request body. A shopper who opted in to being
+remembered also sends their Supabase access token as a bearer token; the user id
+comes only from verifying that token (agent/auth.py), never from the body, so a
+client cannot name someone else's profile.
 """
 
 from __future__ import annotations
@@ -17,11 +17,12 @@ import time
 from typing import Any
 
 import structlog
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Header, HTTPException
 from langchain_core.messages import HumanMessage
 from langgraph.types import Command
 from pydantic import BaseModel, ConfigDict, Field
 
+from agent.auth import verified_user_id
 from agent.config import MAX_CLARIFYING_QUESTIONS, get_settings
 from agent.persistence import save_recommendation
 from agent.schemas import Recommendation
@@ -42,7 +43,6 @@ class ChatRequest(BaseModel):
     measurements: dict[str, Any] | None = None
     #: Answers to a clarifying question, keyed by the fields it asked for.
     answers: dict[str, Any] | None = None
-    user_id: str | None = None
 
 
 class PendingQuestion(BaseModel):
@@ -89,11 +89,13 @@ def _last_text(result: dict) -> str | None:
 
 
 @router.post("/chat", response_model=ChatResponse)
-async def chat(body: ChatRequest) -> ChatResponse:
+async def chat(body: ChatRequest, authorization: str | None = Header(None)) -> ChatResponse:
     from agent.main import get_graph
 
     if not body.message and not body.answers:
         raise HTTPException(422, "send either a message or answers to a question")
+
+    user_id = await verified_user_id(authorization)
 
     graph = get_graph()
     config = {"configurable": {"thread_id": body.thread_id}}
@@ -103,7 +105,7 @@ async def chat(body: ChatRequest) -> ChatResponse:
         # Resuming a suspended run. The graph picks up inside the ask node.
         result = await graph.ainvoke(Command(resume=body.answers), config)
     else:
-        state = new_state(body.thread_id, body.user_id)
+        state = new_state(body.thread_id, user_id)
         state["messages"] = [HumanMessage(content=body.message or "")]
         if body.measurements:
             state["measurements"] = body.measurements
@@ -137,7 +139,7 @@ async def chat(body: ChatRequest) -> ChatResponse:
             state=result,
             latency_ms=latency_ms,
             model=get_settings().chat_model,
-            user_id=body.user_id,
+            user_id=user_id,
         )
 
     log.info(

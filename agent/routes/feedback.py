@@ -10,9 +10,10 @@ from __future__ import annotations
 from typing import Literal
 
 import structlog
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
+from agent.auth import verified_user_id
 from agent.persistence import save_feedback
 
 log = structlog.get_logger(__name__)
@@ -27,7 +28,6 @@ class FeedbackRequest(BaseModel):
     recommendation_id: str = Field(..., min_length=1)
     outcome: Outcome
     note: str | None = Field(None, max_length=1000)
-    user_id: str | None = None
 
 
 class FeedbackResponse(BaseModel):
@@ -35,12 +35,14 @@ class FeedbackResponse(BaseModel):
 
 
 @router.post("/feedback", response_model=FeedbackResponse)
-async def feedback(body: FeedbackRequest) -> FeedbackResponse:
+async def feedback(body: FeedbackRequest, authorization: str | None = Header(None)) -> FeedbackResponse:
+    # Verified from the bearer token, never read from the body (see agent/auth.py).
+    user_id = await verified_user_id(authorization)
     saved = save_feedback(
         recommendation_id=body.recommendation_id,
         outcome=body.outcome,
         note=body.note,
-        user_id=body.user_id,
+        user_id=user_id,
     )
     if not saved:
         # A 502 rather than a 200-with-false: the client should be able to offer
