@@ -44,7 +44,6 @@ export default function BottomsPanel({ result }: { result: BottomsResult }) {
         <div className="stat">
           <span className="stat-value">{result.targetInseamIn.toFixed(1)}&quot;</span>
           <span className="stat-label">Target inseam</span>
-          <span className="stat-note">Full length, barefoot</span>
         </div>
       </div>
 
@@ -63,7 +62,6 @@ export default function BottomsPanel({ result }: { result: BottomsResult }) {
                       {m.brand.name}
                     </a>
                   </h4>
-                  <p className="relevance">{m.note}</p>
                 </div>
                 <div className="match-size">
                   <span className="size-value">
