@@ -50,6 +50,52 @@ about a minute to start again. The panel starts waking it as soon as it
 opens, and if a question arrives while it is still asleep the panel says
 so, waits up to a minute and a half, and sends the question once it is up.
 
+## 4. Turn on "Remember my measurements"
+
+The checkbox at the foot of the measurements form stays hidden until the site
+has the two public Supabase values below, so the site works the same without
+them. Ticking it signs that browser in anonymously (no email or password) and
+saves one row to `user_profiles`, which RLS limits to its owner. Unticking
+deletes the row and signs out. Nothing is saved, and no account is created,
+until someone ticks it.
+
+1. **Supabase → Authentication → Sign In / Providers → Allow anonymous
+   sign-ins**: on. Until this is on, ticking the box shows "Couldn't save just
+   now" and unticks itself.
+2. **Vercel → the project → Settings → Environment Variables**, for Production
+   and Preview:
+   - `VITE_SUPABASE_URL`: the same value as `SUPABASE_URL` in your `.env`.
+   - `VITE_SUPABASE_PUBLISHABLE_KEY`: the **publishable** key (starts with
+     `sb_publishable_`), from Project Settings → API Keys. Never the secret or
+     service-role key: anything named `VITE_` is published in the page.
+3. Redeploy on Vercel (Deployments → the latest → Redeploy) so the build picks
+   them up. Render needs nothing new.
+4. Try it: tick the box on the live site, reload, and the form should come back
+   with the same numbers. Untick, reload, and it should not.
+
+How Miss Minus uses it: an opted-in browser sends its Supabase access token with
+each question. The agent asks Supabase Auth to verify it and uses only that
+verified id; a user id in the request body is refused with a 422, so nobody can
+name someone else's profile.
+
+**Cost.** Anonymous sign-ins are included on Supabase's Free plan, and each
+opted-in browser counts as one monthly active user against the plan's 50,000.
+Supabase rate-limits anonymous sign-ins per IP address (Authentication → Rate
+Limits). If bots ever start creating them, turn on CAPTCHA under Authentication
+→ Bot and Abuse Protection.
+
+**Housekeeping.** Unticking deletes the measurements but leaves the empty
+anonymous user in `auth.users`. To clear the empty ones older than 30 days, run
+this in the SQL editor now and then. It skips anyone who still has saved
+measurements:
+
+```sql
+delete from auth.users u
+where u.is_anonymous
+  and u.created_at < now() - interval '30 days'
+  and not exists (select 1 from public.user_profiles p where p.user_id = u.id);
+```
+
 ## When something is wrong
 
 | What you see | Where to look |
@@ -58,10 +104,13 @@ so, waits up to a minute and a half, and sends the question once it is up.
 | An answer that fails at the engine | `https://minus-size.vercel.app/api/engine` should return JSON. A 404 means step 1 has not happened. |
 | The panel says it can't reach the service, but `/health` works in a tab | The page's origin is not in `CORS_ORIGINS` in `render.yaml`. |
 | "Answered a lot of questions in the last hour" | The hourly cap, `RATE_LIMIT_PER_HOUR` in `render.yaml`. It is shared by every caller. |
+| No "Remember my measurements" checkbox | `VITE_SUPABASE_URL` or `VITE_SUPABASE_PUBLISHABLE_KEY` is missing from Vercel, or the deploy predates them. |
+| Ticking it says "Couldn't save just now" | Anonymous sign-ins are off in Supabase (step 4.1). |
 
 ## What is public and what is not
 
-- Public: the site, the engine's answers, and the agent's address. Anyone can
+- Public: the site, the engine's answers, the agent's address, and the
+  Supabase URL and publishable key (RLS decides what that key can reach). Anyone can
   call the agent from a script; CORS only stops other web pages from reading
   its answers. That is why the hourly cap exists.
 - Never public: the four values from step 2. They are in Render's store and in
