@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { BreastShape, Measurements, RootWidth } from '../engine/types'
 
 export const PRESETS: { id: string; label: string; blurb: string; m: Measurements }[] = [
@@ -157,9 +158,11 @@ interface Props {
   unit: 'in' | 'cm'
   onUnitChange: (u: 'in' | 'cm') => void
   onChange: (m: Measurements) => void
+  /** Rendered at the end of the form, e.g. the "remember me" opt-in. */
+  footer?: ReactNode
 }
 
-export default function MeasurementForm({ value, unit, onUnitChange, onChange }: Props) {
+export default function MeasurementForm({ value, unit, onUnitChange, onChange, footer }: Props) {
   const set = <K extends keyof Measurements>(key: K, v: Measurements[K]) => onChange({ ...value, [key]: v })
   const setNum = (key: keyof Measurements) => (v: number | undefined) => {
     if (key === 'waistToFloorIn') return set('waistToFloorIn', v)
@@ -306,6 +309,7 @@ export default function MeasurementForm({ value, unit, onUnitChange, onChange }:
           </select>
         </div>
       </fieldset>
+      {footer}
     </form>
   )
 }

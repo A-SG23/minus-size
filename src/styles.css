@@ -567,6 +567,26 @@ button:focus-visible {
   color: var(--ink-muted);
 }
 
+/* The "remember me" opt-in at the foot of the measurements form. */
+.remember {
+  margin-top: 4px;
+}
+
+.remember-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.remember-toggle input {
+  margin-top: 3px;
+  accent-color: var(--accent);
+}
+
 /* ---------------------------------------------------------------------- Tabs */
 
 .tabs {
@@ -2231,4 +2251,8 @@ button.large {
   line-height: 1.55;
   color: var(--ink);
   max-width: 70ch;
+}
+
+.remember-error {
+  color: var(--critical);
 }

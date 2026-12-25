@@ -7,11 +7,13 @@
  * shapes this file builds.
  *
  * Nothing secret is read here. The service holds the Supabase service-role key
- * and the Google key; the browser only ever learns the service's URL, which is
- * why that is the one VITE_-prefixed variable in the project.
+ * and the Google key; the browser only learns the service's URL. A shopper who
+ * opted in to being remembered also sends their own Supabase access token, which
+ * the service verifies before treating the request as theirs.
  */
 
 import type { Measurements } from '../engine/types'
+import { accessToken } from './profileStore'
 
 /**
  * Where the agent service lives. Vite inlines this at build time, so it is
@@ -153,11 +155,16 @@ export function engineMeasurements(m: Measurements): Record<string, unknown> {
 }
 
 async function post<T>(path: string, body: unknown, fetchImpl: Fetcher): Promise<T> {
+  // Only opted-in shoppers have one; everyone else is answered anonymously.
+  const token = await accessToken()
+  const headers: Record<string, string> = { 'content-type': 'application/json' }
+  if (token) headers.authorization = `Bearer ${token}`
+
   let response: Response
   try {
     response = await fetchImpl(`${AGENT_URL}${path}`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers,
       body: JSON.stringify(body),
     })
   } catch (cause) {
