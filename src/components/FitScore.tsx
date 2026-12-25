@@ -3,8 +3,8 @@ export type FitLevel = 'good' | 'warning' | 'serious' | 'critical'
 /** Status colour never carries meaning alone — every level ships an icon and a word. */
 const LEVELS: Record<FitLevel, { icon: string; label: string }> = {
   good: { icon: '●', label: 'Strong match' },
-  warning: { icon: '◐', label: 'Workable' },
-  serious: { icon: '◑', label: 'Compromised' },
+  warning: { icon: '◐', label: 'Fair match' },
+  serious: { icon: '◑', label: 'Weak match' },
   critical: { icon: '○', label: 'Poor match' },
 }
 

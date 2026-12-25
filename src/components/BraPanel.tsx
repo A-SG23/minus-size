@@ -2,8 +2,12 @@ import ConfidenceChip from './ConfidenceChip'
 import FitScore from './FitScore'
 import type { BraResult } from '../engine/types'
 
+/** How many bras to show: the few that suit this body, not every brand. */
+const TOP_N = 3
+
 export default function BraPanel({ result }: { result: BraResult }) {
-  const available = result.matches.filter((m) => m.available)
+  // The engine sorts best first, so the first three are the top three.
+  const available = result.matches.filter((m) => m.available).slice(0, TOP_N)
   const unavailable = result.matches.filter((m) => !m.available)
 
   return (
@@ -31,7 +35,6 @@ export default function BraPanel({ result }: { result: BraResult }) {
                       {m.brand.name}
                     </a>
                   </h4>
-                  <p className="relevance">{m.note}</p>
                 </div>
                 <div className="match-size">
                   <span className="size-value">
